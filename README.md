@@ -7,7 +7,7 @@ Built and tuned for the Pixel 10, in Material 3 Expressive.
 
 ![Calls, navigation and subway rides in the island](docs/images/preview.gif)
 
-[Download v0.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md)
+[Download v0.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
@@ -76,6 +76,19 @@ Islet follows the language of your phone.
 | Chinese | Simplified, Traditional |
 
 Regions differ in more than spelling: *Track 2* in New York is *Platform 2* in London and *Bahnsteig 2* in Vienna, and speed is shown in mph or km/h. More in [docs/languages.md](docs/languages.md).
+
+## 💬 Feedback
+
+Islet is a preview, so every report helps. Pick what fits:
+
+| | |
+| --- | --- |
+| 🐞 **Something doesn't work** | [Report a bug](../../issues/new?template=bug_report.yml) |
+| 📱 **Tried it on your phone?** | [Tell how it went](../../issues/new?template=device.yml) – this is how the [device list](docs/devices.md) grows |
+| 🚆 **A line, stop or time is missing** | [Report a ride](../../issues/new?template=navigation.yml) |
+| 💡 **You have an idea** | [Suggest it](../../issues/new?template=idea.yml) |
+
+You need a free GitHub account. Everything you write there is **public**, so please leave out names, addresses and your real stops.
 
 ## Documentation
 
