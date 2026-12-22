@@ -1,0 +1,409 @@
+package app.islet.service
+
+import app.islet.R
+import app.islet.core.Texts
+import app.islet.core.Trip
+import app.islet.core.TripParser
+import app.islet.core.Directions
+import androidx.compose.ui.graphics.asAndroidBitmap
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Person
+import android.content.Context
+import android.graphics.Color
+import android.os.Build
+import android.os.SystemClock
+import android.service.notification.StatusBarNotification
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Chronometer
+import android.widget.FrameLayout
+import android.widget.RemoteViews
+import android.widget.TextView
+import app.islet.core.ActionRole
+import app.islet.core.AlarmActivity
+import app.islet.core.AppInfo
+import app.islet.core.ArtColors
+import app.islet.core.CallActivity
+import app.islet.core.IconLoader
+import app.islet.core.IslandAction
+import app.islet.core.IslandColors
+import app.islet.core.Launch
+import app.islet.core.LiveActivity
+import app.islet.core.LiveUpdateActivity
+import app.islet.core.NavigationActivity
+import app.islet.core.ScreenRecordingActivity
+import app.islet.core.TimerActivity
+import app.islet.core.TransferActivity
+import app.islet.core.formatCountdown
+import app.islet.core.formatElapsed
+import app.islet.core.parcelableCompat
+import app.islet.core.roleFor
+
+/** Turns ongoing notifications of other apps into live activities for the island. */
+object NotificationParser {
+    private val CLOCK_PACKAGES = setOf(
+        "com.google.android.deskclock", "com.android.deskclock", "com.sec.android.app.clockpackage",
+        "com.oneplus.deskclock", "com.miui.clock", "com.huawei.deskclock", "com.coloros.alarmclock",
+    )
+    private val NAV_PACKAGES = setOf(
+        "com.google.android.apps.maps", "com.waze", "com.here.app.maps", "com.sygic.aura",
+        "net.osmand", "net.osmand.plus", "com.tomtom.gplay.navapp", "de.komoot.android",
+    )
+    private val TIME = Regex("(?<!\\d)-?(\\d{1,2}:)?\\d{1,2}:\\d{2}(?!\\d)")
+
+    fun parse(context: Context, sbn: StatusBarNotification): LiveActivity? {
+        val n = sbn.notification ?: return null
+        val e = n.extras ?: return null
+        val pkg = sbn.packageName
+        val key = "n:" + sbn.key
+        val template = e.getString(Notification.EXTRA_TEMPLATE).orEmpty()
+        if (template.contains("MediaStyle") || template.contains("MediaCustomViewStyle")) return null
+
+        val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val text = e.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val sub = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim().orEmpty()
+        val showChrono = e.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
+        val countDown = e.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN)
+        val ongoing = sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+        val channel = n.channelId.orEmpty().lowercase()
+        val open: (() -> Unit)? = n.contentIntent?.let { pi -> { Launch.pendingIntent(context, pi) } }
+        val actions = n.actions.orEmpty().mapNotNull { a ->
+            val pi = a.actionIntent ?: return@mapNotNull null
+            IslandAction(a.title?.toString().orEmpty(), roleFor(a.title)) { Launch.pendingIntent(context, pi) }
+        }
+        val accent = n.color.takeIf { it != Notification.COLOR_DEFAULT && Color.alpha(it) > 0 }?.let { ArtColors.forDarkBackground(it) }
+
+        // ---- Calls ---------------------------------------------------------------------------
+        if (template.endsWith("CallStyle") || n.category == Notification.CATEGORY_CALL) {
+            return parseCall(context, n, key, pkg, title, text, showChrono, actions, open)
+        }
+
+        // ---- Clock: alarm, timer, stopwatch --------------------------------------------------
+        if (pkg in CLOCK_PACKAGES || n.category == Notification.CATEGORY_STOPWATCH) {
+            return parseClock(context, n, key, pkg, title, text, sub, channel, showChrono, countDown, actions, open)
+        }
+
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+
+        // ---- Navigation ----------------------------------------------------------------------
+        if (n.category == Notification.CATEGORY_NAVIGATION || (ongoing && (pkg in NAV_PACKAGES || TripParser.isTransit(pkg) || TripParser.isRide(pkg)))) {
+            val primary = title.ifEmpty { text }
+            val secondary = if (title.isEmpty()) sub else text
+            val arrow = IconLoader.load(context, n.getLargeIcon(), 112)
+            return NavigationActivity(
+                key = key,
+                packageName = pkg,
+                primary = primary,
+                secondary = secondary,
+                maneuver = arrow,
+                appIcon = AppInfo.icon(context, pkg),
+                open = open,
+                trip = trip(context, n, pkg),
+                turn = Directions.turn("$primary $secondary") ?: arrow?.let { runCatching { Directions.turnOfArrow(it.asAndroidBitmap()) }.getOrNull() },
+            )
+        }
+
+        // ---- System screen recorder ------------------------------------------------------------
+        if (pkg == "com.android.systemui" && channel.contains("record") && ongoing) {
+            val stop = actions.firstOrNull { it.role == ActionRole.Stop }
+            val started = if (showChrono) SystemClock.elapsedRealtime() - (System.currentTimeMillis() - n.`when`) else SystemClock.elapsedRealtime()
+            return ScreenRecordingActivity(key, started, stop = stop?.run)
+        }
+
+        // ---- Quick Share, Nearby Share, Bluetooth transfers -----------------------------------------
+        parseTransfer(context, n, key, pkg, title, text, sub, channel, ongoing, actions, open)?.let { return it }
+
+        // ---- Generic live updates (Android 16 promoted notifications, chronometers, progress) ----
+        if (!ongoing) return null
+        if (pkg == "android" || pkg == "com.android.systemui") return null
+        val promoted = Build.VERSION.SDK_INT >= 36 && n.flags and Notification.FLAG_PROMOTED_ONGOING != 0
+        val progressMax = e.getInt(Notification.EXTRA_PROGRESS_MAX)
+        val progress = e.getInt(Notification.EXTRA_PROGRESS)
+        val indeterminate = e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
+        val metricStyle = template.endsWith("MetricStyle")
+        if (!(showChrono || progressMax > 0 || indeterminate || promoted || metricStyle)) return null
+        var shortText = if (Build.VERSION.SDK_INT >= 36) runCatching { n.shortCriticalText }.getOrNull() else null
+        var chronoBase: Long? = if (showChrono) n.`when` else null
+        var chronoCountDown = countDown
+        var liveTitle = title
+        if (Build.VERSION.SDK_INT >= 37 && metricStyle) {
+            val t = MetricReader.timing(context, n)
+            when {
+                t?.pausedMs != null -> shortText = if (t.isTimer) formatCountdown(t.pausedMs) else formatElapsed(t.pausedMs)
+                t?.zeroWall != null -> {
+                    chronoBase = t.zeroWall
+                    chronoCountDown = t.isTimer
+                }
+                shortText == null -> shortText = MetricReader.shortText(context, n)
+            }
+            if (liveTitle.isEmpty()) liveTitle = t?.label ?: MetricReader.firstLabel(context, n).orEmpty()
+        }
+        return LiveUpdateActivity(
+            key = key,
+            packageName = pkg,
+            title = liveTitle.ifEmpty { AppInfo.label(context, pkg) },
+            text = text,
+            shortText = shortText,
+            appIcon = AppInfo.icon(context, pkg),
+            largeIcon = IconLoader.load(context, n.getLargeIcon(), 112),
+            progress = if (progressMax > 0 && !indeterminate) (progress.toFloat() / progressMax).coerceIn(0f, 1f) else null,
+            indeterminate = indeterminate,
+            chronoBase = chronoBase,
+            chronoCountDown = chronoCountDown,
+            actions = actions,
+            open = open,
+            accent = accent ?: IslandColors.Blue,
+        )
+    }
+
+    /** Every text of a notification, the important ones first. */
+    fun texts(n: Notification): List<String> {
+        val e = n.extras
+        return buildList {
+            for (k in listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TITLE_BIG, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_INFO_TEXT, Notification.EXTRA_SUMMARY_TEXT))
+                e.getCharSequence(k)?.toString()?.let(::add)
+            e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach { add(it.toString()) }
+            if (Build.VERSION.SDK_INT >= 36) runCatching { n.shortCriticalText }.getOrNull()?.let(::add)
+        }.filter { it.isNotBlank() }.distinct()
+    }
+
+    /** Facts of a journey, plus the progress bar with its stops if the app draws one (Android 16). */
+    fun trip(context: Context, n: Notification, pkg: String): Trip {
+        val e = n.extras
+        var max = e.getInt(Notification.EXTRA_PROGRESS_MAX)
+        var progress = e.getInt(Notification.EXTRA_PROGRESS)
+        var marks = emptyList<Float>()
+        if (Build.VERSION.SDK_INT >= 36) runCatching {
+            (Notification.Builder.recoverBuilder(context, n).style as? Notification.ProgressStyle)?.let { style ->
+                val length = style.progressSegments.sumOf { it.length }.takeIf { it > 0 } ?: style.progressMax
+                if (length > 0) {
+                    max = length
+                    progress = style.progress
+                    marks = style.progressPoints.map { (it.position / length.toFloat()).coerceIn(0f, 1f) }.distinct().sorted()
+                    // Start and end belong to the line as well.
+                    if (marks.isNotEmpty()) marks = (listOf(0f) + marks.filter { it in 0.02f..0.98f } + 1f)
+                }
+            }
+        }
+        return TripParser.parse(pkg, texts(n), if (max > 0) (progress / max.toFloat()).coerceIn(0f, 1f) else null, marks)
+    }
+
+    private val SHARE_PACKAGES = setOf(
+        "com.google.android.gms", "com.google.android.apps.nbu.files", "com.samsung.android.app.sharelive",
+        "com.samsung.android.aware.service", "com.android.bluetooth", "com.google.android.bluetooth",
+    )
+    private val SHARE_WORDS = listOf("share", "nearby", "teil", "send", "empfang", "empfäng", "receiv", "opp", "transfer", "übertrag", "分享", "共享", "接收", "发送", "傳送", "传输", "傳輸")
+    private val INCOMING_WORDS = listOf("empfang", "empfäng", "receiv", "eingehend", "incoming", "接收")
+    private val DONE_WORDS = listOf("empfangen", "gesendet", "received", "sent", "abgeschlossen", "complete", "geteilt")
+    private val DONE_WORDS_ZH = listOf("已接收", "已收到", "已发送", "已傳送", "已完成", "已分享")
+
+    private fun parseTransfer(
+        context: Context, n: Notification, key: String, pkg: String, title: String, text: String, sub: String, channel: String,
+        ongoing: Boolean, actions: List<IslandAction>, open: (() -> Unit)?,
+    ): TransferActivity? {
+        if (pkg !in SHARE_PACKAGES || !ongoing) return null
+        val all = "$channel $title $text $sub".lowercase()
+        if (SHARE_WORDS.none { it in all }) return null
+        val e = n.extras
+        val max = e.getInt(Notification.EXTRA_PROGRESS_MAX)
+        val indeterminate = e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
+        if (max <= 0 && !indeterminate) return null
+        return TransferActivity(
+            key = key,
+            packageName = pkg,
+            title = title.ifEmpty { Texts.get(R.string.quick_share) },
+            text = text.ifEmpty { sub },
+            progress = if (max > 0 && !indeterminate) (e.getInt(Notification.EXTRA_PROGRESS).toFloat() / max).coerceIn(0f, 1f) else null,
+            incoming = INCOMING_WORDS.any { it in all },
+            actions = actions,
+            open = open,
+        )
+    }
+
+    /** True if the text says that a transfer has finished (not that it failed). */
+    fun saysDone(text: String): Boolean = text.lowercase().let { t -> DONE_WORDS.any { Regex("(?<!\\p{L})$it(?!\\p{L})").containsMatchIn(t) } || DONE_WORDS_ZH.any { it in t } }
+
+    /**
+     * The Clock app puts its running time into a custom view (a Chronometer inside RemoteViews)
+     * and flags timer notifications with CATEGORY_ALARM. We inflate that view to read the
+     * chronometer, and derive running/paused from the offered buttons.
+     */
+    private fun parseClock(
+        context: Context,
+        n: Notification,
+        key: String,
+        pkg: String,
+        title: String,
+        text: String,
+        sub: String,
+        channel: String,
+        showChrono: Boolean,
+        countDownExtra: Boolean,
+        actions: List<IslandAction>,
+        open: (() -> Unit)?,
+    ): LiveActivity? {
+        val custom = if (showChrono) null else CustomViewReader.read(context, n)
+        val texts = (listOf(title, text, sub) + custom?.texts.orEmpty()).filter { it.isNotBlank() }
+        val hasPause = actions.any { it.role == ActionRole.Pause }
+        val hasResume = actions.any { it.role == ActionRole.Resume }
+
+        // Ringing alarm or a timer that has run out: full-screen intent and no pause/resume button.
+        if (n.fullScreenIntent != null && !hasPause && !hasResume) {
+            val label = texts.firstOrNull { !TIME.containsMatchIn(it) } ?: Texts.get(R.string.alarm)
+            val detail = texts.firstOrNull { it != label }.orEmpty()
+            return AlarmActivity(key, pkg, label, detail, actions, open)
+        }
+
+        // Android 17: the Clock app posts timers/stopwatches as MetricStyle with a TimeDifference.
+        if (Build.VERSION.SDK_INT >= 37) {
+            val t = MetricReader.timing(context, n)
+            if (t != null) {
+                val isPaused = t.pausedMs != null
+                val frozen = t.pausedMs?.let { if (t.isTimer) formatCountdown(it) else formatElapsed(it) }
+                val label = t.label ?: texts.firstOrNull { !TIME.containsMatchIn(it) } ?: if (t.isTimer) Texts.get(R.string.timer) else Texts.get(R.string.stopwatch)
+                return TimerActivity(
+                    key, pkg, label,
+                    countDown = t.isTimer,
+                    running = !isPaused && t.zeroWall != null,
+                    baseWallTime = t.zeroWall ?: System.currentTimeMillis(),
+                    staticText = frozen,
+                    actions = actions,
+                    open = open,
+                )
+            }
+        }
+
+        val paused = hasResume && !hasPause
+        val chronoBase = custom?.base
+        val countDown: Boolean? = when {
+            showChrono -> countDownExtra
+            chronoBase != null -> custom.countDown
+            else -> null
+        }
+        fun mentions(vararg words: String) = texts.any { t -> words.any { t.contains(it, ignoreCase = true) } } ||
+            words.any { channel.contains(it) }
+        val stopwatch = n.category == Notification.CATEGORY_STOPWATCH ||
+            mentions("stopwatch", "stoppuhr", "秒表", "碼錶", "碼表", "計時秒錶") ||
+            actions.any { it.role == ActionRole.Lap } ||
+            (countDown == false && !mentions("timer", "计时器", "計時器", "倒數"))
+        val label = texts.firstOrNull { !TIME.containsMatchIn(it) } ?: if (stopwatch) Texts.get(R.string.stopwatch) else Texts.get(R.string.timer)
+
+        val nowWall = System.currentTimeMillis()
+        val nowEl = SystemClock.elapsedRealtime()
+
+        if (showChrono) {
+            val cd = countDownExtra && !stopwatch
+            val frozen = if (paused) (if (cd) formatCountdown(n.`when` - nowWall) else formatElapsed(nowWall - n.`when`)) else null
+            return TimerActivity(key, pkg, label, countDown = cd, running = !paused, baseWallTime = n.`when`,
+                staticText = frozen, actions = actions, open = open)
+        }
+
+        if (custom != null && chronoBase != null) {
+            val cd = custom.countDown && !stopwatch
+            // Chronometer.base is on the elapsedRealtime clock; convert it to wall time.
+            val wall = nowWall + (chronoBase - nowEl)
+            val frozen = if (paused) {
+                custom.text?.let { TIME.find(it)?.value }
+                    ?: if (cd) formatCountdown(chronoBase - nowEl) else formatElapsed(nowEl - chronoBase)
+            } else null
+            return TimerActivity(key, pkg, label, countDown = cd, running = !paused, baseWallTime = wall,
+                staticText = frozen, actions = actions, open = open)
+        }
+
+        // Text-only fallback: needs a pause/resume button, otherwise it's e.g. "upcoming alarm".
+        // Shown even without a readable time, so a running timer never silently disappears.
+        if (!hasPause && !hasResume) return null
+        val frozen = texts.firstNotNullOfOrNull { TIME.find(it)?.value }
+        return TimerActivity(key, pkg, label, countDown = !stopwatch, running = false, baseWallTime = nowWall,
+            staticText = frozen, actions = actions, open = open)
+    }
+
+    private fun parseCall(
+        context: Context,
+        n: Notification,
+        key: String,
+        pkg: String,
+        title: String,
+        text: String,
+        showChrono: Boolean,
+        actions: List<IslandAction>,
+        open: (() -> Unit)?,
+    ): CallActivity {
+        val e = n.extras
+        val type = e.getInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_UNKNOWN)
+        val answer = e.parcelableCompat<PendingIntent>(Notification.EXTRA_ANSWER_INTENT)
+        val decline = e.parcelableCompat<PendingIntent>(Notification.EXTRA_DECLINE_INTENT)
+        val hangUp = e.parcelableCompat<PendingIntent>(Notification.EXTRA_HANG_UP_INTENT)
+        val person = e.parcelableCompat<Person>(Notification.EXTRA_CALL_PERSON)
+        val incoming = when (type) {
+            Notification.CallStyle.CALL_TYPE_INCOMING, Notification.CallStyle.CALL_TYPE_SCREENING -> true
+            Notification.CallStyle.CALL_TYPE_ONGOING -> false
+            else -> answer != null || actions.any { it.role == ActionRole.Answer } || (n.fullScreenIntent != null && !showChrono)
+        }
+        fun pi(p: PendingIntent?, role: ActionRole, label: String) =
+            p?.let { IslandAction(label, role) { Launch.pendingIntent(context, it) } }
+
+        val callActions = buildList {
+            if (incoming) {
+                (pi(decline, ActionRole.Decline, Texts.get(R.string.decline)) ?: actions.firstOrNull { it.role == ActionRole.Decline || it.role == ActionRole.HangUp })?.let(::add)
+                (pi(answer, ActionRole.Answer, Texts.get(R.string.answer)) ?: actions.firstOrNull { it.role == ActionRole.Answer })?.let(::add)
+            } else {
+                actions.filter { it.role == ActionRole.Mute || it.role == ActionRole.Speaker }.forEach(::add)
+                (pi(hangUp, ActionRole.HangUp, Texts.get(R.string.hang_up)) ?: pi(decline, ActionRole.HangUp, Texts.get(R.string.hang_up))
+                    ?: actions.firstOrNull { it.role == ActionRole.HangUp || it.role == ActionRole.Decline || it.role == ActionRole.Stop })?.let(::add)
+            }
+        }
+        val name = person?.name?.toString()?.takeIf { it.isNotBlank() } ?: title.ifEmpty { Texts.get(R.string.call) }
+        val avatar = IconLoader.load(context, person?.icon, 128) ?: IconLoader.load(context, n.getLargeIcon(), 128)
+        return CallActivity(
+            key = key,
+            packageName = pkg,
+            caller = name,
+            subtitle = text.ifEmpty { if (incoming) Texts.get(R.string.incoming_call) else AppInfo.label(context, pkg) },
+            avatar = avatar,
+            incoming = incoming,
+            startedAt = if (showChrono && !incoming) n.`when` else null,
+            actions = callActions,
+            open = open,
+            palette = avatar?.let { runCatching { ArtColors.palette(it.asAndroidBitmap()) }.getOrNull() }.orEmpty(),
+        )
+    }
+}
+
+/** Inflates a notification's custom RemoteViews locally to read its Chronometer and texts. */
+object CustomViewReader {
+    /** [base] is null when the view only shows the time as plain text (no Chronometer). */
+    class Result(val base: Long?, val countDown: Boolean, val text: String?, val texts: List<String>)
+
+    @Suppress("DEPRECATION")
+    fun read(context: Context, n: Notification, errors: MutableList<String>? = null): Result? {
+        val candidates: List<RemoteViews> = listOfNotNull(n.contentView, n.bigContentView, n.headsUpContentView)
+        var textsOnly: List<String>? = null
+        // Notification layouts are inflated by SystemUI with a DeviceDefault theme – do the same.
+        val themed = android.view.ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)
+        for (rv in candidates) {
+            val root = runCatching { rv.apply(themed, FrameLayout(themed)) }
+                .onFailure { errors?.add("${it.javaClass.simpleName}: ${it.message}") }
+                .getOrNull() ?: continue
+            var chrono: Chronometer? = null
+            val texts = mutableListOf<String>()
+            fun walk(v: View) {
+                if (v is Chronometer) {
+                    if (chrono == null) chrono = v
+                } else if (v is TextView) {
+                    v.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let(texts::add)
+                }
+                if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+            walk(root)
+            val c = chrono
+            if (c == null) {
+                if (textsOnly == null && texts.isNotEmpty()) textsOnly = texts
+                continue
+            }
+            return Result(c.base, c.isCountDown, c.text?.toString(), texts)
+        }
+        return textsOnly?.let { Result(null, false, null, it) }
+    }
+}

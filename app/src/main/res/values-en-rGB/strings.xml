@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (United Kingdom): what differs between the regions -->
+<resources>
+    <string name="setup_battery">Battery optimisation (optional)</string>
+    <string name="restricted_title">Switch greyed out?</string>
+    <string name="restricted_text">Android blocks these permissions for apps that don’t come from the Play Store. Try to turn them on once, then open App info → ⋮ → ‘Allow restricted settings’ and try again.</string>
+    <string name="line_subway">Tube</string>
+    <string name="airplane_mode">Aeroplane mode</string>
+    <string name="flashlight">Torch</string>
+    <string name="navigation_text">Car, public transport, taxi or on foot – each has its own view</string>
+    <string name="payment_text">Amount and tick after paying with Google Wallet</string>
+    <string name="face_scan_text">Scan animation until your face is recognised</string>
+    <string name="behavior">Behaviour</string>
+    <string name="analyze_clock">Analyse timer &amp; clock</string>
+    <string name="analyze">Analyse</string>
+    <string name="analyze_navigation">Analyse navigation</string>
+    <string name="analyze_gemini">Analyse Gemini</string>
+    <string name="analyze_gemini_text">Shows how Islet last recognised Gemini.</string>
+    <string name="analyze_footer">Start a timer or open Gemini first, then analyse here and copy the report.</string>
+    <string name="report_no_clock">No timer, stopwatch or alarm found. Start a timer in the Clock app, come back and analyse again.</string>
+    <string name="report_no_navigation">No running navigation found. Start one, come back and analyse again.</string>
+    <string name="report_no_gemini">Nothing recognised yet. Open Gemini, come back and analyse again.</string>
+    <string name="effect_light_text">Waves of colour for music, calls, charging and more. Gemini always glows.</string>
+    <string name="outline_gray">Grey outline</string>
+    <string name="no_cutout">No camera cut-out found.</string>
+    <string name="camera_footer">Camera found: Ø %1$d dp, its lower edge is %2$d dp below the top of the island. ‘Distance to the camera’ moves the contents of large views (music, timer, unlock…) further down or up.</string>
+    <string name="no_camera_footer">No camera cut-out found. Use ‘Distance to the camera’ to move the contents of large views yourself.</string>
+    <string name="line_suburban">Suburban rail</string>
+    <string name="line_tram">Tram</string>
+    <string name="nav_platform">Platform %1$s</string>
+    <string name="nav_stand">Stand %1$s</string>
+    <string name="nav_change">Change</string>
+    <string name="demo_caller_detail">Mobile · Bristol</string>
+    <string name="demo_line">Central</string>
+    <string name="demo_direction">Ealing Broadway</string>
+    <string name="demo_stop_from">Bank</string>
+    <string name="demo_stop_to">Oxford Circus</string>
+    <string name="demo_plate">LB24 KXR</string>
+    <string name="demo_amount">£8.40</string>
+    <string name="demo_file">Holiday.mp4</string>
+</resources>

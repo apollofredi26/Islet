@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German (Austria): what differs between the regions -->
+<resources>
+    <string name="line_subway">U-Bahn</string>
+    <string name="line_tram">Straßenbahn</string>
+    <string name="line_ferry">Fähre</string>
+    <string name="nav_platform">Bahnsteig %1$s</string>
+    <string name="nav_stand">Steig %1$s</string>
+    <string name="demo_caller_detail">Mobil · Graz</string>
+    <string name="demo_line">U1</string>
+    <string name="demo_direction">Leopoldau</string>
+    <string name="demo_stop_from">Hauptbahnhof</string>
+    <string name="demo_stop_to">Nestroyplatz</string>
+    <string name="demo_plate">W-4821 TX</string>
+    <string name="demo_amount">€ 12,40</string>
+    <string name="demo_file">Urlaub.mp4</string>
+</resources>

@@ -1,0 +1,20 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+
+# Only for this computer
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Keys never belong into the repository
+*.jks
+*.keystore
+*.p12
+
+# The finished app and videos are in the releases
+*.apk
+*.aab
+*.mp4

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (Canada): what differs between the regions -->
+<resources>
+    <string name="setup_battery">Battery optimization (optional)</string>
+    <string name="restricted_title">Switch greyed out?</string>
+    <string name="restricted_text">Android blocks these permissions for apps that don’t come from the Play Store. Try to turn them on once, then open App info → ⋮ → “Allow restricted settings” and try again.</string>
+    <string name="line_subway">Subway</string>
+    <string name="airplane_mode">Airplane mode</string>
+    <string name="flashlight">Flashlight</string>
+    <string name="navigation_text">Car, transit, taxi or on foot – each has its own view</string>
+    <string name="payment_text">Amount and check mark after paying with Google Wallet</string>
+    <string name="face_scan_text">Scan animation until your face is recognized</string>
+    <string name="behavior">Behaviour</string>
+    <string name="analyze_clock">Analyze timer &amp; clock</string>
+    <string name="analyze">Analyze</string>
+    <string name="analyze_navigation">Analyze navigation</string>
+    <string name="analyze_gemini">Analyze Gemini</string>
+    <string name="analyze_gemini_text">Shows how Islet last recognized Gemini.</string>
+    <string name="analyze_footer">Start a timer or open Gemini first, then analyze here and copy the report.</string>
+    <string name="report_no_clock">No timer, stopwatch or alarm found. Start a timer in the Clock app, come back and analyze again.</string>
+    <string name="report_no_navigation">No running navigation found. Start one, come back and analyze again.</string>
+    <string name="report_no_gemini">Nothing recognized yet. Open Gemini, come back and analyze again.</string>
+    <string name="effect_light_text">Waves of colour for music, calls, charging and more. Gemini always glows.</string>
+    <string name="outline_gray">Grey outline</string>
+    <string name="no_cutout">No camera cutout found.</string>
+    <string name="camera_footer">Camera found: Ø %1$d dp, its lower edge is %2$d dp below the top of the island. “Distance to the camera” moves the contents of large views (music, timer, unlock…) further down or up.</string>
+    <string name="no_camera_footer">No camera cutout found. Use “Distance to the camera” to move the contents of large views yourself.</string>
+    <string name="line_suburban">Commuter rail</string>
+    <string name="line_tram">Streetcar</string>
+    <string name="nav_platform">Platform %1$s</string>
+    <string name="nav_stand">Bay %1$s</string>
+    <string name="nav_change">Transfer</string>
+    <string name="demo_caller_detail">Mobile · Vancouver</string>
+    <string name="demo_line">Line 1</string>
+    <string name="demo_direction">Finch</string>
+    <string name="demo_stop_from">Union</string>
+    <string name="demo_stop_to">Wellesley</string>
+    <string name="demo_plate">CKPL 482</string>
+    <string name="demo_amount">$12.40</string>
+    <string name="demo_file">Vacation.mp4</string>
+</resources>

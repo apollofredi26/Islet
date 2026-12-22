@@ -1,0 +1,21 @@
+# Privacy
+
+Islet has **no internet permission**. Android does not let it open a connection, so nothing you see in the island can leave your phone through Islet. There are no accounts, no analytics and no ads.
+
+| Permission | What for | Needed? |
+| --- | --- | --- |
+| Accessibility service | Draws the island on top of apps, the status bar and the lock screen. Reading screen content is switched off (`canRetrieveWindowContent="false"`). Only the name of a window that opens is looked at, to notice Gemini. | Yes |
+| Notification access | Music, calls, timers, navigation, live updates and notifications come from here. | Yes |
+| Bluetooth | Name and battery level of headphones that connect | Optional |
+| Location | Your speed while a navigation is running, only if you turn it on. Nothing but the current speed is kept, in memory. | Optional |
+| Network and Wi-Fi state | Notices that the internet or the hotspot goes on or off. This does not allow a connection. | Automatic |
+| Screen recording detection | Shows the red indicator while the screen is recorded | Automatic |
+| Battery optimization exemption | Keeps Android from stopping the island in the background | Optional |
+
+## What is stored
+
+Only your settings. Android may include them in the backup of your Google account if you use one.
+
+## Reports
+
+*Activities → Troubleshooting* creates a text about what Islet read from a notification. It stays on the phone until you copy or share it yourself. **It can contain street names, stops and message titles**, so have a look before you pass it on.

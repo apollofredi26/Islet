@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (United States), used for every language Islet does not speak -->
+<resources>
+
+    <!-- System -->
+    <string name="app_name" translatable="false">Islet</string>
+    <string name="accessibility_label">Islet – Island</string>
+    <string name="accessibility_summary">Shows the island on top of all apps.</string>
+    <string name="accessibility_description">Islet uses this accessibility service only to draw the island around the front camera on top of all apps, the status bar and the lock screen. So that the island can glow together with Gemini, Islet looks at the name of a window that opens to tell whether it is Gemini. If you turn on speed while navigating, Islet uses your location while a navigation is running; it stays on the device. No screen content is read or stored.</string>
+
+    <!-- Tabs and headings -->
+    <string name="tab_island">Island</string>
+    <string name="tab_design">Design</string>
+    <string name="tab_activities">Activities</string>
+    <string name="home_subtitle">A living island for your Pixel</string>
+    <string name="design_subtitle">Shape, size and motion of the island</string>
+    <string name="activities_subtitle">What the island may show</string>
+
+    <!-- Setup -->
+    <string name="setup">Setup</string>
+    <string name="setup_accessibility">Accessibility</string>
+    <string name="setup_accessibility_text">Lets the island sit on top of all apps, the status bar and the lock screen.</string>
+    <string name="action_enable">Turn on</string>
+    <string name="setup_notifications">Notification access</string>
+    <string name="setup_notifications_text">For music with album art, timers, calls, navigation and live updates.</string>
+    <string name="action_allow">Allow</string>
+    <string name="setup_bluetooth">Bluetooth (optional)</string>
+    <string name="setup_bluetooth_text">Shows connected headphones and their battery level.</string>
+    <string name="setup_battery">Battery optimization (optional)</string>
+    <string name="setup_battery_text">Keeps Android from stopping the island in the background.</string>
+    <string name="action_exempt">Exempt</string>
+    <string name="show_island">Show island</string>
+    <string name="show_island_text">Turns the whole island on or off.</string>
+    <string name="allow_bluetooth">Allow Bluetooth</string>
+    <string name="exempt_battery">Exempt from battery saving</string>
+    <string name="done">Done</string>
+    <string name="restricted_title">Switch grayed out?</string>
+    <string name="restricted_text">Android blocks these permissions for apps that don’t come from the Play Store. Try to turn them on once, then open App info → ⋮ → “Allow restricted settings” and try again.</string>
+    <string name="open_app_info">Open app info</string>
+    <string name="status_active">Island is active</string>
+    <string name="status_starting">Island is starting…</string>
+    <string name="status_active_text">All set – music, timers and more appear on their own.</string>
+    <string name="status_starting_text">Accessibility is allowed, the service is connecting.</string>
+
+    <!-- Try it -->
+    <string name="try_it">Try it</string>
+    <string name="try_it_on">The examples appear in the real island at the top of your screen.</string>
+    <string name="try_it_off">Turn on the accessibility service first – then the examples appear in the real island.</string>
+    <string name="demo_gemini" translatable="false">Gemini</string>
+    <string name="demo_music">Music</string>
+    <string name="timer">Timer</string>
+    <string name="stopwatch">Stopwatch</string>
+    <string name="demo_two">Two activities</string>
+    <string name="call">Call</string>
+    <string name="demo_drive">Driving</string>
+    <string name="demo_walk">Walking</string>
+    <string name="line_subway">Subway</string>
+    <string name="demo_taxi">Taxi</string>
+    <string name="charging">Charging</string>
+    <string name="demo_wireless">Wireless charging</string>
+    <string name="battery_low">Battery low</string>
+    <string name="payment">Payments</string>
+    <string name="airplane_mode">Airplane mode</string>
+    <string name="internet">Internet</string>
+    <string name="quick_share" translatable="false">Quick Share</string>
+    <string name="hotspot">Hotspot</string>
+    <string name="demo_privacy">Mic &amp; camera</string>
+    <string name="silent">Silent</string>
+    <string name="dnd">Do Not Disturb</string>
+    <string name="headphones">Headphones</string>
+    <string name="flashlight">Flashlight</string>
+    <string name="unlock">Unlock</string>
+    <string name="demo_notification">Notification</string>
+    <string name="demo_stop_all">Stop all</string>
+
+    <!-- Gestures -->
+    <string name="gestures">Gestures</string>
+    <string name="gesture_tap">Tap</string>
+    <string name="gesture_tap_text">Opens the app of the activity</string>
+    <string name="gesture_hold">Touch and hold</string>
+    <string name="gesture_hold_text">Expands the island with all controls</string>
+    <string name="gesture_hold_idle">Hold the empty island</string>
+    <string name="gesture_hold_idle_text">Calls Gemini – the island charges up and glows</string>
+    <string name="gesture_drag">Hold and drag</string>
+    <string name="gesture_drag_text">Stretches the empty island – it springs back when you let go</string>
+    <string name="gesture_side">Swipe sideways</string>
+    <string name="gesture_side_text">Hides the activity – on the empty island it brings it back</string>
+    <string name="gesture_up">Swipe up</string>
+    <string name="gesture_up_text">Folds the expanded island up again</string>
+    <string name="gesture_down">Swipe down</string>
+    <string name="gesture_down_text">Expands the island – on the empty island it opens your notifications</string>
+
+    <!-- Activities -->
+    <string name="live_activities">Live activities</string>
+    <string name="gemini_glow">Gemini glow</string>
+    <string name="gemini_glow_text">Light and sparks around the island when Gemini opens</string>
+    <string name="music_podcasts">Music &amp; podcasts</string>
+    <string name="music_podcasts_text">Cover, waveform and controls</string>
+    <string name="clock_activities">Timer, stopwatch &amp; alarm</string>
+    <string name="clock_activities_text">From the Clock app</string>
+    <string name="calls">Calls</string>
+    <string name="calls_text">Answer incoming calls, see how long a call lasts</string>
+    <string name="navigation">Navigation</string>
+    <string name="navigation_text">Car, transit, taxi or on foot – each has its own view</string>
+    <string name="nav_speed">Speed while navigating</string>
+    <string name="nav_speed_text">Needs your location – only while navigating. It never leaves the phone.</string>
+    <string name="nav_popup">Show navigation large</string>
+    <string name="nav_popup_text">At the start, before a turn and before your stop. On foot it stays small.</string>
+    <string name="live_updates">Live updates</string>
+    <string name="live_updates_text">Rides, deliveries, recordings, progress</string>
+    <string name="quick_share_text">Progress while sending and receiving</string>
+    <string name="hotspot_text">While you share your internet</string>
+    <string name="flashlight_text">With brightness control</string>
+    <string name="screen_recording">Screen recording</string>
+    <string name="screen_recording_text">Red indicator with elapsed time</string>
+    <string name="short_alerts">Brief alerts</string>
+    <string name="charging_text">Battery level when you plug in</string>
+    <string name="battery_low_text" formatted="false">At 20% and 10%</string>
+    <string name="ringer">Silent &amp; vibrate</string>
+    <string name="ringer_text">When the ringer mode changes</string>
+    <string name="bluetooth_audio">Headphones &amp; Bluetooth</string>
+    <string name="bluetooth_audio_text">When audio devices connect</string>
+    <string name="internet_text">When the connection drops or comes back</string>
+    <string name="payment_text">Amount and check mark after paying with Google Wallet</string>
+    <string name="unlock_text">Animation as soon as the phone is unlocked</string>
+    <string name="unlock_look">Unlock style</string>
+    <string name="unlock_hologram">Hologram</string>
+    <string name="unlock_rings">Rings</string>
+    <string name="face_scan">Face scan on wake-up</string>
+    <string name="face_scan_text">Scan animation until your face is recognized</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_text">New notifications appear briefly in the island</string>
+    <string name="notifications_footer">Notifications appear in addition to Android’s own pop-ups.</string>
+    <string name="behavior">Behavior</string>
+    <string name="tap_on_island">Tap on the island</string>
+    <string name="tap_open_app">Open app</string>
+    <string name="tap_expand">Expand</string>
+    <string name="hide_paused">Hide paused music</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="never">Never</string>
+    <string name="privacy_dots">Microphone &amp; camera dot</string>
+    <string name="privacy_dots_text">Orange: microphone, green: camera</string>
+    <string name="hold_gemini">Hold calls Gemini</string>
+    <string name="hold_gemini_text">Rest your finger on the empty island</string>
+    <string name="show_idle">Show empty island</string>
+    <string name="show_idle_text">The black pill, even without an activity</string>
+    <string name="on_lockscreen">On the lock screen</string>
+    <string name="hide_landscape">Hide in landscape</string>
+    <string name="hide_fullscreen">Hide in full screen</string>
+    <string name="hide_fullscreen_text">Videos, games, camera</string>
+
+    <!-- Troubleshooting -->
+    <string name="troubleshooting">Troubleshooting</string>
+    <string name="analyze_clock">Analyze timer &amp; clock</string>
+    <string name="analyze_clock_text">Shows what the Clock app sends and what Islet makes of it.</string>
+    <string name="analyze">Analyze</string>
+    <string name="analyze_navigation">Analyze navigation</string>
+    <string name="analyze_navigation_text">Shows the texts of your maps, transit or taxi app and what Islet reads from them.</string>
+    <string name="analyze_gemini">Analyze Gemini</string>
+    <string name="analyze_gemini_text">Shows how Islet last recognized Gemini.</string>
+    <string name="analyze_footer">Start a timer or open Gemini first, then analyze here and copy the report.</string>
+    <string name="report">Report</string>
+    <string name="report_clip">Islet report</string>
+    <string name="report_share">Share report</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="close">Close</string>
+    <string name="report_no_access">Notification access is not connected. Please allow it in the setup.</string>
+    <string name="report_no_clock">No timer, stopwatch or alarm found. Start a timer in the Clock app, come back and analyze again.</string>
+    <string name="report_no_navigation">No running navigation found. Start one, come back and analyze again.</string>
+    <string name="report_no_gemini">Nothing recognized yet. Open Gemini, come back and analyze again.</string>
+    <string name="no_assistant">No assistant found</string>
+
+    <!-- Design -->
+    <string name="preview_idle">Idle</string>
+    <string name="preview_compact">Compact</string>
+    <string name="preview_expanded">Expanded</string>
+    <string name="preview_several">Several</string>
+    <string name="style">Style</string>
+    <string name="style_classic">Classic</string>
+    <string name="style_classic_text">Wide island, as before the 18 Pro</string>
+    <string name="style_slim">Slim</string>
+    <string name="style_slim_text">Smaller island, as on the 18 Pro &amp; Pro Max</string>
+    <string name="style_slim_footer">The slim style can show up to three activities at once.</string>
+    <string name="style_classic_footer">The classic style shows up to two activities at once.</string>
+    <string name="effects">Effects</string>
+    <string name="effect_light">Light around the island</string>
+    <string name="effect_light_text">Waves of color for music, calls, charging and more. Gemini always glows.</string>
+    <string name="effect_edge">Light along the screen edge</string>
+    <string name="effect_edge_text">Runs once around the display for Gemini, calls, alarms, charging and payments.</string>
+    <string name="effect_big">Big 3D alerts</string>
+    <string name="effect_big_text">Objects leap out of the island. Off: alerts stay slim.</string>
+    <string name="outline">Outline</string>
+    <string name="outline_gray">Gray outline</string>
+    <string name="outline_footer">A fine line sets the island apart from a black background. On a light background you won’t notice it.</string>
+    <string name="off">Off</string>
+    <string name="on">On</string>
+    <string name="size">Size</string>
+    <string name="width">Width</string>
+    <string name="height">Height</string>
+    <string name="position">Position</string>
+    <string name="align_camera">Align with front camera</string>
+    <string name="align_camera_text">The camera always lies under the island.</string>
+    <string name="no_cutout">No camera cutout found.</string>
+    <string name="vertical">Vertical</string>
+    <string name="horizontal">Horizontal</string>
+    <string name="camera_gap">Distance to the camera</string>
+    <string name="camera_footer">Camera found: Ø %1$d dp, its lower edge is %2$d dp below the top of the island. “Distance to the camera” moves the contents of large views (music, timer, unlock…) further down or up.</string>
+    <string name="no_camera_footer">No camera cutout found. Use “Distance to the camera” to move the contents of large views yourself.</string>
+    <string name="reset_geometry">Reset size &amp; position</string>
+    <string name="animation">Animation</string>
+    <string name="anim_speed">Speed</string>
+    <string name="anim_bounce">Bounce</string>
+    <string name="haptics">Haptic feedback</string>
+    <string name="haptics_text">A short pulse when expanding and tapping.</string>
+    <string name="test_real">Test in the real island</string>
+    <string name="bounce_soft">Gentle</string>
+    <string name="bounce_natural">Natural</string>
+    <string name="bounce_playful">Playful</string>
+    <string name="bounce_elastic">Elastic</string>
+
+    <!-- Alerts in the island -->
+    <string name="alert_charging">Charging</string>
+    <string name="alert_cable">By cable</string>
+    <string name="alert_charge_soon">Charge soon</string>
+    <string name="alert_silent_text">Ringer is off</string>
+    <string name="vibration">Vibrate</string>
+    <string name="alert_vibrate_text">Vibration only</string>
+    <string name="ringing">Ring</string>
+    <string name="alert_ring_text">Ringer is on</string>
+    <string name="alert_dnd_on">On – peace and quiet</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="alert_airplane_on">On – radios are off</string>
+    <string name="alert_airplane_off">Off – connected again</string>
+    <string name="alert_online">Back online</string>
+    <string name="alert_offline">No internet</string>
+    <string name="alert_online_text">Connection is up</string>
+    <string name="alert_offline_text">Connection lost</string>
+    <string name="received">Received</string>
+    <string name="sent">Sent</string>
+    <string name="now">now</string>
+    <string name="percent">%1$d%%</string>
+
+    <!-- Expanded island -->
+    <string name="answer">Answer</string>
+    <string name="decline">Decline</string>
+    <string name="hang_up">Hang up</string>
+    <string name="incoming_call">Incoming call</string>
+    <string name="alarm">Alarm</string>
+    <string name="audio_output">Audio output: %1$s</string>
+    <string name="this_phone">This phone</string>
+    <string name="cast">Cast</string>
+    <string name="bluetooth_device">Bluetooth device</string>
+    <string name="receiving">Receiving</string>
+    <string name="sending">Sending</string>
+    <string name="hotspot_sharing">Sharing your internet</string>
+    <string name="beam_very_wide">Very wide</string>
+    <string name="beam_wide">Wide</string>
+    <string name="beam_medium">Medium</string>
+    <string name="beam_narrow">Focused</string>
+    <string name="beam_spot">Spot</string>
+
+    <!-- Navigation in the island -->
+    <string name="line_suburban">Commuter rail</string>
+    <string name="line_regional">Regional</string>
+    <string name="line_long_distance">Intercity</string>
+    <string name="line_tram">Tram</string>
+    <string name="line_bus">Bus</string>
+    <string name="line_ferry">Ferry</string>
+    <string name="line_train">Train</string>
+    <string name="nav_one_stop">1 stop</string>
+    <string name="nav_stops">%1$d stops</string>
+    <string name="nav_arrival">ETA %1$s</string>
+    <string name="nav_departure">Dep %1$s</string>
+    <string name="nav_platform">Track %1$s</string>
+    <string name="nav_stand">Bay %1$s</string>
+    <string name="nav_towards">Towards</string>
+    <string name="nav_minute_to_departure">minute to departure</string>
+    <string name="nav_minutes_to_departure">minutes to departure</string>
+    <string name="nav_departure_label">Departure</string>
+    <string name="nav_last_stop">stop – get ready!</string>
+    <string name="nav_stops_label">stops</string>
+    <string name="nav_to_destination">to destination</string>
+    <string name="nav_get_off">Get off</string>
+    <string name="nav_change">Change</string>
+    <string name="nav_board">Board</string>
+    <string name="nav_minutes">%1$d min</string>
+    <string name="nav_hours">%1$d hr %2$d min</string>
+    <string name="nav_late">+%1$d min</string>
+    <string name="unit_min">min</string>
+    <string name="unit_m">%1$d m</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_ft">%1$d ft</string>
+    <string name="unit_yd">%1$d yd</string>
+    <string name="unit_mi">%1$s mi</string>
+    <string name="unit_kmh" translatable="false">km/h</string>
+    <string name="unit_mph" translatable="false">mph</string>
+
+    <!-- Examples: made-up people and places, close to home in every region -->
+    <string name="demo_caller">Mila Summers</string>
+    <string name="demo_caller_detail">Mobile · Chicago</string>
+    <string name="demo_phone">Phone</string>
+    <string name="demo_turn_right">Turn right onto Linden Avenue</string>
+    <string name="demo_turn_left">Turn left onto Park Path</string>
+    <string name="demo_line">Q</string>
+    <string name="demo_direction">Coney Island</string>
+    <string name="demo_stop_from">72 St</string>
+    <string name="demo_stop_to">Union Square</string>
+    <string name="demo_driver">Jonas is on the way</string>
+    <string name="demo_car">Toyota Corolla, white</string>
+    <string name="demo_plate">8KLM482</string>
+    <string name="demo_shop">Linden Bakery</string>
+    <string name="demo_amount">$12.40</string>
+    <string name="demo_file">Vacation.mp4</string>
+    <string name="demo_file_from">From Mila’s Pixel</string>
+    <string name="demo_messages">Messages</string>
+    <string name="demo_message">I’ll be there in 10 minutes – should I bring anything?</string>
+    <string name="demo_mark_read">Mark as read</string>
+    <string name="cancel">Cancel</string>
+    <string name="stop">Stop</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="lap">Lap</string>
+    <string name="reset">Reset</string>
+</resources>

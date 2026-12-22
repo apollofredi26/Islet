@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German (Switzerland): what differs between the regions -->
+<resources>
+    <string name="accessibility_description">Islet nutzt diese Bedienungshilfe ausschliesslich, um die Insel rund um die Frontkamera über allen Apps, der Statusleiste und dem Sperrbildschirm anzuzeigen. Damit die Insel mit Gemini leuchten kann, erkennt Islet am Namen eines geöffneten Fensters, ob es Gemini ist. Wenn du das Tempo bei der Navigation einschaltest, nutzt Islet deinen Standort, solange eine Navigation läuft; er bleibt auf dem Gerät. Es werden keine Bildschirminhalte gelesen oder gespeichert.</string>
+    <string name="design_subtitle">Form, Grösse und Bewegung der Insel</string>
+    <string name="restricted_text">Android sperrt diese Freigaben bei Apps, die nicht aus dem Play Store kommen. Versuche einmal, sie zu aktivieren, öffne dann App-Info → ⋮ → «Eingeschränkte Einstellungen zulassen» und versuche es erneut.</string>
+    <string name="demo_walk">Zu Fuss</string>
+    <string name="line_subway">Metro</string>
+    <string name="navigation_text">Auto, Bahn, Taxi oder zu Fuss – jede Art hat ihre Ansicht</string>
+    <string name="nav_popup">Navigation gross zeigen</string>
+    <string name="nav_popup_text">Beim Start, vor dem Abbiegen und vor deiner Haltestelle. Zu Fuss bleibt sie klein.</string>
+    <string name="close">Schliessen</string>
+    <string name="effect_big">Grosse 3D-Hinweise</string>
+    <string name="size">Grösse</string>
+    <string name="camera_footer">Kamera erkannt: Ø %1$d dp, Unterkante %2$d dp unter der Oberkante der Insel. «Abstand zur Kamera» schiebt die Inhalte grosser Ansichten (Musik, Timer, Entsperren …) weiter nach unten oder oben.</string>
+    <string name="no_camera_footer">Keine Kamera-Aussparung erkannt. Mit «Abstand zur Kamera» verschiebst du die Inhalte grosser Ansichten selbst.</string>
+    <string name="reset_geometry">Grösse &amp; Position zurücksetzen</string>
+    <string name="line_tram">Tram</string>
+    <string name="line_ferry">Schiff</string>
+    <string name="nav_platform">Gleis %1$s</string>
+    <string name="nav_stand">Kante %1$s</string>
+    <string name="demo_caller_detail">Mobil · Luzern</string>
+    <string name="demo_line">M2</string>
+    <string name="demo_direction">Croisettes</string>
+    <string name="demo_stop_from">Ouchy</string>
+    <string name="demo_stop_to">Lausanne-Flon</string>
+    <string name="demo_car">Toyota Corolla, weiss</string>
+    <string name="demo_plate">ZH 482 193</string>
+    <string name="demo_amount">CHF 12.40</string>
+    <string name="demo_file">Ferien.mp4</string>
+</resources>

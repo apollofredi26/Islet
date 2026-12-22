@@ -1,0 +1,25 @@
+name: Something doesn't work
+description: Report a bug
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? A screen recording helps a lot with animations.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 10, Android 17
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Language of the phone
+      placeholder: English (Canada)
+  - type: textarea
+    attributes:
+      label: Report
+      description: For timers, navigation or Gemini, from Activities → Troubleshooting. Please remove names and addresses first.
+      render: text

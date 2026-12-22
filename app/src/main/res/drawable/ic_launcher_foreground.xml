@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- pill -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M37,45h34a9,9 0,0 1,0 18h-34a9,9 0,0 1,0 -18z" />
+    <!-- artwork tile -->
+    <path android:pathData="M34.5,49h7a2.5,2.5 0,0 1,2.5 2.5v5a2.5,2.5 0,0 1,-2.5 2.5h-7a2.5,2.5 0,0 1,-2.5 -2.5v-5a2.5,2.5 0,0 1,2.5 -2.5z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="32" android:startY="49" android:endX="44" android:endY="59">
+                <item android:offset="0" android:color="#FFFF5F6D" />
+                <item android:offset="1" android:color="#FFFFC371" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- level meter -->
+    <path android:fillColor="#FFFF8A6B" android:pathData="M68,52.5h1.6v3h-1.6z M71,50.5h1.6v7h-1.6z M74,51.5h1.6v5h-1.6z M77,53h1.6v2h-1.6z" />
+</vector>

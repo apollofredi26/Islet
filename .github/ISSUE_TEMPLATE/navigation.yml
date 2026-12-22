@@ -1,0 +1,25 @@
+name: Navigation shows too little
+description: A line, stop or time is missing on a ride
+labels: [navigation]
+body:
+  - type: markdown
+    attributes:
+      value: Start the navigation, open Islet and go to Activities → Troubleshooting → Analyze navigation.
+  - type: input
+    attributes:
+      label: App and way of travel
+      placeholder: Google Maps, subway
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is missing or wrong?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Report
+      description: Please replace your real stops and streets with made-up ones. The wording around them is what matters.
+      render: text
+    validations:
+      required: true

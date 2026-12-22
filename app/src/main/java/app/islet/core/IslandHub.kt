@@ -1,0 +1,155 @@
+package app.islet.core
+
+import android.os.SystemClock
+import app.islet.data.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Process-wide state shared by the notification listener, the accessibility overlay,
+ * the system monitors and the settings UI (demo buttons).
+ */
+object IslandHub {
+    private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val _activities = MutableStateFlow<Map<String, LiveActivity>>(emptyMap())
+    val activities: StateFlow<Map<String, LiveActivity>> = _activities.asStateFlow()
+    private val firstSeen = ConcurrentHashMap<String, Long>()
+
+    private val _alert = MutableStateFlow<AlertEntry?>(null)
+    val alert: StateFlow<AlertEntry?> = _alert.asStateFlow()
+    private val queue = ArrayDeque<IslandAlert>()
+    private var alertJob: Job? = null
+    private var seq = 0L
+
+    /** Set while Gemini is on screen, see GeminiMonitor. */
+    val gemini = MutableStateFlow<GeminiState?>(null)
+
+    val privacy = MutableStateFlow(PrivacyState())
+
+    /** Current speed in m/s while navigating, null = unknown or not allowed. */
+    val speed = MutableStateFlow<Float?>(null)
+
+    val accessibilityRunning = MutableStateFlow(false)
+    val listenerConnected = MutableStateFlow(false)
+
+    fun since(key: String): Long = firstSeen[key] ?: Long.MAX_VALUE
+
+    operator fun get(key: String): LiveActivity? = _activities.value[key]
+
+    fun put(activity: LiveActivity) {
+        firstSeen.putIfAbsent(activity.key, SystemClock.elapsedRealtime())
+        _activities.update { it + (activity.key to activity) }
+    }
+
+    fun remove(key: String) {
+        firstSeen.remove(key)
+        _activities.update { if (key in it) it - key else it }
+    }
+
+    fun removeWhere(predicate: (String) -> Boolean) {
+        _activities.update { map ->
+            val keep = map.filterKeys { !predicate(it) }
+            (map.keys - keep.keys).forEach { firstSeen.remove(it) }
+            if (keep.size == map.size) map else keep
+        }
+    }
+
+    fun showAlert(alert: IslandAlert) {
+        main.launch {
+            val current = _alert.value
+            when {
+                current == null -> show(alert)
+                current.alert.type == alert.type -> show(alert)
+                else -> {
+                    queue.removeAll { it.type == alert.type }
+                    queue.addLast(alert)
+                    while (queue.size > 3) queue.removeFirst()
+                }
+            }
+        }
+    }
+
+    /** Update the alert that is on screen right now without restarting its animation. */
+    fun updateAlert(transform: (IslandAlert) -> IslandAlert?) {
+        main.launch {
+            val current = _alert.value ?: return@launch
+            val next = transform(current.alert) ?: return@launch
+            _alert.value = current.copy(alert = next)
+        }
+    }
+
+    fun dismissAlert() {
+        main.launch {
+            alertJob?.cancel()
+            next()
+        }
+    }
+
+    /**
+     * Swap the visible alert of the same type while keeping its entry (the content morphs in
+     * place) and restart its timer. Shows it normally if nothing of that type is visible.
+     */
+    fun replaceAlertInPlace(alert: IslandAlert) {
+        main.launch {
+            val current = _alert.value
+            queue.removeAll { it.type == alert.type }
+            when {
+                current != null && current.alert.type == alert.type -> {
+                    _alert.value = current.copy(alert = alert)
+                    restartTimer(alert.durationMs)
+                }
+                current == null -> show(alert)
+                else -> queue.addFirst(alert)
+            }
+        }
+    }
+
+    fun dismissAlertOfType(type: String) {
+        main.launch {
+            queue.removeAll { it.type == type }
+            if (_alert.value?.alert?.type == type) {
+                alertJob?.cancel()
+                next()
+            }
+        }
+    }
+
+    private fun show(alert: IslandAlert) {
+        _alert.value = AlertEntry(alert, ++seq)
+        val entrance = if (alert.isStage && SettingsStore.current.bigAlerts) ENTRANCE_MS else 0L
+        restartTimer(alert.durationMs + entrance)
+    }
+
+    /** The flight of the 3D object must not shorten the time to read. */
+    private const val ENTRANCE_MS = 750L
+
+    private fun restartTimer(ms: Long) {
+        alertJob?.cancel()
+        alertJob = main.launch {
+            delay(ms)
+            next()
+        }
+    }
+
+    private fun next() {
+        val current = _alert.value
+        val follow = current?.alert?.followUp
+        if (current != null && follow != null) {
+            _alert.value = current.copy(alert = follow)
+            restartTimer(follow.durationMs)
+            return
+        }
+        val n = queue.removeFirstOrNull()
+        if (n != null) show(n) else _alert.value = null
+    }
+}
