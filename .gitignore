@@ -13,6 +13,7 @@ local.properties
 *.jks
 *.keystore
 *.p12
+signing.properties
 
 # The finished app and videos are in the releases
 *.apk

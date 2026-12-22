@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// The key for official releases lies outside the project. local.properties, which is never committed, says where:
+// islet.signing=/path/to/signing.properties (storeFile, storePassword, keyAlias)
+fun properties(file: File?) = Properties().apply { file?.takeIf { it.isFile }?.inputStream()?.use(::load) }
+val releaseKey = properties(properties(rootProject.file("local.properties")).getProperty("islet.signing")?.let(::File))
 
 android {
     namespace = "app.islet"
@@ -26,13 +33,22 @@ android {
         localeFilters += listOf("en", "en-rGB", "en-rCA", "de", "de-rAT", "de-rCH", "b+zh+Hans", "b+zh+Hant", "zh-rCN", "zh-rTW", "zh-rHK")
     }
 
+    signingConfigs {
+        if (!releaseKey.isEmpty) create("release") {
+            storeFile = File(releaseKey.getProperty("storeFile"))
+            storePassword = releaseKey.getProperty("storePassword")
+            keyAlias = releaseKey.getProperty("keyAlias")
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the local debug key so the APK can be sideloaded directly.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key the debug key of this computer signs, so that everyone can build and install.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
