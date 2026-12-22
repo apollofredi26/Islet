@@ -52,6 +52,9 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 3. If the switches are grayed out: open *App info* of Islet, tap ⋮ at the top right and choose *Allow restricted settings*. Android asks for this with every app that does not come from the Play Store.
 4. Tap the buttons under **Try it** to see everything without waiting for a call.
 
+> [!NOTE]
+> **Play Protect blocks the app?** Google does that on some phones with apps from outside the Play Store that use accessibility and notification access. Here is [what it means and what you can do](docs/install.md#play-protect-blocks-the-app).
+
 **You need** Android 12 or newer. Light and 3D objects need Android 13.
 
 ## Devices
@@ -92,6 +95,7 @@ You need a free GitHub account. Everything you write there is **public**, so ple
 
 ## Documentation
 
+- [Installing](docs/install.md) – step by step, and what to do if something gets in the way
 - [Devices](docs/devices.md) – where Islet works, and where it doesn't
 - [Gallery](docs/gallery.md) – every view at a glance
 - [Examples](docs/examples.md) – get your own app into the island
