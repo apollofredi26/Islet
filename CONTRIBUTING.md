@@ -4,7 +4,7 @@ Ideas, bug reports and translations are welcome.
 
 ## Reporting a problem
 
-Open an issue and pick a template. For navigation, clock or Gemini problems the most helpful thing is the report from *Activities → Troubleshooting*. It shows what the other app wrote and what Islet understood. **Remove addresses and names before you post it.**
+Open an issue and pick a template. Reports about [devices](docs/devices.md) that nobody has tried yet are especially useful. For navigation, clock or Gemini problems the most helpful thing is the report from *Activities → Troubleshooting*. It shows what the other app wrote and what Islet understood. **Remove addresses and names before you post it.**
 
 ## Changing code
 

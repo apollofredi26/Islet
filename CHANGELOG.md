@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0
+## 0.5
 
-The first release.
+The first preview. Not finished yet, and tested on a Pixel 10 only.
 
 ### The island
 - Classic wide or slim shape, aligned with the front camera, up to three activities at once
@@ -22,6 +22,10 @@ The first release.
 - Bus and train: line, direction, stop, stops left, platform, delay, departure, arrival, and a strong vibration before your stop
 - Taxi: minutes, car, license plate
 - Walking: small and calm, nothing opens by itself
+
+### Privacy
+- No internet permission: no data is transmitted, everything stays on the phone
+- Settings are excluded from the cloud backup
 
 ### Languages
 - English (US, UK, Canada), German (Germany, Austria, Switzerland), Chinese (simplified, traditional)

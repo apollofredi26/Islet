@@ -1,0 +1,59 @@
+# Devices
+
+**Islet was tested on a Pixel 10. It can't be promised that it works on any other device.**
+Everything below the first section is an estimate, based on the camera, the Android version and how each maker treats apps in the background. Nobody has tried it yet.
+
+| | Meaning |
+| --- | --- |
+| ✅ | **Works** – tested on the real device |
+| 🟢 | **Very likely** – same kind of camera and Android, but not tested |
+| 🟡 | **Probably** – should run, with limits or some adjusting |
+| ❌ | **Not at all** – can't be installed, or has no use there |
+
+## ✅ Works
+
+| Device | Android | Notes |
+| --- | --- | --- |
+| **Pixel 10** | 17 | The phone Islet is made for |
+
+## 🟢 Very likely
+
+Camera hole in the top center and Google's own Android.
+
+| Device | Notes |
+| --- | --- |
+| Pixel 11, 11 Pro, 11 Pro XL | |
+| Pixel 10 Pro, 10 Pro XL, 10a | |
+| Pixel 9, 9 Pro, 9 Pro XL, 9a | |
+| Pixel 8, 8 Pro, 8a | |
+| Pixel 7, 7 Pro, 7a | Large effects may stutter. They can be switched off under *Design → Effects* |
+| Pixel 6, 6 Pro, 6a | Same as Pixel 7. Needs Android 13 for light and 3D |
+
+## 🟡 Probably
+
+| Device | Why it is less certain |
+| --- | --- |
+| Samsung Galaxy S21 to S26 | Centered camera, but Samsung has its own live notifications and stops background apps sooner. Exempt Islet from battery saving |
+| Samsung Galaxy Z Flip and Z Fold | Same as above, and only the display with a centered camera fits |
+| OnePlus 12 and newer, Nothing Phone (2) and newer | Centered camera, but a modified Android |
+| Xiaomi, Oppo, Vivo, Honor, Motorola with a centered camera | Often stop background apps very strictly. Some need *Autostart* or similar to be allowed |
+| Pixel Fold, 9 Pro Fold, 10 Pro Fold, 11 Pro Fold | The outer display fits. Inside, the camera is in the corner or in the frame, and switching displays is untested |
+| Pixel 4a, 4a (5G), 5, 5a | Camera in the top left corner. The island moves there, and large views are not made for that |
+| OnePlus 11 and older flagships with the camera on the left | Same as above |
+| Phones with a notch, or without a camera in the display | The island floats at the top. It has nothing to hide, and position and size need adjusting |
+| Any phone with Android 12 | Runs without the light and the 3D objects. They need Android 13 |
+
+## ❌ Not at all
+
+| Device | Why |
+| --- | --- |
+| Android 11 or older, such as Pixel 2 | Islet needs Android 12 and can't be installed |
+| iPhone and iPad | Islet is an Android app |
+| Phones that no longer run Android apps, such as those with HarmonyOS NEXT | Can't be installed |
+| Watches, TVs and cars | Islet is made for phones |
+
+## Tried it on yours?
+
+[Open an issue](../../../issues/new?template=device.yml) and say how it went. A device moves to ✅ only when someone has really tested it.
+
+What matters is not only the model: Android 13 or newer, a camera hole in the top center, and a maker who lets apps run in the background.

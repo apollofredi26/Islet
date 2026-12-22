@@ -1,0 +1,23 @@
+name: It works (or doesn't) on my device
+description: Help to complete the device list
+labels: [device]
+body:
+  - type: input
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 9a, Android 17
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: How well does it work?
+      options:
+        - ✅ Everything I tried works
+        - 🟡 It works with limits
+        - ❌ It doesn't work
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Details
+      description: Does the island cover the camera? Do the animations run smoothly? Does the island stay when you use other apps?

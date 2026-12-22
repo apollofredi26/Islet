@@ -1,6 +1,6 @@
 # Gallery
 
-All pictures are rendered from the app's own code. People, places and companies are made up. The [preview video](../../../releases/latest) shows everything in motion.
+All pictures are rendered from the app's own code. People, places and companies are made up. The [preview video](../../../releases) shows everything in motion.
 
 ## Calls
 

@@ -7,9 +7,25 @@ Built and tuned for the Pixel 10, in Material 3 Expressive.
 
 ![Calls, navigation and subway rides in the island](docs/images/preview.gif)
 
-[Download the APK](../../releases/latest) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md)
+[Download v0.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md)
 
 </div>
+
+> [!IMPORTANT]
+> **This is a preview (v0.5), not the finished app.** Expect rough edges.
+>
+> 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
+
+## 🔒 Your data stays on your phone
+
+**Islet transmits no data. Everything it sees stays on your smartphone.**
+
+- It has **no internet permission**, so Android doesn't let it send anything, anywhere
+- No account, no analytics, no ads, no cloud
+- Notifications, calls, music and location are only used to draw the island and are never saved
+- Only your settings are stored – on the phone, and not in the cloud backup
+
+What each permission is for: [PRIVACY.md](PRIVACY.md)
 
 ## What it does
 
@@ -31,12 +47,23 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 
 ## Install
 
-1. Download `Islet.apk` from the [latest release](../../releases/latest) and open it on your phone.
+1. Download `Islet.apk` from the [releases](../../releases) and open it on your phone.
 2. Allow **Accessibility** and **Notification access**. The app walks you through both.
 3. If the switches are grayed out: open *App info* of Islet, tap ⋮ at the top right and choose *Allow restricted settings*. Android asks for this with every app that does not come from the Play Store.
 4. Tap the buttons under **Try it** to see everything without waiting for a call.
 
-**You need** Android 12 or newer. Light and 3D objects need Android 13. Islet is developed on a Pixel 10; on other phones it aligns itself with the camera cutout, but that has not been tested.
+**You need** Android 12 or newer. Light and 3D objects need Android 13.
+
+## Devices
+
+| | Devices |
+| --- | --- |
+| ✅ **Works** (tested) | Pixel 10 |
+| 🟢 **Very likely** | Pixel 6 to 9 · Pixel 10 Pro, 10 Pro XL, 10a · Pixel 11, 11 Pro, 11 Pro XL |
+| 🟡 **Probably**, with limits | Samsung Galaxy S21 to S26 · OnePlus 12 and newer · Nothing Phone (2) and newer · foldables · phones with the camera in the corner · Android 12 |
+| ❌ **Not at all** | Android 11 or older · iPhone and iPad · watches and TVs |
+
+Only ✅ has really been tested, the rest is an estimate. Reasons and details are in the [full list](docs/devices.md).
 
 ## Languages
 
@@ -50,12 +77,9 @@ Islet follows the language of your phone.
 
 Regions differ in more than spelling: *Track 2* in New York is *Platform 2* in London and *Bahnsteig 2* in Vienna, and speed is shown in mph or km/h. More in [docs/languages.md](docs/languages.md).
 
-## Privacy
-
-Islet has **no internet permission**. It cannot send anything anywhere. What each permission is for is explained in [PRIVACY.md](PRIVACY.md).
-
 ## Documentation
 
+- [Devices](docs/devices.md) – where Islet works, and where it doesn't
 - [Gallery](docs/gallery.md) – every view at a glance
 - [Examples](docs/examples.md) – get your own app into the island
 - [How it works](docs/how-it-works.md) – architecture, light and 3D

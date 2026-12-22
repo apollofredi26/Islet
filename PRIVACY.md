@@ -1,5 +1,7 @@
 # Privacy
 
+**Islet transmits no data. Everything stays on your smartphone.**
+
 Islet has **no internet permission**. Android does not let it open a connection, so nothing you see in the island can leave your phone through Islet. There are no accounts, no analytics and no ads.
 
 | Permission | What for | Needed? |
@@ -14,7 +16,9 @@ Islet has **no internet permission**. Android does not let it open a connection,
 
 ## What is stored
 
-Only your settings. Android may include them in the backup of your Google account if you use one.
+Only your settings, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
+
+Notifications, calls, music and location are never saved. They are held in memory for as long as the island shows them.
 
 ## Reports
 
