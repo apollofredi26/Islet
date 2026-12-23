@@ -14,13 +14,13 @@ Everything below the first section is an estimate, based on the camera, the Andr
 
 | Device | Android | Notes |
 | --- | --- | --- |
-| **Pixel 10** | 17 | The phone Islet is made for |
-| **Pixel 11 Pro XL¹** | – | |
-| **Moto G84¹** | – | |
-| **Samsung Galaxy A55 5G¹** | – | |
-| **Nothing Phone (3a)¹** | – | |
+| **Pixel 10<sup>0, 2</sup>** | 17 | The phone Islet is made for |
+| **Pixel 11 Pro XL<sup>1</sup>** | – | |
+| **Moto G84<sup>1</sup>** | – | |
+| **Samsung Galaxy A55 5G<sup>1</sup>** | – | |
+| **Nothing Phone (3a)<sup>1</sup>** | – | |
 
-¹ Tested by a user
+<sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
 ## 🟢 Very likely
 
