@@ -77,10 +77,12 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 
 | | Devices |
 | --- | --- |
-| ✅ **Works** (tested) | Pixel 10 · Pixel 11 Pro XL (Tested by User) · Moto G84 (Tested by User) · Samsung Galaxy A55 5G (Tested by User) · Nothing Phone (3a) (Tested by User) |
+| ✅ **Works** (tested) | Pixel 10 · Pixel 11 Pro XL¹ · Moto G84¹ · Samsung Galaxy A55 5G¹ · Nothing Phone (3a)¹ |
 | 🟢 **Very likely** | Pixel 6 to 9 · Pixel 10 Pro, 10 Pro XL, 10a · Pixel 11, 11 Pro |
 | 🟡 **Probably**, with limits | Samsung Galaxy S21 to S26 · OnePlus 12 and newer · Nothing Phone (2) and newer · foldables · phones with the camera in the corner · Android 12 |
 | ❌ **Not at all** | Android 11 or older · iPhone and iPad · watches and TVs |
+
+¹ Tested by a user
 
 Only ✅ has really been tested, the rest is an estimate. Reasons and details are in the [full list](docs/devices.md).
 
