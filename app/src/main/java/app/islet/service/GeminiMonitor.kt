@@ -1,5 +1,6 @@
 package app.islet.service
 
+import androidx.core.content.ContextCompat
 import java.util.Locale
 import app.islet.R
 import app.islet.core.Texts
@@ -65,7 +66,7 @@ class GeminiMonitor(private val service: AccessibilityService) {
             addAction(CLOSE_SYSTEM_DIALOGS)
             addAction(Intent.ACTION_SCREEN_OFF)
         }
-        service.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(service, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         audio.registerAudioRecordingCallback(recordingCallback, handler)
         audio.activeRecordingConfigurations.forEach { recordings[it.clientAudioSessionId] = 0L }
     }

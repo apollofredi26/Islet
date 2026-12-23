@@ -5,16 +5,29 @@
 **A living island around the front camera – for Android.**
 Built and tuned for the Pixel 10, in Material 3 Expressive.
 
-![Calls, navigation and subway rides in the island](docs/images/preview.gif)
+![Islet 0.6: opens on a new song, battery while charging, you decide how long it stays open, 8 bugs fixed](docs/images/v0.6/banner.png)
 
-[Download v0.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.6](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.5), not the finished app.** Expect rough edges.
+> **This is a preview (v0.6), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
+
+## ✨ New in 0.6
+
+Built from your wishes on Reddit. The first two are off until you turn them on.
+
+<p align="center">
+<img src="docs/images/v0.6/song.png" width="49%" alt="Opens on a new song: the island grows for a moment and shows what's playing">
+<img src="docs/images/v0.6/battery.png" width="49%" alt="Battery while charging: a small island with the percentage, and a large one with the time left, power and temperature">
+<img src="docs/images/v0.6/timing.png" width="49%" alt="Your own timing: the large view closes after 5, 9 or 15 seconds or never, a new song stays for 3, 4, 6 or 10 seconds">
+<img src="docs/images/v0.6/updates.png" width="49%" alt="Check for updates: a button opens the download page in the browser, with an optional reminder every three weeks">
+</p>
+
+8 bugs are gone too. Everything in detail: [changelog](CHANGELOG.md).
 
 ## 🔒 Your data stays on your phone
 
@@ -29,14 +42,17 @@ What each permission is for: [PRIVACY.md](PRIVACY.md)
 
 ## What it does
 
+<p align="center"><img src="docs/images/preview.gif" alt="Calls, navigation and subway rides in the island"></p>
+
 | | |
 | --- | --- |
-| **Music** | Cover, wavy progress, controls, audio output |
+| **Music** | Cover, wavy progress, controls, audio output. If you like, the island opens for a moment on every new song |
 | **Calls** | The caller's picture leaps out as a coin and floats in liquid light. Answer, decline, mute, speaker |
 | **Navigation** | Each way of getting around has its own view: a 3D road with your speed, bus and train with line, stops, platform and delay, taxis with waiting time and plate, and a quiet path when you walk |
 | **Clock** | Timer, stopwatch and alarm |
 | **Live updates** | Deliveries, rides, recordings – any ongoing notification with progress |
 | **Brief alerts** | Charging, wireless charging, low battery, headphones, silent, Do Not Disturb, airplane mode, internet, payments, unlock, notifications |
+| **Charging** | If you like, a small island with the battery level. Press it for time, power and temperature |
 | **Tools** | Flashlight with brightness and beam width, Quick Share, hotspot, screen recording |
 | **Gemini** | The island glows when the assistant opens – and calls it when you hold the empty island |
 
@@ -67,6 +83,16 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 | ❌ **Not at all** | Android 11 or older · iPhone and iPad · watches and TVs |
 
 Only ✅ has really been tested, the rest is an estimate. Reasons and details are in the [full list](docs/devices.md).
+
+## Updates
+
+Islet has no internet permission, so it can't look for new versions itself. Pick what suits you:
+
+- **In the app** (from v0.6): *Check for updates* at the bottom of the start page, with a reminder every three weeks
+- **On GitHub:** *Watch → Custom → Releases* sends you a message with every new version
+- **With [Obtainium](https://github.com/ImranR98/Obtainium):** add `https://github.com/apollofredi26/Islet` and turn on *Include prereleases*
+
+New versions install over the old one and keep your settings.
 
 ## Languages
 

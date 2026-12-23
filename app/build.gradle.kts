@@ -22,8 +22,8 @@ android {
         applicationId = "app.islet"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.5"
+        versionCode = 3
+        versionName = "0.6"
     }
 
     androidResources {
@@ -59,6 +59,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // The examples from the documentation are compiled and checked by ExamplesTest.

@@ -1,5 +1,6 @@
 package app.islet
 
+import app.islet.ui.WhatsNewSheet
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -128,4 +129,5 @@ private fun IsletRoot() {
             }
         }
     }
+    if (status.ready) WhatsNewSheet(metrics, motion)
 }

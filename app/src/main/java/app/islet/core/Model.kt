@@ -32,6 +32,7 @@ enum class ActivityKind(val rank: Int) {
     MediaPlaying(50),
     Flashlight(40),
     Hotspot(30),
+    Charging(25),
     MediaPaused(20),
 }
 
@@ -248,6 +249,30 @@ data class HotspotActivity(
     override val accent: Int get() = IslandColors.Teal
 }
 
+enum class ChargeState { Charging, Paused, Full }
+
+/** The phone is charging. Everything that isn't known yet stays null. */
+data class ChargingActivity(
+    val level: Int,
+    val wireless: Boolean,
+    val state: ChargeState,
+    /** Power that reaches the battery, in watts. */
+    val watts: Int?,
+    val celsius: Int?,
+    val minutes: Int?,
+    /** Wall clock time at which the battery will be full. */
+    val fullAt: Long?,
+    val openSettings: (() -> Unit)?,
+    override val key: String = "charge",
+) : LiveActivity {
+    override val kind: ActivityKind get() = ActivityKind.Charging
+    override val packageName: String? get() = null
+    override val accent: Int get() = IslandColors.Green
+    // A press opens the details, the battery settings have a button of their own.
+    override val open: (() -> Unit)? get() = null
+    val fast: Boolean get() = state == ChargeState.Charging && (watts ?: 0) >= PowerMeter.FAST_WATTS
+}
+
 // ---------------------------------------------------------------------------------------------
 // Short-lived system alerts (charging, silent mode, …). They take over the whole island briefly.
 // ---------------------------------------------------------------------------------------------
@@ -349,9 +374,13 @@ data class NotificationAlert(
     val accent: Int = IslandColors.Sky,
     /** What can be done right here, without typing. */
     val actions: List<IslandAction> = emptyList(),
+    /** One of several in a row: comes in without the big entrance. */
+    val quiet: Boolean = false,
+    /** How often the text has been swapped while it was on screen. */
+    val update: Int = 0,
 ) : IslandAlert {
     override val type: String get() = "notif"
-    override val durationMs: Long get() = if (actions.isEmpty()) 5200L else 6400L
+    override val durationMs: Long get() = if (quiet) 3800L else if (actions.isEmpty()) 5200L else 6400L
 }
 
 data class AlertEntry(val alert: IslandAlert, val id: Long)

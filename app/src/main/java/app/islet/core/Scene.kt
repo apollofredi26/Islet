@@ -46,6 +46,7 @@ fun LiveActivity.enabledIn(s: IslandSettings): Boolean {
         is ScreenRecordingActivity -> s.screenRecording
         is TransferActivity -> s.transfers
         is HotspotActivity -> s.hotspot
+        is ChargingActivity -> s.chargingIsland
     }
 }
 
@@ -102,6 +103,7 @@ object IslandLayout {
         return when (a) {
             is MediaActivity, is FlashlightActivity, is AlarmActivity, is HotspotActivity -> h * 0.98f
             is TransferActivity -> h * 1.45f
+            is ChargingActivity -> h * 1.36f
             is TimerActivity, is CallActivity, is ScreenRecordingActivity -> h * 1.55f
             is NavigationActivity -> if (a.mode == TravelMode.Transit) h * 1.6f else h * 1.75f
             is LiveUpdateActivity -> if (a.shortText != null || a.chronoBase != null || a.progress != null) h * 1.6f else h * 0.98f
@@ -125,6 +127,7 @@ object IslandLayout {
         is NavigationActivity -> 60f
         is LiveUpdateActivity, is TransferActivity -> 20f
         is HotspotActivity -> 19f
+        is ChargingActivity -> 16f
         is FlashlightActivity -> 20f
     }
 
@@ -152,6 +155,7 @@ object IslandLayout {
             is CallActivity -> box(if (a.incoming) CALL_HEIGHT else CALL_RUNNING_HEIGHT, m, 52f)
             is TimerActivity, is AlarmActivity, is ScreenRecordingActivity, is HotspotActivity -> box(84f + s, m)
             is TransferActivity -> box(104f + s, m)
+            is ChargingActivity -> box(168f + s, m)
             is FlashlightActivity -> flashlight(m)
             is NavigationActivity -> box(when (a.mode) { TravelMode.Walk -> 146f; TravelMode.Transit -> 244f; else -> 184f }, m)
             is LiveUpdateActivity -> box((if (a.progress != null || a.indeterminate) 122f else 96f) + s, m)

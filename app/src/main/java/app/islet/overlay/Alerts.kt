@@ -1,5 +1,13 @@
 package app.islet.overlay
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import app.islet.core.NotificationAlert
@@ -463,6 +471,24 @@ private fun Modifier.written(index: Int): Modifier {
     }
 }
 
+/** Sender and text of a notification. */
+@Composable
+private fun Message(a: NotificationAlert, tint: Color) {
+    Column(Modifier.height(88.dp), verticalArrangement = Arrangement.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.rise(1)) {
+            Text(a.title.ifBlank { a.appName }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.now), color = lerp(tint, Color.White, 0.42f), fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+        if (a.text.isNotBlank()) {
+            Text(
+                a.text, color = Color.White.copy(alpha = 0.82f), fontSize = 15.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp).written(0),
+            )
+        }
+    }
+}
+
 /**
  * A message: the picture of the sender becomes a coin (an app without a picture a tile), flips through the
  * air and lands in the island. Then the text writes itself.
@@ -479,7 +505,8 @@ private fun NotificationStage(a: NotificationAlert) {
         // Everything belongs to the upper 88 dp; answers sit below.
         val dock = HeroDock(fromLeft = 47f, below = if (tall) -20f else 0f, unit = 31f, bigUnit = 74f)
         if (face != null) {
-            Hero(Model.Tile, tint, Icons.Rounded.Notifications, dock, Modifier.padding(start = 17.dp).size(60.dp), face = face) { t ->
+            val entrance = if (a.quiet || a.update > 0) HeroEntrance.InPlace else HeroEntrance.Leap
+            Hero(Model.Tile, tint, Icons.Rounded.Notifications, dock, Modifier.padding(start = 17.dp).size(60.dp), entrance = entrance, face = face) { t ->
                 val settle = (t - 0.8f).coerceAtLeast(0f)
                 yaw = 0.34f * sin(settle * 1.25f)
                 pitch = 0.10f * sin(settle * 0.9f)
@@ -494,18 +521,15 @@ private fun NotificationStage(a: NotificationAlert) {
             Box(Modifier.padding(start = 23.dp, top = 20.dp).rise(0)) { Avatar(null, a.title.ifBlank { a.appName }, 48.dp) }
         }
         Column(Modifier.fillMaxSize().padding(start = 90.dp, end = 20.dp)) {
-            Column(Modifier.height(88.dp), verticalArrangement = Arrangement.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.rise(1)) {
-                    Text(a.title.ifBlank { a.appName }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.now), color = tint, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                }
-                if (a.text.isNotBlank()) {
-                    Text(
-                        a.text, color = Color.White.copy(alpha = 0.82f), fontSize = 15.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp).written(0),
-                    )
-                }
+            // More from the same app: the new text pushes the old one up, everything else stays.
+            AnimatedContent(
+                a, contentKey = { it.update }, label = "message",
+                transitionSpec = {
+                    (fadeIn(tween(180, 60)) + slideInVertically(tween(260)) { it / 4 }) togetherWith
+                        (fadeOut(tween(110)) + slideOutVertically(tween(200)) { -it / 5 }) using SizeTransform(clip = false)
+                },
+            ) { shown ->
+                CompositionLocalProvider(LocalEntranceDelay provides if (shown.update > 0) 0 else LocalEntranceDelay.current) { Message(shown, tint) }
             }
             if (tall) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

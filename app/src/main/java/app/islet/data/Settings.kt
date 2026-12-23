@@ -31,6 +31,21 @@ data class IslandSettings(
     val haptics: Boolean = true,
     val tapAction: TapAction = TapAction.OpenApp,
     val pausedMediaTimeout: Int = 30,
+    /** Seconds after which a panel opened by hand closes by itself, 0 = stays open. */
+    val openSeconds: Int = 9,
+    /** Opens the player for a moment when the next song starts. */
+    val songPopup: Boolean = false,
+    val songSeconds: Int = 4,
+    /** Small island with the battery level for as long as the phone charges. */
+    val chargingIsland: Boolean = false,
+    /** Newest "What's new" page that has been read. */
+    val newsSeen: Int = 0,
+    /** Asks every few weeks, inside the app, to look for a new version. */
+    val updateReminder: Boolean = true,
+    /** Wall clock time of the last look for updates, or of the update itself. */
+    val updateLookedAt: Long = 0L,
+    /** Version that was running then. */
+    val updateVersion: Int = 0,
     val showIdle: Boolean = true,
     val hideInLandscape: Boolean = true,
     val hideInFullscreen: Boolean = true,
@@ -120,6 +135,14 @@ object SettingsStore {
             haptics = b("haptics", d.haptics),
             tapAction = runCatching { TapAction.valueOf(p.getString("tapAction", null) ?: d.tapAction.name) }.getOrDefault(d.tapAction),
             pausedMediaTimeout = p.getInt("pausedMediaTimeout", d.pausedMediaTimeout),
+            openSeconds = p.getInt("openSeconds", d.openSeconds),
+            songPopup = b("songPopup", d.songPopup),
+            songSeconds = p.getInt("songSeconds", d.songSeconds),
+            chargingIsland = b("chargingIsland", d.chargingIsland),
+            newsSeen = p.getInt("newsSeen", d.newsSeen),
+            updateReminder = b("updateReminder", d.updateReminder),
+            updateLookedAt = p.getLong("updateLookedAt", d.updateLookedAt),
+            updateVersion = p.getInt("updateVersion", d.updateVersion),
             showIdle = b("showIdle", d.showIdle),
             hideInLandscape = b("hideInLandscape", d.hideInLandscape),
             hideInFullscreen = b("hideInFullscreen", d.hideInFullscreen),
@@ -171,6 +194,14 @@ object SettingsStore {
         e.putBoolean("haptics", s.haptics)
         e.putString("tapAction", s.tapAction.name)
         e.putInt("pausedMediaTimeout", s.pausedMediaTimeout)
+        e.putInt("openSeconds", s.openSeconds)
+        e.putBoolean("songPopup", s.songPopup)
+        e.putInt("songSeconds", s.songSeconds)
+        e.putBoolean("chargingIsland", s.chargingIsland)
+        e.putInt("newsSeen", s.newsSeen)
+        e.putBoolean("updateReminder", s.updateReminder)
+        e.putLong("updateLookedAt", s.updateLookedAt)
+        e.putInt("updateVersion", s.updateVersion)
         e.putBoolean("showIdle", s.showIdle)
         e.putBoolean("hideInLandscape", s.hideInLandscape)
         e.putBoolean("hideInFullscreen", s.hideInFullscreen)

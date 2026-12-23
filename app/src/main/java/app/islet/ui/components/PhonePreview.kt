@@ -1,5 +1,9 @@
 package app.islet.ui.components
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import android.text.format.DateFormat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,7 +104,8 @@ fun PhonePreview(
             .drawBehind { drawRect(Color.Black, alpha = black) }
     ) {
         ScaledViewport(metrics.screenWidth.dp, virtualHeight, Modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxSize()) {
+            // A picture of a phone: its clock doesn't grow with the font size of the system.
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1f)) { Box(Modifier.fillMaxSize()) {
                 StatusBar(metrics)
                 // A hint of a home screen below the island.
                 Column(
@@ -125,7 +130,7 @@ fun PhonePreview(
                     outline = settings.outline,
                     lights = settings.lights,
                 )
-            }
+            } }
         }
     }
 }
@@ -133,7 +138,7 @@ fun PhonePreview(
 @Composable
 private fun StatusBar(metrics: IslandMetrics) {
     val now = rememberNow(10_000)
-    val time = SimpleDateFormat(if (DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm", Locale.getDefault()).format(Date(now))
+    val time = SimpleDateFormat(if (DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm", LocalConfiguration.current.locales[0]).format(Date(now))
     val centerY = metrics.top + metrics.baseHeight / 2f
     Row(
         Modifier

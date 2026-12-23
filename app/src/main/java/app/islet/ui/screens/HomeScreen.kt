@@ -1,5 +1,10 @@
 package app.islet.ui.screens
 
+import app.islet.BuildConfig
+import app.islet.ui.Updates
+import app.islet.ui.components.ActionRow
+import androidx.compose.material.icons.rounded.Update
+import androidx.compose.material.icons.rounded.EventRepeat
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.rounded.DirectionsCar
@@ -116,6 +121,9 @@ fun HomeScreen(
         }
     }
 
+    val now = remember { System.currentTimeMillis() }
+    LaunchedEffect(Unit) { SettingsStore.update { Updates.started(it, BuildConfig.VERSION_CODE, now) } }
+
     LazyColumn(
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
@@ -155,7 +163,8 @@ fun HomeScreen(
             item { RestrictedSettingsHint { Setup.openAppInfo(context) } }
         } else {
             item { Spacer(Modifier.height(16.dp)) }
-            item { StatusCard(overlayRunning) }
+            if (Updates.due(settings, now)) item { UpdateCard({ Updates.open(context) }, { Updates.looked() }) }
+            item { StatusCard(overlayRunning, settings.enabled) }
             item { Spacer(Modifier.height(2.dp)) }
             item {
                 SettingsGroup {
@@ -176,10 +185,11 @@ fun HomeScreen(
         }
 
         item { SectionLabel(stringResource(R.string.try_it)) }
-        item { DemoButtons(enabled = overlayRunning) }
+        item { DemoButtons(enabled = overlayRunning && settings.enabled) }
         item {
             SectionFooter(
-                if (overlayRunning) stringResource(R.string.try_it_on)
+                if (overlayRunning && !settings.enabled) stringResource(R.string.status_off_text)
+                else if (overlayRunning) stringResource(R.string.try_it_on)
                 else stringResource(R.string.try_it_off)
             )
         }
@@ -196,6 +206,21 @@ fun HomeScreen(
                 row { GestureRow(stringResource(R.string.gesture_down), stringResource(R.string.gesture_down_text)) }
             }
         }
+
+        item { SectionLabel(stringResource(R.string.about)) }
+        item {
+            SettingsGroup {
+                row {
+                    ActionRow(stringResource(R.string.update_title), stringResource(R.string.update_text), Icons.Rounded.Update, Color(0xFF007AFF)) {
+                        FilledTonalButton(onClick = { Updates.open(context) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.update_open)) }
+                    }
+                }
+                row {
+                    SwitchRow(stringResource(R.string.update_remind), settings.updateReminder, { v -> SettingsStore.update { it.copy(updateReminder = v) } }, stringResource(R.string.update_remind_text), Icons.Rounded.EventRepeat, Color(0xFF5856D6))
+                }
+            }
+        }
+        item { SectionFooter(stringResource(R.string.version, BuildConfig.VERSION_NAME)) }
     }
 }
 
@@ -260,25 +285,45 @@ private fun RestrictedSettingsHint(onOpenAppInfo: () -> Unit) {
     }
 }
 
+/** Every three weeks, until someone has looked or puts it off. */
 @Composable
-private fun StatusCard(running: Boolean) {
+private fun UpdateCard(onLook: () -> Unit, onLater: () -> Unit) {
+    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Update, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.update_card_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Text(stringResource(R.string.update_card_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                TextButton(onClick = onLater, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.later)) }
+                Button(onClick = onLook, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.update_look)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusCard(running: Boolean, shown: Boolean) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             if (running) {
                 Box(
-                    Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.tertiary),
+                    Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(if (shown) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Check, null, tint = Color.White)
+                    Icon(if (shown) Icons.Rounded.Check else Icons.Rounded.Close, null, tint = Color.White)
                 }
             } else {
                 LoadingIndicator(Modifier.size(48.dp))
             }
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(if (running) stringResource(R.string.status_active) else stringResource(R.string.status_starting), style = MaterialTheme.typography.titleMedium)
+                Text(if (running && !shown) stringResource(R.string.status_off) else if (running) stringResource(R.string.status_active) else stringResource(R.string.status_starting), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (running) stringResource(R.string.status_active_text)
+                    if (running && !shown) stringResource(R.string.status_off_text)
+                    else if (running) stringResource(R.string.status_active_text)
                     else stringResource(R.string.status_starting_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

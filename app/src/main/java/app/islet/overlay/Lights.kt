@@ -1,5 +1,6 @@
 package app.islet.overlay
 
+import app.islet.core.ChargingActivity
 import app.islet.core.TravelMode
 import app.islet.core.AirplaneAlert
 import app.islet.core.AlarmActivity
@@ -82,7 +83,7 @@ private fun large(a: LiveActivity): LightStyle {
         is NavigationActivity ->
             if (a.mode in Calm) LightStyle(key, colors, colors, energy = 0.20f, burst = 0.10f, dots = 0.2f, sparks = 0f, reach = 0.42f)
             else LightStyle(key, colors, loud, energy = 0.46f, burst = 0.45f, dots = 0.55f, sparks = 0.15f, reach = 0.58f)
-        is TimerActivity, is LiveUpdateActivity, is TransferActivity, is HotspotActivity, is ScreenRecordingActivity ->
+        is TimerActivity, is LiveUpdateActivity, is TransferActivity, is HotspotActivity, is ScreenRecordingActivity, is ChargingActivity ->
             LightStyle(key, colors, loud, energy = 0.46f, burst = 0.45f, dots = 0.55f, sparks = 0.15f, reach = 0.58f)
     }
 }
@@ -103,7 +104,9 @@ private fun alert(a: IslandAlert, id: Long): LightStyle? {
         is NetworkAlert -> if (a.online) style(IslandColors.Sky) else style(IslandColors.Red, energy = 0.55f, sparks = 0f)
         is PaymentAlert -> style(0x4C7DFF, sparks = 1f, loud = LightStyle.Gemini.loud, edge = 1f)
         is TransferDoneAlert -> style(IslandColors.Sky, sparks = 1f)
-        is NotificationAlert -> style(a.accent, energy = 0.62f, burst = 0.80f, dots = 0.9f, sparks = 0.35f, reach = 0.70f)
+        is NotificationAlert ->
+            if (a.quiet) style(a.accent, energy = 0.40f, burst = 0.20f, dots = 0.4f, sparks = 0f, reach = 0.50f)
+            else style(a.accent, energy = 0.62f, burst = 0.80f, dots = 0.9f, sparks = 0.35f, reach = 0.70f)
         // A faint shimmer while it looks, a green wave through the whole screen once it knows.
         is UnlockAlert -> if (a.stage == UnlockStage.Scanning) LightStyle(
             "scan:$id", LightStyle.palette(0x4CF08A), LightStyle.palette(0x4CF08A), energy = 0.26f, burst = 0f, dots = 0.9f, sparks = 0f, reach = 0.50f,

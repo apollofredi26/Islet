@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6
+
+Built from your wishes. Both new features are optional and off until you turn them on.
+
+### New
+- **Open on a new song:** the island grows for a moment when the track changes. You choose for how long, and it stays small while the music app itself is open
+- **Battery while charging:** a small island with the percentage. Press it for the remaining time, power and temperature
+- **Your own timing:** decide after how many seconds the large view closes, or keep it open
+- **Check for updates:** a button at the bottom of the start page opens the releases in your browser, and every three weeks the app suggests a look. Islet still has no internet permission, so it can't check by itself
+- A page that shows what's new, once after the update
+
+### Fixed
+- Next and previous work with players that ignore the official command: Islet notices that nothing happened, tries another way and remembers what worked. Reported for Apple Music, not confirmed there yet
+- Several messages from one app no longer restart the big animation. The text is swapped, later ones come in quietly, and a flood is left out
+- Skipping quickly could briefly bring back the cover of the song before, or a player that was already closed
+- One alert instead of several when a wireless pad or a loose cable connects repeatedly, and when Do Not Disturb or the ringer report the same state twice
+- Large system fonts no longer push texts out of the island
+- The island stays the right way round in languages that are written from right to left
+- Times of pieces longer than an hour stay on one line
+- The app says so when the island is switched off, instead of showing examples that do nothing
+
 ## 0.5
 
 The first preview. Not finished yet, and tested on a Pixel 10 only.

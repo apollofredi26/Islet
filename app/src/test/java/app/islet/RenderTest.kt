@@ -31,6 +31,7 @@ import app.islet.core.AlarmActivity
 import app.islet.core.AlertEntry
 import app.islet.core.BluetoothAlert
 import app.islet.core.BtDeviceType
+import app.islet.core.ChargeState
 import app.islet.core.ChargingAlert
 import app.islet.core.FlashlightActivity
 import app.islet.core.FocusAlert
@@ -136,6 +137,12 @@ class RenderTest : RenderHarness() {
     @Test fun payment() = play("payment", alert(PaymentAlert("12,40 €", "Bäckerei Lindner")), 330, 620, 900, 2600)
     @Test fun transferDone() = play("transferDone", alert(TransferDoneAlert("Urlaub.mp4", true)), 2600)
     @Test fun notification() = play("notification", alert(Demo.message()), 330, 620, 900, 1150, 2600)
+    /** The first message leaps, the next one only swaps the text, a later one comes in quietly. */
+    @Test fun messagesInARow() {
+        play("messages", alert(Demo.message()), 1700)
+        change2("messages", alert(Demo.message().copy(text = "Und noch was: Wo treffen wir uns?", update = 1)), 90, 600)
+        change2("messagesQuiet", IslandScene.Alert(AlertEntry(Demo.message().copy(text = "Hallo?", quiet = true), 9)), 200, 900)
+    }
     @Test fun notificationTile() = play("notificationTile", alert(Demo.message(withPicture = false, answers = false)), 2600)
     @Test fun unlock() {
         play("unlock", alert(UnlockAlert(UnlockStage.Scanning)), 330, 380, 420, 480, 760, 1500, heightDp = 700, edge = true)
@@ -175,6 +182,20 @@ class RenderTest : RenderHarness() {
     @Test fun silentCloses() = change("silentCloses", alert(RingerAlert(0)), IslandScene.Idle, 30, 60, 100, 150, 220)
     @Test fun messageCloses() = change("messageCloses", alert(Demo.message()), IslandScene.Compact(Demo.media(0), emptyList()), 30, 60, 100, 150, 220)
     @Test fun nextAlert() = change("nextAlert", alert(RingerAlert(0)), IslandScene.Alert(AlertEntry(FocusAlert(true), 2)), 30, 60, 100, 200, 330)
+
+    @Test fun charge() = play("charge", IslandScene.Expanded(Demo.charging()), 180, 340, 1600)
+    @Test fun chargeWireless() = play("chargeWireless", IslandScene.Expanded(Demo.charging(wireless = true, level = 100)), 1600, light = true)
+    @Test fun chargeEarly() = play("chargeEarly", IslandScene.Expanded(Demo.charging(level = 7).copy(watts = null, minutes = null, fullAt = null, state = ChargeState.Paused)), 1600)
+    @Test fun compactCharge() = play("compactCharge", IslandScene.Compact(Demo.charging(), emptyList()), 1500)
+    @Test fun bubbleCharge() = play("bubbleCharge", IslandScene.Compact(Demo.media(0), listOf(Demo.charging())), 1500)
+
+    /** Neither a huge system font nor a language from right to left may change the island. */
+    @Test @Config(qualifiers = "ar-rEG-ldrtl-w411dp-h923dp-420dpi") fun rightToLeftAndLargeFont() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        play("rtl", IslandScene.Expanded(Demo.charging()), 1600)
+        change2("rtl", IslandScene.Compact(Demo.media(0), listOf(Demo.charging())), 1500)
+        change2("rtl2", alert(RingerAlert(0)), 2600)
+    }
 
     @Test fun compactTransfer() = play("compactTransfer", IslandScene.Compact(Demo.transfer(0.42f), emptyList()), 1500)
 }

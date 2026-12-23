@@ -1,5 +1,10 @@
 package app.islet.overlay
 
+import android.os.SystemClock
+import app.islet.core.ChargingActivity
+import app.islet.core.MediaActivity
+import app.islet.core.TrackSense
+import app.islet.core.enabledIn
 import app.islet.core.TravelMode
 import app.islet.core.UnlockAlert
 import app.islet.data.UnlockLook
@@ -106,6 +111,13 @@ class IslandOverlayController(private val service: AccessibilityService) {
     private var lastMeters: Float? = null
     private var lastStops: Int? = null
 
+    /** App whose window is in front, as far as its name was seen. */
+    var frontPackage: String? = null
+    private val tracks = TrackSense()
+
+    /** The player is open because a new song started, not because someone opened it. */
+    private var openForSong = false
+
     /** Navigations that have already opened once. */
     private val introduced = HashSet<String>()
 
@@ -172,9 +184,11 @@ class IslandOverlayController(private val service: AccessibilityService) {
                         expand(a, haptic = false)
                     }
                 }
-                is IslandScene.Expanded -> scene.primary.open?.let {
-                    it()
-                    collapse()
+                is IslandScene.Expanded -> {
+                    val open = scene.primary.open
+                    open?.invoke()
+                    // Nothing to open: the same press that opened the details closes them.
+                    if (open != null || scene.primary is ChargingActivity) collapse()
                 }
                 is IslandScene.Alert -> {
                     when (val a = scene.entry.alert) {
@@ -242,7 +256,10 @@ class IslandOverlayController(private val service: AccessibilityService) {
             }
         }
 
-        override fun onInteraction() = scheduleAutoCollapse()
+        override fun onInteraction() {
+            openForSong = false
+            scheduleAutoCollapse()
+        }
 
         override fun onOpenedElsewhere() = collapse()
 
@@ -293,7 +310,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
         scope.launch {
             var last = -1L
             IslandHub.alert.collect { entry ->
-                if (entry != null && entry.id != last && scene.value !is IslandScene.Hidden) Haptics.alert(service, entry.alert)
+                if (entry != null && entry.id != last && scene.value !is IslandScene.Hidden && (entry.alert as? NotificationAlert)?.quiet != true) Haptics.alert(service, entry.alert)
                 last = entry?.id ?: last
             }
         }
@@ -330,6 +347,8 @@ class IslandOverlayController(private val service: AccessibilityService) {
                     } else if (turnsSoon && ui.value.expandedKey == null) expand(nav, autoCollapseMs = 9_000)
                     lastStops = stops
                 }
+                (acts["media"] ?: acts["demo:media"])?.let { onSong(it as? MediaActivity ?: return@let, acts.values) }
+
                 introduced.retainAll(acts.keys)
                 lastMeters = meters
 
@@ -429,8 +448,34 @@ class IslandOverlayController(private val service: AccessibilityService) {
 
     fun setLocked(locked: Boolean) = ui.update { it.copy(locked = locked) }
 
+    /** A new song shows itself for a moment – unless something more important is going on. */
+    private fun onSong(m: MediaActivity, all: Collection<LiveActivity>) {
+        val fresh = tracks.isNew(m.title, m.playing, m.durationMs, m.positionNow(), SystemClock.elapsedRealtime())
+        val s = SettingsStore.current
+        if (!fresh || !s.songPopup || !m.enabledIn(s)) return
+        val f = ui.value
+        val away = f.locked || (f.landscape && s.hideInLandscape) || (f.fullscreen && s.hideInFullscreen) || m.key in f.snoozed
+        val busy = IslandHub.alert.value != null || f.gemini != null ||
+            all.any { it.kind == ActivityKind.IncomingCall || it.kind == ActivityKind.Call || it.kind == ActivityKind.Alarm }
+        // In the player itself the song is on screen already.
+        val inPlayer = m.packageName != null && m.packageName == frontPackage
+        if (away || busy || inPlayer) return
+        when (f.expandedKey) {
+            null -> {
+                expand(m, autoCollapseMs = s.songSeconds * 1_000L, haptic = false)
+                openForSong = true
+            }
+            // Skipping through songs keeps it open. Someone who opened it by hand keeps their own time.
+            m.key -> if (openForSong) scheduleAutoCollapse(s.songSeconds * 1_000L)
+            else -> Unit
+        }
+    }
+
+    private fun openMs() = SettingsStore.current.openSeconds * 1_000L
+
     /** [haptic] is off for taps: touching the island already gave its light click. */
-    fun expand(a: LiveActivity, autoCollapseMs: Long = 9_000, haptic: Boolean = true) {
+    fun expand(a: LiveActivity, autoCollapseMs: Long = openMs(), haptic: Boolean = true) {
+        openForSong = false
         if (haptic) Haptics.heavy(service)
         ui.update { it.copy(expandedKey = a.key, minimized = it.minimized - a.key) }
         scheduleAutoCollapse(autoCollapseMs)
@@ -438,11 +483,14 @@ class IslandOverlayController(private val service: AccessibilityService) {
 
     fun collapse() {
         autoCollapseJob?.cancel()
+        openForSong = false
         ui.update { it.copy(expandedKey = null) }
     }
 
-    private fun scheduleAutoCollapse(ms: Long = 9_000) {
+    /** 0 = stays open until it is closed by hand. */
+    private fun scheduleAutoCollapse(ms: Long = openMs()) {
         autoCollapseJob?.cancel()
+        if (ms <= 0) return
         autoCollapseJob = scope.launch {
             delay(ms)
             collapse()

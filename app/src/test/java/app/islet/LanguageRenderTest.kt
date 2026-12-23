@@ -20,6 +20,7 @@ import app.islet.core.AirplaneAlert
 import app.islet.core.AlarmActivity
 import app.islet.core.BluetoothAlert
 import app.islet.core.BtDeviceType
+import app.islet.core.ChargeState
 import app.islet.core.ChargingAlert
 import app.islet.core.DeviceInfo
 import app.islet.core.FlashlightActivity
@@ -43,6 +44,7 @@ import app.islet.demo.Demo
 import app.islet.overlay.IslandMotion
 import app.islet.overlay.IslandSurface
 import app.islet.ui.SetupStatus
+import app.islet.ui.WhatsNewContent
 import app.islet.ui.screens.ActivitiesScreen
 import app.islet.ui.screens.DesignScreen
 import app.islet.ui.screens.HomeScreen
@@ -85,6 +87,8 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
             "alarm" to IslandScene.Expanded(AlarmActivity("a", null, Texts.get(R.string.alarm), Texts.clock(7, 0), listOf(act(ActionRole.Stop, R.string.stop)), null)),
             "transfer" to IslandScene.Expanded(Demo.transfer(0.64f)),
             "hotspot" to IslandScene.Expanded(HotspotActivity({})),
+            "charge" to IslandScene.Expanded(Demo.charging().copy(minutes = 98)),
+            "chargePaused" to IslandScene.Expanded(Demo.charging().copy(state = ChargeState.Paused, watts = null, minutes = null, fullAt = null, openSettings = {})),
             "recording" to IslandScene.Expanded(ScreenRecordingActivity("r", 0, {})),
             "charging" to alert(ChargingAlert(82)),
             "batteryLow" to alert(ChargingAlert(18, low = true)),
@@ -138,8 +142,13 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
         shoot(name)
     }
 
-    @Test fun setup() = page("page0-setup", 2500) { HomeScreen(SetupStatus(), false, metrics, IslandMotion(), PaddingValues()) {} }
-    @Test fun home() = page("page1-home", 2300) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
+    @Test fun setup() = page("page0-setup", 2900) { HomeScreen(SetupStatus(), false, metrics, IslandMotion(), PaddingValues()) {} }
+    @Test fun reminder() {
+        app.islet.data.SettingsStore.update { it.copy(updateVersion = BuildConfig.VERSION_CODE, updateLookedAt = System.currentTimeMillis() - app.islet.ui.Updates.EVERY_MS - 1_000) }
+        page("page5-reminder", 760) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
+    }
+    @Test fun news() = page("page4-news", 1330) { WhatsNewContent(metrics, IslandMotion()) {} }
+    @Test fun home() = page("page1-home", 2700) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     @Test fun design() = page("page2-design", 2700) {
         DesignScreen(DeviceInfo(411f, 923f, 2.625f, 16f, 205.7f, 30f, 24f, 24f), metrics, IslandMotion(), true, PaddingValues())
     }

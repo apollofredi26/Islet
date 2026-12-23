@@ -14,9 +14,13 @@ Islet has **no internet permission**. Android does not let it open a connection,
 | Screen recording detection | Shows the red indicator while the screen is recorded | Automatic |
 | Battery optimization exemption | Keeps Android from stopping the island in the background | Optional |
 
+## Updates
+
+Islet can't look for new versions. *Check for updates* only opens the releases page in your browser. What happens there is between your browser and GitHub.
+
 ## What is stored
 
-Only your settings, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
+Only your settings and the day you last looked for updates, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
 
 Notifications, calls, music and location are never saved. They are held in memory for as long as the island shows them.
 

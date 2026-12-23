@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English (United States), used for every language Islet does not speak -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
 
     <!-- System -->
     <string name="app_name" translatable="false">Islet</string>
@@ -324,4 +324,51 @@
     <string name="resume">Resume</string>
     <string name="lap">Lap</string>
     <string name="reset">Reset</string>
+
+    <!-- New in 0.6 -->
+    <string name="song_popup">Open on a new song</string>
+    <string name="song_popup_text">Shows for a moment what’s playing. Not while the music app is open.</string>
+    <string name="song_popup_time">Stays open for</string>
+    <string name="open_time">Large view closes after</string>
+    <string name="charging_island">Battery while charging</string>
+    <string name="charging_island_text">A small island with the percentage. Press it for time, power and temperature.</string>
+    <string name="charge_fast">Fast charging</string>
+    <string name="charge_full">Fully charged</string>
+    <string name="charge_paused">Not charging right now</string>
+    <string name="charge_left">%1$s left</string>
+    <string name="charge_full_at">Full at</string>
+    <string name="charge_power">Power</string>
+    <string name="charge_temperature">Temperature</string>
+    <string name="unit_watt" translatable="false">%1$d W</string>
+    <string name="unit_celsius" translatable="false">%1$d °C</string>
+    <string name="unit_fahrenheit" translatable="false">%1$d °F</string>
+    <string name="news_title">New in Islet %1$s</string>
+    <string name="news_intro">You asked for it. Turn on what you like, everything is optional.</string>
+    <string name="news_footer">You can change this any time under Activities.</string>
+    <string name="news_done">Got it</string>
+    <string name="status_off">Island is switched off</string>
+    <string name="status_off_text">Turn on “Show island” to see it and the examples.</string>
+    <string name="news_fixed">Fixed</string>
+    <string name="fix_songs">Skipping quickly no longer shows the wrong song</string>
+    <string name="fix_alerts">One alert instead of several with loose cables, charging pads and Do Not Disturb</string>
+    <string name="fix_font">Large system fonts stay inside the island</string>
+    <string name="fix_rtl">Right way round in languages written from right to left</string>
+    <string name="fix_time">Times over an hour stay on one line</string>
+    <string name="fix_status">The app tells you when the island is switched off</string>
+
+    <!-- Updates -->
+    <string name="about">About Islet</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_title">Check for updates</string>
+    <string name="update_text">Islet has no internet access and can’t look for itself. This opens the page with all versions in your browser.</string>
+    <string name="update_open">Open</string>
+    <string name="update_remind">Remind me now and then</string>
+    <string name="update_remind_text">Every three weeks, only on this page. No notification.</string>
+    <string name="update_card_title">Is there something new?</string>
+    <string name="update_card_text">It’s been three weeks. See if there’s a newer version of Islet.</string>
+    <string name="update_look">Look now</string>
+    <string name="later">Later</string>
+    <string name="news_updates_text">New at the bottom of the start page, with a reminder every three weeks. Islet still has no internet access.</string>
+    <string name="fix_skip">Next and previous work with more music apps</string>
+    <string name="fix_messages">Several messages from one app no longer restart the big animation</string>
 </resources>

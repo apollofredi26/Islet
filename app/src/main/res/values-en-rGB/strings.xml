@@ -38,4 +38,5 @@
     <string name="demo_plate">LB24 KXR</string>
     <string name="demo_amount">£8.40</string>
     <string name="demo_file">Holiday.mp4</string>
+    <string name="status_off_text">Turn on ‘Show island’ to see it and the examples.</string>
 </resources>

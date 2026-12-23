@@ -65,6 +65,7 @@ class IslandNotificationListener : NotificationListenerService() {
     private var artCache: Art? = null
 
     private val sense = TravelSense()
+    private val skips by lazy { SkipControl(this, handler) }
 
     /** Transfers in progress: notification key → last known state. */
     private val transfers = HashMap<String, TransferActivity>()
@@ -78,6 +79,12 @@ class IslandNotificationListener : NotificationListenerService() {
     private var lastPlaying = false
     private val hidePausedMedia = Runnable {
         hiddenPausedToken = currentToken
+        removeMedia()
+    }
+
+    /** Also stops a cover that is still loading – it would bring back a player that is gone. */
+    private fun removeMedia() {
+        mediaJob?.cancel()
         IslandHub.remove(MEDIA_KEY)
     }
 
@@ -107,6 +114,7 @@ class IslandNotificationListener : NotificationListenerService() {
         sessions.values.forEach { (c, cb) -> runCatching { c.unregisterCallback(cb) } }
         sessions.clear()
         handler.removeCallbacks(hidePausedMedia)
+        mediaJob?.cancel()
         getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(outputCallback)
         IslandHub.removeWhere { it.startsWith("n:") || it == MEDIA_KEY }
         requestRebind(component())
@@ -122,6 +130,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         IslandHub.remove("n:" + sbn.key)
+        skips.forget(sbn)
         alertSignatures.remove(sbn.key)
         sense.forget("n:" + sbn.key)
         // Gone right at the end of the bar: it arrived.
@@ -134,6 +143,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     private fun handle(sbn: StatusBarNotification, initial: Boolean) {
         if (sbn.packageName == packageName) return
+        skips.remember(sbn)
         val activity = runCatching { NotificationParser.parse(this, sbn) }.getOrNull()
         if (activity != null) {
             if (activity is TransferActivity) transfers[sbn.key] = activity
@@ -195,7 +205,7 @@ class IslandNotificationListener : NotificationListenerService() {
         if (previous != null && n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0) return
         val pkg = sbn.packageName
         val appIcon = AppInfo.icon(this, pkg)
-        IslandHub.showAlert(
+        IslandHub.showNotification(
             NotificationAlert(
                 key = sbn.key,
                 packageName = pkg,
@@ -259,7 +269,7 @@ class IslandNotificationListener : NotificationListenerService() {
             handler.removeCallbacks(hidePausedMedia)
             currentToken = null
             lastPlaying = false
-            IslandHub.remove(MEDIA_KEY)
+            removeMedia()
             return
         }
         val token = candidate.sessionToken
@@ -269,7 +279,7 @@ class IslandNotificationListener : NotificationListenerService() {
             handler.removeCallbacks(hidePausedMedia)
         } else {
             if (hiddenPausedToken == token) {
-                IslandHub.remove(MEDIA_KEY)
+                removeMedia()
                 return
             }
             if (lastPlaying || currentToken != token) {
@@ -300,8 +310,8 @@ class IslandNotificationListener : NotificationListenerService() {
             override fun playPause() {
                 if (isPlaying(c.playbackState)) c.transportControls.pause() else c.transportControls.play()
             }
-            override fun next() = c.transportControls.skipToNext()
-            override fun previous() = c.transportControls.skipToPrevious()
+            override fun next() = skips.skip(c, forward = true)
+            override fun previous() = skips.skip(c, forward = false)
             override fun seekTo(positionMs: Long) = c.transportControls.seekTo(positionMs)
         }
         val pkg = c.packageName
@@ -321,19 +331,20 @@ class IslandNotificationListener : NotificationListenerService() {
                 positionMs = state?.position ?: 0L,
                 positionAt = state?.lastPositionUpdateTime ?: android.os.SystemClock.elapsedRealtime(),
                 speed = state?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
-                canPrev = actions == 0L || actions and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
-                canNext = actions == 0L || actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L,
+                canPrev = skips.possible(c, forward = false),
+                canNext = skips.possible(c, forward = true),
                 canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L,
                 controls = controls,
                 open = { if (!Launch.pendingIntent(this, c.sessionActivity)) Launch.app(this, pkg) },
             )
         }
+        // Skipping quickly: the cover of the song before must not overtake this one.
+        mediaJob?.cancel()
         val cached = artCache
         if (cached != null && cached.key == artKey) {
             IslandHub.put(build(cached))
             return
         }
-        mediaJob?.cancel()
         mediaJob = scope.launch {
             val art = withContext(Dispatchers.Default) { processArt(artKey, bitmap, artUri) }
             artCache = art

@@ -1,5 +1,6 @@
 package app.islet.ui.screens
 
+import androidx.compose.ui.platform.LocalConfiguration
 import java.util.Locale
 import app.islet.R
 import androidx.compose.ui.res.stringResource
@@ -243,7 +244,7 @@ fun DesignScreen(
         item {
             SettingsGroup {
                 row {
-                    SliderRow(stringResource(R.string.anim_speed), "%.1f×".format(Locale.getDefault(), s.animationSpeed), s.animationSpeed, 0.6f..1.5f,
+                    SliderRow(stringResource(R.string.anim_speed), "%.1f×".format(LocalConfiguration.current.locales[0], s.animationSpeed), s.animationSpeed, 0.6f..1.5f,
                         { v -> SettingsStore.update { it.copy(animationSpeed = (v * 20).roundToInt() / 20f) } },
                         icon = Icons.Rounded.Speed, iconColor = Color(0xFF0A84FF))
                 }
@@ -263,7 +264,7 @@ fun DesignScreen(
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
                 FilledTonalButton(
                     onClick = { Demo.showTwo() },
-                    enabled = overlayRunning,
+                    enabled = overlayRunning && s.enabled,
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(ButtonDefaults.IconSize))

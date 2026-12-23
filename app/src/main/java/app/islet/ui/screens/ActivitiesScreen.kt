@@ -1,5 +1,8 @@
 package app.islet.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.HourglassBottom
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import app.islet.data.UnlockLook
@@ -101,6 +104,7 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
             SettingsGroup {
                 row { SwitchRow(stringResource(R.string.gemini_glow), s.gemini, { v -> set { it.copy(gemini = v) } }, stringResource(R.string.gemini_glow_text), Icons.Rounded.AutoAwesome, Color(0xFF4B63FF)) }
                 row { SwitchRow(stringResource(R.string.music_podcasts), s.media, { v -> set { it.copy(media = v) } }, stringResource(R.string.music_podcasts_text), Icons.Rounded.MusicNote, Color(0xFFFF2D55)) }
+                row { SongPopupRow(s, ::set, enabled = s.media) }
                 row { SwitchRow(stringResource(R.string.clock_activities), s.timers, { v -> set { it.copy(timers = v) } }, stringResource(R.string.clock_activities_text), Icons.Rounded.Timer, Color(0xFFFF9500)) }
                 row { SwitchRow(stringResource(R.string.calls), s.calls, { v -> set { it.copy(calls = v) } }, stringResource(R.string.calls_text), Icons.Rounded.Call, Color(0xFF34C759)) }
                 row { SwitchRow(stringResource(R.string.navigation), s.navigation, { v -> set { it.copy(navigation = v) } }, stringResource(R.string.navigation_text), Icons.Rounded.Navigation, Color(0xFF0A84FF)) }
@@ -115,6 +119,7 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
                 row { SwitchRow(stringResource(R.string.live_updates), s.liveUpdates, { v -> set { it.copy(liveUpdates = v) } }, stringResource(R.string.live_updates_text), Icons.Rounded.Update, Color(0xFF5856D6)) }
                 row { SwitchRow(stringResource(R.string.quick_share), s.transfers, { v -> set { it.copy(transfers = v) } }, stringResource(R.string.quick_share_text), Icons.Rounded.SwapVert, Color(0xFF3D9BFF)) }
                 row { SwitchRow(stringResource(R.string.hotspot), s.hotspot, { v -> set { it.copy(hotspot = v) } }, stringResource(R.string.hotspot_text), Icons.Rounded.WifiTethering, Color(0xFF2FB98D)) }
+                row { ChargingIslandRow(s, ::set) }
                 row { SwitchRow(stringResource(R.string.flashlight), s.flashlight, { v -> set { it.copy(flashlight = v) } }, stringResource(R.string.flashlight_text), Icons.Rounded.FlashlightOn, Color(0xFF8E8E93)) }
                 row { SwitchRow(stringResource(R.string.screen_recording), s.screenRecording, { v -> set { it.copy(screenRecording = v) } }, stringResource(R.string.screen_recording_text), Icons.Rounded.FiberManualRecord, Color(0xFFFF3B30)) }
             }
@@ -169,6 +174,7 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
                         )
                     }
                 }
+                row { OpenTimeRow(s, ::set) }
                 row {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         ActionRowHeader(stringResource(R.string.hide_paused), Icons.Rounded.PauseCircle, Color(0xFFFF2D55))
@@ -232,9 +238,47 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
     }
 }
 
+/** Switch, and below it how long the player stays open. Also part of the "What's new" page. */
+@Composable
+internal fun SongPopupRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit, enabled: Boolean = true) {
+    Column {
+        SwitchRow(stringResource(R.string.song_popup), s.songPopup, { v -> set { it.copy(songPopup = v) } }, stringResource(R.string.song_popup_text), Icons.AutoMirrored.Rounded.QueueMusic, Color(0xFFFF2D55), enabled = enabled)
+        AnimatedVisibility(s.songPopup && enabled) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
+                Text(stringResource(R.string.song_popup_time), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ConnectedChoice(
+                    options = listOf(3, 4, 6, 10).map { it to stringResource(R.string.seconds_short, it) },
+                    selected = s.songSeconds,
+                    onSelect = { v -> set { it.copy(songSeconds = v) } },
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ChargingIslandRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit) =
+    SwitchRow(stringResource(R.string.charging_island), s.chargingIsland, { v -> set { it.copy(chargingIsland = v) } }, stringResource(R.string.charging_island_text), Icons.Rounded.BatteryChargingFull, Color(0xFF34C759))
+
+@Composable
+internal fun OpenTimeRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        ActionRowHeader(stringResource(R.string.open_time), Icons.Rounded.HourglassBottom, Color(0xFF5856D6))
+        ConnectedChoice(
+            options = listOf(5, 9, 15).map { it to stringResource(R.string.seconds_short, it) } + (0 to stringResource(R.string.never)),
+            selected = s.openSeconds,
+            onSelect = { v -> set { it.copy(openSeconds = v) } },
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    }
+}
+
 @Composable
 private fun DiagnosticsDialog(text: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val clipName = stringResource(R.string.report_clip)
+    val shareName = stringResource(R.string.report_share)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.report)) },
@@ -250,14 +294,14 @@ private fun DiagnosticsDialog(text: String, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)
-                    .setPrimaryClip(ClipData.newPlainText(context.getString(R.string.report_clip), text))
+                    .setPrimaryClip(ClipData.newPlainText(clipName, text))
             }) { Text(stringResource(R.string.copy)) }
         },
         dismissButton = {
             Row {
                 TextButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                    context.startActivity(Intent.createChooser(send, context.getString(R.string.report_share)))
+                    context.startActivity(Intent.createChooser(send, shareName))
                 }) { Text(stringResource(R.string.share)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }

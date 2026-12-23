@@ -319,4 +319,48 @@
     <string name="resume">Fortsetzen</string>
     <string name="lap">Runde</string>
     <string name="reset">Zurücksetzen</string>
+
+    <!-- New in 0.6 -->
+    <string name="song_popup">Bei neuem Lied öffnen</string>
+    <string name="song_popup_text">Zeigt kurz, was läuft. Nicht, solange die Musik-App offen ist.</string>
+    <string name="song_popup_time">Bleibt offen für</string>
+    <string name="open_time">Große Ansicht schließt nach</string>
+    <string name="charging_island">Akkustand beim Laden</string>
+    <string name="charging_island_text">Kleine Insel mit den Prozent. Drück darauf für Restzeit, Leistung und Temperatur.</string>
+    <string name="charge_fast">Schnellladen</string>
+    <string name="charge_full">Voll geladen</string>
+    <string name="charge_paused">Lädt gerade nicht</string>
+    <string name="charge_left">Noch %1$s</string>
+    <string name="charge_full_at">Voll um</string>
+    <string name="charge_power">Leistung</string>
+    <string name="charge_temperature">Temperatur</string>
+    <string name="news_title">Neu in Islet %1$s</string>
+    <string name="news_intro">Von euch gewünscht. Schalte ein, was dir gefällt, alles ist freiwillig.</string>
+    <string name="news_footer">Du kannst das jederzeit unter „Aktivitäten“ ändern.</string>
+    <string name="news_done">Alles klar</string>
+    <string name="status_off">Insel ist ausgeschaltet</string>
+    <string name="status_off_text">Schalte „Insel anzeigen“ ein, um sie und die Beispiele zu sehen.</string>
+    <string name="news_fixed">Behoben</string>
+    <string name="fix_songs">Schnelles Skippen zeigt nicht mehr das falsche Lied</string>
+    <string name="fix_alerts">Nur noch ein Hinweis bei Wackelkontakt, Ladepad und „Nicht stören“</string>
+    <string name="fix_font">Große Systemschrift passt jetzt in die Insel</string>
+    <string name="fix_rtl">Richtig herum bei Sprachen, die von rechts nach links laufen</string>
+    <string name="fix_time">Zeiten über einer Stunde bleiben in einer Zeile</string>
+    <string name="fix_status">Die App sagt dir, wenn die Insel ausgeschaltet ist</string>
+
+    <!-- Updates -->
+    <string name="about">Über Islet</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_title">Nach Updates suchen</string>
+    <string name="update_text">Islet hat kein Internet und kann nicht selbst nachsehen. Das öffnet die Seite mit allen Versionen im Browser.</string>
+    <string name="update_open">Öffnen</string>
+    <string name="update_remind">Ab und zu erinnern</string>
+    <string name="update_remind_text">Alle drei Wochen, nur hier auf der Seite. Keine Benachrichtigung.</string>
+    <string name="update_card_title">Gibt es etwas Neues?</string>
+    <string name="update_card_text">Drei Wochen sind um. Schau mal, ob es eine neuere Version von Islet gibt.</string>
+    <string name="update_look">Nachsehen</string>
+    <string name="later">Später</string>
+    <string name="news_updates_text">Neu ganz unten auf der Startseite, mit Erinnerung alle drei Wochen. Islet hat weiterhin kein Internet.</string>
+    <string name="fix_skip">Vor und Zurück gehen mit mehr Musik-Apps</string>
+    <string name="fix_messages">Mehrere Nachrichten einer App starten die Animation nicht mehr jedes Mal neu</string>
 </resources>

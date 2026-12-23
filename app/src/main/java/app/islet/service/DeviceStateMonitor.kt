@@ -1,5 +1,6 @@
 package app.islet.service
 
+import androidx.core.content.ContextCompat
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -101,7 +102,7 @@ class DeviceStateMonitor(private val context: Context) {
             addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
             addAction(HOTSPOT_CHANGED)
         }
-        context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         runCatching { connectivity.registerDefaultNetworkCallback(networkCallback, handler) }
         runCatching { audio.registerAudioRecordingCallback(recordingCallback, handler) }
         runCatching { camera.registerAvailabilityCallback(cameraCallback, handler) }

@@ -1,5 +1,8 @@
 package app.islet.ui.theme
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -101,7 +104,8 @@ fun IsletTheme(content: @Composable () -> Unit) {
         colorScheme = if (dark) Dark else Light,
         motionScheme = MotionScheme.expressive(),
         typography = IsletTypography,
-        content = content,
+        // None of the languages Islet speaks is written from right to left.
+        content = { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content) },
     )
 }
 

@@ -79,6 +79,35 @@ object IslandHub {
         }
     }
 
+    private val pacer = NotificationPacer()
+    private var notificationSince = 0L
+
+    /** Notifications come in bursts. Only the first one of an app gets the big entrance, see [NotificationPacer]. */
+    fun showNotification(alert: NotificationAlert) {
+        main.launch {
+            val current = _alert.value
+            val shown = current?.alert as? NotificationAlert
+            val app = alert.packageName ?: alert.appName
+            val now = SystemClock.elapsedRealtime()
+            when (pacer.next(app, visible = shown != null && (shown.packageName ?: shown.appName) == app, now)) {
+                NotificationPacer.Show.Full -> { notificationSince = now; showAlert(alert) }
+                NotificationPacer.Show.Quiet -> { notificationSince = now; showAlert(alert.copy(quiet = true)) }
+                NotificationPacer.Show.Skip -> Unit
+                NotificationPacer.Show.Update -> if (current != null && shown != null) {
+                    // The same sender keeps the picture that is already there, so nothing jumps.
+                    _alert.value = current.copy(
+                        alert = alert.copy(
+                            icon = if (alert.title == shown.title) shown.icon else alert.icon, appIcon = shown.appIcon, accent = shown.accent,
+                            quiet = shown.quiet, update = shown.update + 1,
+                        )
+                    )
+                    // A busy chat must not keep the island open for ever.
+                    if (now - notificationSince < BURST_MS) restartTimer(alert.copy(quiet = true).durationMs)
+                }
+            }
+        }
+    }
+
     /** Update the alert that is on screen right now without restarting its animation. */
     fun updateAlert(transform: (IslandAlert) -> IslandAlert?) {
         main.launch {
@@ -126,9 +155,11 @@ object IslandHub {
 
     private fun show(alert: IslandAlert) {
         _alert.value = AlertEntry(alert, ++seq)
-        val entrance = if (alert.isStage && SettingsStore.current.bigAlerts) ENTRANCE_MS else 0L
+        val entrance = if (alert.isStage && SettingsStore.current.bigAlerts && (alert as? NotificationAlert)?.quiet != true) ENTRANCE_MS else 0L
         restartTimer(alert.durationMs + entrance)
     }
+
+    private const val BURST_MS = 10_000L
 
     /** The flight of the 3D object must not shorten the time to read. */
     private const val ENTRANCE_MS = 750L

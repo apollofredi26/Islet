@@ -319,4 +319,48 @@
     <string name="resume">繼續</string>
     <string name="lap">分圈</string>
     <string name="reset">重設</string>
+
+    <!-- New in 0.6 -->
+    <string name="song_popup">換歌時展開</string>
+    <string name="song_popup_text">短暫顯示正在播放的內容，音樂應用程式開啟時除外。</string>
+    <string name="song_popup_time">展開時間</string>
+    <string name="open_time">大型畫面自動收合時間</string>
+    <string name="charging_island">充電時顯示電量</string>
+    <string name="charging_island_text">以小島顯示百分比。按一下可查看剩餘時間、功率和溫度。</string>
+    <string name="charge_fast">快速充電</string>
+    <string name="charge_full">已充飽</string>
+    <string name="charge_paused">暫未充電</string>
+    <string name="charge_left">還需 %1$s</string>
+    <string name="charge_full_at">充飽時間</string>
+    <string name="charge_power">功率</string>
+    <string name="charge_temperature">溫度</string>
+    <string name="news_title">Islet %1$s 新功能</string>
+    <string name="news_intro">這些功能來自使用者的建議，可依喜好自由開啟。</string>
+    <string name="news_footer">你可以隨時在「活動」中變更。</string>
+    <string name="news_done">知道了</string>
+    <string name="status_off">小島已關閉</string>
+    <string name="status_off_text">開啟「顯示小島」即可查看小島和範例。</string>
+    <string name="news_fixed">已修正</string>
+    <string name="fix_songs">快速切歌時不再顯示錯誤的歌曲</string>
+    <string name="fix_alerts">接觸不良、無線充電板和零打擾不再重複提示</string>
+    <string name="fix_font">系統字型較大時，文字不再超出小島</string>
+    <string name="fix_rtl">在由右至左書寫的語言中顯示方向正確</string>
+    <string name="fix_time">超過一小時的時間不再換行</string>
+    <string name="fix_status">小島關閉時，應用程式會明確提示</string>
+
+    <!-- Updates -->
+    <string name="about">關於 Islet</string>
+    <string name="version">版本 %1$s</string>
+    <string name="update_title">檢查更新</string>
+    <string name="update_text">Islet 沒有網路權限，無法自行檢查。輕觸後會在瀏覽器中開啟版本頁面。</string>
+    <string name="update_open">開啟</string>
+    <string name="update_remind">不時提醒我</string>
+    <string name="update_remind_text">每三週一次，僅在此頁面顯示，不傳送通知。</string>
+    <string name="update_card_title">有新版本嗎？</string>
+    <string name="update_card_text">已經過了三週，看看 Islet 有沒有新版本吧。</string>
+    <string name="update_look">去看看</string>
+    <string name="later">稍後</string>
+    <string name="news_updates_text">首頁底部新增此功能，每三週提醒一次。Islet 仍然沒有網路權限。</string>
+    <string name="fix_skip">更多音樂應用程式支援切換上一首和下一首</string>
+    <string name="fix_messages">同一應用程式連續傳來多則通知時，不再重複播放大型動畫</string>
 </resources>

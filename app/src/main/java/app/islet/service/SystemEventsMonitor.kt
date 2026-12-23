@@ -1,5 +1,6 @@
 package app.islet.service
 
+import androidx.core.content.ContextCompat
 import app.islet.R
 import app.islet.core.Texts
 import android.Manifest
@@ -48,6 +49,24 @@ class SystemEventsMonitor(
     private val battery = context.getSystemService(BatteryManager::class.java)
 
     private var lastLevel = -1
+    private var lastRinger = -1
+    private var lastFocus = false
+    private var chargingShownAt = 0L
+
+    /** Wireless pads and weak cables connect several times in a row. One alert is enough. */
+    private val reportCharging = Runnable {
+        val state = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val plug = state?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        val now = SystemClock.elapsedRealtime()
+        if (chargingShownAt == 0L || now - chargingShownAt > CHARGING_AGAIN_MS)
+            IslandHub.showAlert(ChargingAlert(batteryLevel(), wireless = plug == BatteryManager.BATTERY_PLUGGED_WIRELESS))
+        chargingShownAt = now
+    }
+
+    private fun focusOn(): Boolean = notifications.currentInterruptionFilter.let {
+        it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+    }
+
     private var wasLocked = false
 
     // ---- Face unlock -------------------------------------------------------------------------
@@ -109,16 +128,20 @@ class SystemEventsMonitor(
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> onBattery(intent)
                 // The kind of charger is only known a moment after the plug.
-                Intent.ACTION_POWER_CONNECTED -> if (s.charging) handler.postDelayed({
-                    IslandHub.showAlert(ChargingAlert(batteryLevel(), wireless = chargesWirelessly()))
-                }, 220)
-                AudioManager.RINGER_MODE_CHANGED_ACTION -> if (!isInitialStickyBroadcast && s.ringer) {
-                    IslandHub.showAlert(RingerAlert(intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, audio.ringerMode)))
+                Intent.ACTION_POWER_CONNECTED -> if (s.charging) {
+                    handler.removeCallbacks(reportCharging)
+                    handler.postDelayed(reportCharging, 220)
                 }
-                NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED -> if (s.focus) {
-                    val f = notifications.currentInterruptionFilter
-                    val on = f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
-                    IslandHub.showAlert(FocusAlert(on))
+                AudioManager.RINGER_MODE_CHANGED_ACTION -> {
+                    val mode = intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, audio.ringerMode)
+                    // Android repeats itself, for example when Do Not Disturb changes along with it.
+                    if (!isInitialStickyBroadcast && mode != lastRinger && s.ringer) IslandHub.showAlert(RingerAlert(mode))
+                    lastRinger = mode
+                }
+                NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED -> {
+                    val on = focusOn()
+                    if (on != lastFocus && s.focus) IslandHub.showAlert(FocusAlert(on))
+                    lastFocus = on
                 }
                 BluetoothDevice.ACTION_ACL_CONNECTED -> if (s.bluetooth) onBluetoothConnected(intent)
                 ACTION_BT_BATTERY -> onBluetoothBattery(intent)
@@ -158,6 +181,8 @@ class SystemEventsMonitor(
     }
 
     fun start() {
+        lastRinger = audio.ringerMode
+        lastFocus = focusOn()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
@@ -169,7 +194,7 @@ class SystemEventsMonitor(
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         }
-        context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         registered = true
 
         runCatching {
@@ -198,6 +223,7 @@ class SystemEventsMonitor(
 
     fun stop() {
         stopScan(dismiss = false)
+        handler.removeCallbacksAndMessages(null)
         if (registered) runCatching { context.unregisterReceiver(receiver) }
         registered = false
         runCatching { camera.unregisterTorchCallback(torchCallback) }
@@ -210,11 +236,6 @@ class SystemEventsMonitor(
         val locked = keyguard.isKeyguardLocked
         if (locked) wasLocked = true
         onLockChanged(locked)
-    }
-
-    private fun chargesWirelessly(): Boolean {
-        val state = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        return state?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == BatteryManager.BATTERY_PLUGGED_WIRELESS
     }
 
     private fun batteryLevel(): Int = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).coerceIn(0, 100)
@@ -295,6 +316,7 @@ class SystemEventsMonitor(
     }
 
     companion object {
+        private const val CHARGING_AGAIN_MS = 6_000L
         private const val ACTION_BT_BATTERY = "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED"
         private const val EXTRA_BT_BATTERY = "android.bluetooth.device.extra.BATTERY_LEVEL"
     }

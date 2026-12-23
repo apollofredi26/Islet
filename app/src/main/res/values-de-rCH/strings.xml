@@ -28,4 +28,9 @@
     <string name="demo_plate">ZH 482 193</string>
     <string name="demo_amount">CHF 12.40</string>
     <string name="demo_file">Ferien.mp4</string>
+    <string name="open_time">Grosse Ansicht schliesst nach</string>
+    <string name="news_footer">Du kannst das jederzeit unter «Aktivitäten» ändern.</string>
+    <string name="status_off_text">Schalte «Insel anzeigen» ein, um sie und die Beispiele zu sehen.</string>
+    <string name="fix_alerts">Nur noch ein Hinweis bei Wackelkontakt, Ladepad und «Nicht stören»</string>
+    <string name="fix_font">Grosse Systemschrift passt jetzt in die Insel</string>
 </resources>

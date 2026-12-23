@@ -1,5 +1,8 @@
 package app.islet.demo
 
+import app.islet.core.ChargingActivity
+import app.islet.core.ChargeState
+import app.islet.data.SettingsStore
 import java.util.Locale
 import app.islet.core.Units
 import app.islet.R
@@ -345,7 +348,17 @@ object Demo {
     fun showCharging(context: Context, wireless: Boolean) {
         val level = context.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         IslandHub.showAlert(ChargingAlert(level.coerceIn(0, 100), wireless = wireless))
+        // The small island follows if it is switched on and the phone isn't charging for real.
+        if (SettingsStore.current.chargingIsland && IslandHub["charge"] == null) {
+            IslandHub.put(charging(wireless, level.coerceIn(0, 100)))
+            autoClear()
+        }
     }
+
+    fun charging(wireless: Boolean = false, level: Int = 64) = ChargingActivity(
+        level = level, wireless = wireless, state = ChargeState.Charging, watts = if (wireless) 12 else 23, celsius = 31, minutes = 38,
+        fullAt = System.currentTimeMillis() + 38 * 60_000L, openSettings = null, key = "demo:charge",
+    )
 
     fun showLowBattery() = IslandHub.showAlert(ChargingAlert(18, low = true))
 

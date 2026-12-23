@@ -1,5 +1,7 @@
 package app.islet.overlay
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.islet.core.CallActivity
 import app.islet.core.TravelMode
 import app.islet.core.AlertEntry
@@ -136,6 +138,28 @@ fun IslandSurface(
     privacy: PrivacyState = PrivacyState(),
     callbacks: IslandCallbacks = IslandCallbacks.None,
 ) {
+    // The island is a drawing around a hole of fixed size: its texts can't grow with the font size of the
+    // system, and its sides don't swap in languages that are written from right to left.
+    CompositionLocalProvider(
+        LocalDensity provides Density(LocalDensity.current.density, 1f),
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+    ) { IslandDrawing(scene, metrics, motion, modifier, applyHorizontalOffset, interactive, outline, holdForGemini, lights, privacy, callbacks) }
+}
+
+@Composable
+private fun IslandDrawing(
+    scene: IslandScene,
+    metrics: IslandMetrics,
+    motion: IslandMotion,
+    modifier: Modifier,
+    applyHorizontalOffset: Boolean,
+    interactive: Boolean,
+    outline: Float,
+    holdForGemini: Boolean,
+    lights: Boolean,
+    privacy: PrivacyState,
+    callbacks: IslandCallbacks,
+) {
     // ---- Unlock choreography ----------------------------------------------------------------------
     // pinch narrower → drop into the square → (scan / success) → height folds up → width returns.
     val unlock = ((scene as? IslandScene.Alert)?.entry?.alert as? UnlockAlert)
@@ -154,7 +178,7 @@ fun IslandSurface(
     // ---- Big entrances ---------------------------------------------------------------------------
     // The pill breathes in, throws the object out, waits – and opens when it comes back.
     val heroKey: Any? = when (scene) {
-        is IslandScene.Alert -> scene.entry.id.takeIf { metrics.bigAlerts && scene.entry.alert.isStage }
+        is IslandScene.Alert -> scene.entry.id.takeIf { metrics.bigAlerts && scene.entry.alert.isStage && (scene.entry.alert as? NotificationAlert)?.quiet != true }
         is IslandScene.Expanded -> scene.contentKey().takeIf { metrics.bigAlerts && (scene.primary is AlarmActivity || (scene.primary as? CallActivity)?.incoming == true) }
         else -> null
     }.takeIf { Build.VERSION.SDK_INT >= 33 }

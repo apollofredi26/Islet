@@ -35,6 +35,10 @@ This worked on an emulated Pixel 10 with Android 17. Tell us [how it went on you
 
 Early builds, and those you build yourself, carry a different signature. Uninstall Islet once, then install it again. Your settings in Islet are lost.
 
+## Getting updates
+
+Download the new `Islet.apk` and open it. It installs over the old version and keeps your settings. How to hear about new versions: [Updates](../README.md#updates).
+
 ## Is this the real Islet?
 
 Compare the SHA-256 in the release notes with your file, or check the [certificate](building.md).

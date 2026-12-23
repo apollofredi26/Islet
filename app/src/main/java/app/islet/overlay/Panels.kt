@@ -1,5 +1,7 @@
 package app.islet.overlay
 
+import androidx.compose.foundation.layout.widthIn
+import app.islet.core.ChargingActivity
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -108,6 +110,7 @@ internal fun ExpandedContent(a: LiveActivity) {
         is CallActivity -> CallExpanded(a)
         is AlarmActivity -> AlarmExpanded(a)
         is NavigationActivity -> NavigationExpanded(a)
+        is ChargingActivity -> ChargingExpanded(a)
         is LiveUpdateActivity -> LiveExpanded(a)
         is FlashlightActivity -> FlashlightPanel(a)
         is ScreenRecordingActivity -> ScreenRecordingExpanded(a)
@@ -233,7 +236,7 @@ private fun MediaProgress(a: MediaActivity, positionMs: Long, modifier: Modifier
     val accent = Color(a.accent)
     val path = remember { Path() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(formatElapsed(shown), style = num(12.sp, FontWeight.Medium), color = Color.White.copy(alpha = 0.66f), modifier = Modifier.width(42.dp))
+        Text(formatElapsed(shown), style = num(12.sp, FontWeight.Medium), color = Color.White.copy(alpha = 0.66f), maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 42.dp))
         Canvas(
             Modifier
                 .weight(1f)
@@ -258,7 +261,7 @@ private fun MediaProgress(a: MediaActivity, positionMs: Long, modifier: Modifier
         }
         Text(
             if (durationMs > 0) "-" + formatElapsed(durationMs - shown) else "",
-            style = num(12.sp, FontWeight.Medium), color = Color.White.copy(alpha = 0.66f), textAlign = TextAlign.End, modifier = Modifier.width(46.dp),
+            style = num(12.sp, FontWeight.Medium), color = Color.White.copy(alpha = 0.66f), textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 46.dp),
         )
     }
 }

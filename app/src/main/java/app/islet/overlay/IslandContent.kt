@@ -1,5 +1,8 @@
 package app.islet.overlay
 
+import app.islet.core.ChargingActivity
+import app.islet.core.ChargeState
+import androidx.compose.material.icons.rounded.Bolt
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import app.islet.core.TravelMode
@@ -291,6 +294,13 @@ private fun CompactContent(a: LiveActivity, m: IslandMetrics, width: Float) {
                 else PulsingDot(Color(IslandColors.Sky), 8.dp)
             },
         )
+        is ChargingActivity -> {
+            val level by animateFloatAsState(a.level / 100f, spring(0.8f, 60f), label = "charge")
+            CompactRow(m, width,
+                leading = { BatteryGlyph(level, Green, charging = a.state == ChargeState.Charging, modifier = Modifier.size(27.dp, 13.dp)) },
+                trailing = { RollingText(stringResource(R.string.percent, a.level), num(15.sp), Green, down = false) },
+            )
+        }
         is HotspotActivity -> CompactRow(m, width,
             leading = {
                 Model3D(Model.Links, Color(a.accent), Icons.Rounded.WifiTethering, Modifier.size(30.dp), unit = 0.47f, still = true) { yaw = 0.3f; pitch = 0.2f; glow = 0.2f }
@@ -369,6 +379,10 @@ fun MinimalContent(a: LiveActivity) {
             is ScreenRecordingActivity -> PulsingDot(Red, 10.dp)
             is TransferActivity -> TransferRing(a.progress, a.incoming, Modifier.size(24.dp), stroke = 2.4f)
             is HotspotActivity -> Icon(Icons.Rounded.WifiTethering, null, tint = Color(a.accent), modifier = Modifier.size(18.dp))
+            is ChargingActivity -> {
+                RingProgress(a.level / 100f, Green, Modifier.size(24.dp), stroke = 2.4.dp)
+                Icon(Icons.Rounded.Bolt, null, tint = Green, modifier = Modifier.size(14.dp))
+            }
         }
     }
 }

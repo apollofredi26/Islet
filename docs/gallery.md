@@ -21,6 +21,16 @@ The picture of the caller leaps out as a coin, then floats in light that takes i
 
 ![Music, timer, alarm, Quick Share, hotspot, screen recording](images/activities.png)
 
+When the track changes, the island can open for a moment by itself. You choose for how long.
+
+![The island grows on a new song, then shows the battery while charging](images/v0.6/motion.gif)
+
+### Charging
+
+![A small island with the percentage, and a large one with the time left, power and temperature](images/v0.6/battery.png)
+
+Optional: the battery stays in the island for as long as the phone is charging. Press it for the details.
+
 ### Flashlight
 
 ![Flashlight with a cone of light](images/flashlight.png)

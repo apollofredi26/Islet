@@ -1,5 +1,6 @@
 package app.islet.service
 
+import app.islet.MainActivity
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.res.Configuration
@@ -19,6 +20,7 @@ class IslandAccessibilityService : AccessibilityService() {
     private var gemini: GeminiMonitor? = null
     private var device: DeviceStateMonitor? = null
     private var speed: SpeedMonitor? = null
+    private var charge: ChargeMonitor? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -34,6 +36,7 @@ class IslandAccessibilityService : AccessibilityService() {
         monitor = SystemEventsMonitor(this) { locked -> controller.setLocked(locked) }.also { it.start() }
         device = DeviceStateMonitor(this).also { it.start() }
         speed = SpeedMonitor(this).also { it.start() }
+        charge = ChargeMonitor(this).also { it.start() }
         gemini = GeminiMonitor(this).also { g ->
             g.start()
             controller.onGeminiRequested = g::summon
@@ -45,7 +48,11 @@ class IslandAccessibilityService : AccessibilityService() {
     /** Only the name of the window is used, to notice Gemini. Its content is not accessible to Islet. */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        gemini?.onWindow(event.packageName?.toString(), event.className?.toString())
+        val pkg = event.packageName?.toString()
+        val name = event.className?.toString()
+        gemini?.onWindow(pkg, name)
+        // The island's own windows and the system bars don't change which app is in front.
+        if (pkg != null && pkg !in NOT_IN_FRONT && (pkg != packageName || name == MainActivity::class.java.name)) overlay?.frontPackage = pkg
     }
 
     override fun onInterrupt() = Unit
@@ -72,10 +79,16 @@ class IslandAccessibilityService : AccessibilityService() {
         device = null
         speed?.stop()
         speed = null
+        charge?.stop()
+        charge = null
         gemini?.stop()
         gemini = null
         overlay?.detach()
         overlay = null
         IslandHub.accessibilityRunning.value = false
+    }
+
+    private companion object {
+        val NOT_IN_FRONT = setOf("android", "com.android.systemui")
     }
 }
