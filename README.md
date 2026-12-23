@@ -133,6 +133,10 @@ You need a free GitHub account. Everything you write there is **public**, so ple
 - [Version numbers](docs/versions.md) – what the three digits stand for
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
+## Using the code
+
+You're welcome to read the code, build Islet for yourself and try things out. Please don't sell Islet or publish it as your own app. It has no open source license, so all rights stay with me (apollofredi26).
+
 ## Credits
 
 - Typeface: Google Sans Flex, [SIL Open Font License 1.1](app/src/main/assets/licenses/GoogleSansFlex-OFL.txt)
