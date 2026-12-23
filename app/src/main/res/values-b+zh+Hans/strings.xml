@@ -73,7 +73,7 @@
     <!-- Gestures -->
     <string name="gestures">手势</string>
     <string name="gesture_tap">点按</string>
-    <string name="gesture_tap_text">打开该活动对应的应用</string>
+    <string name="gesture_tap_text">打开该活动对应的应用，通话时显示按钮</string>
     <string name="gesture_hold">长按</string>
     <string name="gesture_hold_text">展开小岛并显示所有控件</string>
     <string name="gesture_hold_idle">长按空闲的小岛</string>
@@ -186,6 +186,10 @@
     <string name="effect_light_text">播放音乐、来电、充电等时泛起彩色光波。Gemini 始终发光。</string>
     <string name="effect_edge">屏幕边缘的光</string>
     <string name="effect_edge_text">Gemini、来电、闹钟、充电和付款时环绕屏幕一周。</string>
+    <string name="needs_android_13">需要 Android 13</string>
+    <string name="effect_light_text_flat">显示简单的光晕。彩色光波需要 Android 13。</string>
+    <string name="effect_big_text_flat">提示会展开显示。3D 物体需要 Android 13。关闭后提示保持细长。</string>
+    <string name="unlock_look_flat">全息效果需要 Android 13。</string>
     <string name="effect_big">大型 3D 提示</string>
     <string name="effect_big_text">3D 物体会从小岛中跃出。关闭后，提示保持纤细。</string>
     <string name="outline">轮廓</string>
@@ -361,6 +365,14 @@
     <string name="update_look">去看看</string>
     <string name="later">稍后</string>
     <string name="news_updates_text">主页底部新增此功能，每三周提醒一次。Islet 仍然没有联网权限。</string>
+    <string name="news_intro_fixes">这次只有修复。感谢大家的反馈！</string>
+    <string name="fix_play">更多音乐应用支持播放和暂停</string>
+    <string name="fix_gemini">长按空闲的小岛现在会真正打开 Gemini</string>
+    <string name="fix_hangup">点按挂断会立即结束通话</string>
+    <string name="fix_call_tap">通话时点按小岛会显示按钮</string>
+    <string name="fix_corner">摄像头位于角落时，小岛不再超出屏幕</string>
+    <string name="fix_twelve">改进 Android 12 支持：来电显示照片，并注明哪些效果需要 Android 13</string>
+    <string name="fix_call_over">已结束的通话不再显示为进行中</string>
     <string name="fix_skip">更多音乐应用支持切换上一首和下一首</string>
     <string name="fix_messages">同一应用连续发来多条通知时，不再重复播放大型动画</string>
 </resources>

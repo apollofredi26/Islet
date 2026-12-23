@@ -76,7 +76,7 @@
     <!-- Gestures -->
     <string name="gestures">Gestures</string>
     <string name="gesture_tap">Tap</string>
-    <string name="gesture_tap_text">Opens the app of the activity</string>
+    <string name="gesture_tap_text">Opens the app of the activity, or the buttons during a call</string>
     <string name="gesture_hold">Touch and hold</string>
     <string name="gesture_hold_text">Expands the island with all controls</string>
     <string name="gesture_hold_idle">Hold the empty island</string>
@@ -189,6 +189,10 @@
     <string name="effect_light_text">Waves of color for music, calls, charging and more. Gemini always glows.</string>
     <string name="effect_edge">Light along the screen edge</string>
     <string name="effect_edge_text">Runs once around the display for Gemini, calls, alarms, charging and payments.</string>
+    <string name="needs_android_13">Needs Android 13</string>
+    <string name="effect_light_text_flat">A plain glow. The colorful waves need Android 13.</string>
+    <string name="effect_big_text_flat">Alerts open wide. The 3D objects need Android 13. Off: alerts stay slim.</string>
+    <string name="unlock_look_flat">The hologram needs Android 13.</string>
     <string name="effect_big">Big 3D alerts</string>
     <string name="effect_big_text">Objects leap out of the island. Off: alerts stay slim.</string>
     <string name="outline">Outline</string>
@@ -369,6 +373,14 @@
     <string name="update_look">Look now</string>
     <string name="later">Later</string>
     <string name="news_updates_text">New at the bottom of the start page, with a reminder every three weeks. Islet still has no internet access.</string>
+    <string name="news_intro_fixes">Only fixes this time. You found them, thank you!</string>
+    <string name="fix_play">Play and pause work with more music apps</string>
+    <string name="fix_gemini">Holding the empty island really opens Gemini</string>
+    <string name="fix_hangup">Hanging up ends the call right away</string>
+    <string name="fix_call_tap">Tapping the island during a call shows the buttons</string>
+    <string name="fix_corner">The island stays on the screen if the camera is in a corner</string>
+    <string name="fix_twelve">Better on Android 12: pictures in calls, and it says which effects need Android 13</string>
+    <string name="fix_call_over">A call that is over is no longer shown as running</string>
     <string name="fix_skip">Next and previous work with more music apps</string>
     <string name="fix_messages">Several messages from one app no longer restart the big animation</string>
 </resources>

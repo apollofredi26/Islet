@@ -178,6 +178,17 @@ private fun RoadPanel(a: NavigationActivity, mode: TravelMode) {
                 set("uShow", show.value * if (plain) 0.72f else 1f)
                 set("uTint", accent.red, accent.green, accent.blue)
             }
+            // Older Android: the lane as three plain lines.
+            if (road == null) {
+                val far = Offset(size.width * ROAD_X, HORIZON.dp.toPx())
+                val low = size.height
+                for (side in listOf(-1f, 1f)) drawLine(Color.White.copy(alpha = 0.34f * show.value), far + Offset(side * 5.dp.toPx(), 0f), Offset(far.x + side * 74.dp.toPx(), low), 2.dp.toPx())
+                for (k in 0 until 5) {
+                    val p = ((k + clock.travel.floatValue * 1.6f) % 5f) / 5f
+                    fun y(v: Float) = far.y + (low - far.y) * v * v
+                    drawLine(accent.copy(alpha = 0.75f * show.value * p), Offset(far.x, y(p)), Offset(far.x, y((p + 0.10f).coerceAtMost(1f))), (1f + 3f * p).dp.toPx())
+                }
+            }
             val c = Offset(size.width * ROAD_X, (CAR_Y + 17f).dp.toPx())
             val r = (if (plain) 24.dp else 32.dp).toPx() * arrive.value.coerceIn(0.1f, 1.2f)
             scale(1f, 0.26f, c) { softLight(listOf(Color.Black.copy(alpha = 0.85f), Color.Black.copy(alpha = 0.55f), Color.Transparent), c, r) }

@@ -6,7 +6,7 @@ Islet has **no internet permission**. Android does not let it open a connection,
 
 | Permission | What for | Needed? |
 | --- | --- | --- |
-| Accessibility service | Draws the island on top of apps, the status bar and the lock screen. Reading screen content is switched off (`canRetrieveWindowContent="false"`). Only the name of a window that opens is looked at, to notice Gemini. | Yes |
+| Accessibility service | Draws the island on top of apps, the status bar and the lock screen. Ends a phone call when you press the red button in the island. Reading screen content is switched off (`canRetrieveWindowContent="false"`). Only the name of a window that opens is looked at, to notice Gemini. | Yes |
 | Notification access | Music, calls, timers, navigation, live updates and notifications come from here. | Yes |
 | Bluetooth | Name and battery level of headphones that connect | Optional |
 | Location | Your speed while a navigation is running, only if you turn it on. Nothing but the current speed is kept, in memory. | Optional |

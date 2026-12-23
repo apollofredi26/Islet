@@ -2,6 +2,7 @@ package app.islet
 
 import app.islet.data.IslandSettings
 import app.islet.ui.Updates
+import app.islet.ui.WhatsNew
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,4 +29,8 @@ class UpdatesTest {
         assertFalse(Updates.due(Updates.started(s, version = 4, now = now + 40 * day), now + 41 * day))
         assertEquals("clock set back", now - day, Updates.started(s, version = 3, now = now - day).updateLookedAt)
     }
+
+    /** Every version shows once what is new. Fails until the page in WhatsNew.kt is about the current version. */
+    @Test
+    fun everyVersionHasItsPage() = assertEquals(BuildConfig.VERSION_NAME, WhatsNew.VERSION)
 }

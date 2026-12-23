@@ -1,5 +1,9 @@
 package app.islet.overlay
 
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import app.islet.overlay.model.ModelPrograms
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -206,6 +210,17 @@ private fun ChargingStage(a: ChargingAlert) {
     )
 }
 
+/** The segments around the percentage without the coil in the middle, for older Android. */
+@Composable
+private fun FlatRing(level: () -> Float) = Canvas(Modifier.size(116.dp)) {
+    val lit = level() * 16f
+    val thick = 9.dp.toPx()
+    for (i in 0 until 16) drawArc(
+        lerp(Color.White.copy(alpha = 0.16f), Green, (lit - i).coerceIn(0f, 1f)), -90f + i * 22.5f + 3.5f, 15.5f, false,
+        Offset(thick / 2f, thick / 2f), Size(size.width - thick, size.height - thick), style = Stroke(thick),
+    )
+}
+
 /**
  * Wireless charging: magnets fly together around a glass sphere and lock, then energy pours in up to the
  * battery level. The sphere is the whole picture – only the number floats in it.
@@ -227,7 +242,7 @@ private fun PowerOrb(a: ChargingAlert) {
         fill.animateTo(a.level / 100f, spring(0.55f, motion.k(15f)))
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Hero(Model.Orb, Green, Icons.Rounded.Bolt, HeroDock(fromLeft = null, below = lift / 2f, unit = 61f, bigUnit = 100f), Modifier.size(128.dp)) { t ->
+        if (ModelPrograms.get(Model.Orb) == null) FlatRing { ring.value } else Hero(Model.Orb, Green, Icons.Rounded.Bolt, HeroDock(fromLeft = null, below = lift / 2f, unit = 61f, bigUnit = 100f), Modifier.size(128.dp)) { t ->
             val swing = exp(-t * 0.55f)
             yaw = 0.30f * sin(t * 1.0f) * (0.35f + 0.65f * swing)
             pitch = 0.12f + 0.16f * cos(t * 1.2f) * swing
@@ -276,7 +291,7 @@ private fun RingerStage(a: RingerAlert) {
                     glow = 0.35f + 0.35f * buzz
                 }
             } else {
-                Hero(Model.Bell, if (silent) Red else Color(0xFFFFB43C), Icons.Rounded.Notifications, StageDock, Modifier.size(88.dp)) { t ->
+                Hero(Model.Bell, if (silent) Red else Color(0xFFFFB43C), if (silent) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications, StageDock, Modifier.size(88.dp)) { t ->
                     // Swings from its loop; the clapper lags behind. Silencing stops it with one hit.
                     val calm = if (silent) exp(-t * 0.9f) * (1f - 0.92f * strike.value.coerceIn(0f, 1f)) else exp(-t * 0.60f)
                     val swing = 0.62f * sin(t * 9.2f) * calm

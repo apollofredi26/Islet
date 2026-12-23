@@ -1,6 +1,7 @@
 package app.islet.overlay
 
 import android.os.SystemClock
+import app.islet.core.CallActivity
 import app.islet.core.ChargingActivity
 import app.islet.core.MediaActivity
 import app.islet.core.TrackSense
@@ -178,7 +179,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
             when (scene) {
                 is IslandScene.Compact -> {
                     val a = scene.primary
-                    if (SettingsStore.current.tapAction == TapAction.OpenApp && a.open != null) {
+                    if (opensApp(a)) {
                         a.open?.invoke()
                     } else {
                         expand(a, haptic = false)
@@ -204,12 +205,15 @@ class IslandOverlayController(private val service: AccessibilityService) {
             }
         }
 
+        /** During a call the buttons are what counts. Opening the phone app would only take the island away. */
+        private fun opensApp(a: LiveActivity) = SettingsStore.current.tapAction == TapAction.OpenApp && a.open != null && a !is CallActivity
+
         override fun onLongPress(scene: IslandScene) {
             if (scene is IslandScene.Compact) expand(scene.primary)
         }
 
         override fun onBubbleTap(activity: LiveActivity) {
-            if (SettingsStore.current.tapAction == TapAction.OpenApp && activity.open != null) {
+            if (opensApp(activity)) {
                 activity.open?.invoke()
             } else {
                 expand(activity, haptic = false)

@@ -39,10 +39,10 @@ Camera hole in the top center and Google's own Android.
 | OnePlus 12 and newer, Nothing Phone (2) and newer | Centered camera, but a modified Android |
 | Xiaomi, Oppo, Vivo, Honor, other Motorola phones with a centered camera | Often stop background apps very strictly. Some need *Autostart* or similar to be allowed |
 | Pixel Fold, 9 Pro Fold, 10 Pro Fold, 11 Pro Fold | The outer display fits. Inside, the camera is in the corner or in the frame, and switching displays is untested |
-| Pixel 4a, 4a (5G), 5, 5a | Camera in the top left corner. The island moves there, and large views are not made for that |
+| Pixel 4a, 4a (5G), 5, 5a | Camera in the top left corner. From 0.6.5 on the island stays in the middle of the screen, before it was cut off |
 | OnePlus 11 and older flagships with the camera on the left | Same as above |
 | Phones with a notch, or without a camera in the display | The island floats at the top. It has nothing to hide, and position and size need adjusting |
-| Any phone with Android 12 | Runs without the light and the 3D objects. They need Android 13 |
+| Any phone with Android 12 | Everything works, with plain symbols and a simple glow. The colorful light and the 3D objects need Android 13 |
 
 ## ❌ Not at all
 

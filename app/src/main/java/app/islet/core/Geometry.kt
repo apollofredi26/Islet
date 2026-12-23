@@ -9,6 +9,7 @@ import android.view.Surface
 import app.islet.data.IslandSettings
 import app.islet.data.IslandStyle
 import app.islet.data.UnlockLook
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -113,13 +114,20 @@ data class IslandMetrics(
         const val TOP_MM = 1.8f
         const val CAMERA_GAP = 3f
 
+        /** Further from the middle than this share of the screen, the camera counts as being in a corner. */
+        const val CORNER = 0.12f
+
         fun presetWidth(info: DeviceInfo, style: IslandStyle): Float =
             info.mmToDp(if (style == IslandStyle.Classic) CLASSIC_WIDTH_MM else SLIM_WIDTH_MM)
 
         fun presetHeight(info: DeviceInfo): Float = info.mmToDp(HEIGHT_MM)
 
         fun compute(info: DeviceInfo, s: IslandSettings): IslandMetrics {
-            val cy = if (s.autoAlign) info.cutoutCenterYDp else null
+            // On the camera, if it is in the middle. In a corner there is no room: most of the open island would be
+            // outside of the screen. So it keeps its own place in the middle there.
+            val beside = info.cutoutCenterXDp?.minus(info.screenWidthDp / 2f)
+            val align = s.autoAlign && (beside == null || abs(beside) < info.screenWidthDp * CORNER)
+            val cy = if (align) info.cutoutCenterYDp else null
             var h = (presetHeight(info) + s.heightDelta).coerceAtLeast(16f)
             if (cy != null) h = max(h, info.cutoutHeightDp + 4f)
             val w = max(presetWidth(info, s.style) + s.widthDelta, h)
@@ -134,13 +142,13 @@ data class IslandMetrics(
             }
             top = (top + s.offsetY).coerceAtLeast(0f)
 
-            val baseX = if (s.autoAlign && info.cutoutCenterXDp != null) {
-                info.cutoutCenterXDp - info.screenWidthDp / 2f
-            } else 0f
+            val baseX = if (align) beside ?: 0f else 0f
 
             val camBottom = info.cutoutCenterYDp?.let { it + info.cutoutHeightDp / 2f - top }
             val offsetX = baseX + s.offsetX
-            val camera = if (info.cutoutCenterXDp != null && info.cutoutCenterYDp != null) {
+            // A hole next to the island is none of its business.
+            val under = info.cutoutCenterXDp != null && abs(info.cutoutCenterXDp - info.screenWidthDp / 2f - offsetX) < w / 2f
+            val camera = if (under && info.cutoutCenterXDp != null && info.cutoutCenterYDp != null) {
                 CameraHole(
                     x = info.cutoutCenterXDp - info.screenWidthDp / 2f - offsetX,
                     y = info.cutoutCenterYDp - top,

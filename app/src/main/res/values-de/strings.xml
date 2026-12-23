@@ -73,7 +73,7 @@
     <!-- Gestures -->
     <string name="gestures">Gesten</string>
     <string name="gesture_tap">Tippen</string>
-    <string name="gesture_tap_text">Öffnet die App der Aktivität</string>
+    <string name="gesture_tap_text">Öffnet die App der Aktivität, beim Telefonieren die Tasten</string>
     <string name="gesture_hold">Gedrückt halten</string>
     <string name="gesture_hold_text">Erweitert die Insel mit allen Steuerelementen</string>
     <string name="gesture_hold_idle">Leere Insel gedrückt halten</string>
@@ -186,6 +186,10 @@
     <string name="effect_light_text">Farbige Wellen bei Musik, Anrufen, Laden und mehr. Gemini leuchtet immer.</string>
     <string name="effect_edge">Licht am Bildschirmrand</string>
     <string name="effect_edge_text">Läuft bei Gemini, Anrufen, Weckern, Laden und Bezahlen einmal um das Display.</string>
+    <string name="needs_android_13">Braucht Android 13</string>
+    <string name="effect_light_text_flat">Ein schlichter Schein. Die farbigen Wellen brauchen Android 13.</string>
+    <string name="effect_big_text_flat">Hinweise gehen groß auf. Die 3D-Objekte brauchen Android 13. Aus: Hinweise bleiben schmal.</string>
+    <string name="unlock_look_flat">Das Hologramm braucht Android 13.</string>
     <string name="effect_big">Große 3D-Hinweise</string>
     <string name="effect_big_text">Objekte springen aus der Insel heraus. Aus: Hinweise bleiben schmal.</string>
     <string name="outline">Kontur</string>
@@ -361,6 +365,14 @@
     <string name="update_look">Nachsehen</string>
     <string name="later">Später</string>
     <string name="news_updates_text">Neu ganz unten auf der Startseite, mit Erinnerung alle drei Wochen. Islet hat weiterhin kein Internet.</string>
+    <string name="news_intro_fixes">Diesmal nur Reparaturen. Ihr habt die Fehler gefunden, danke!</string>
+    <string name="fix_play">Play und Pause gehen mit mehr Musik-Apps</string>
+    <string name="fix_gemini">Leere Insel halten öffnet jetzt wirklich Gemini</string>
+    <string name="fix_hangup">Auflegen beendet den Anruf sofort</string>
+    <string name="fix_call_tap">Beim Telefonieren zeigt ein Tippen auf die Insel die Tasten</string>
+    <string name="fix_corner">Die Insel bleibt im Bild, wenn die Kamera in der Ecke sitzt</string>
+    <string name="fix_twelve">Besser unter Android 12: Fotos bei Anrufen und Hinweise, welche Effekte Android 13 brauchen</string>
+    <string name="fix_call_over">Ein beendeter Anruf wird nicht mehr als laufend angezeigt</string>
     <string name="fix_skip">Vor und Zurück gehen mit mehr Musik-Apps</string>
     <string name="fix_messages">Mehrere Nachrichten einer App starten die Animation nicht mehr jedes Mal neu</string>
 </resources>

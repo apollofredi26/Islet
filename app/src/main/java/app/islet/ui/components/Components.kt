@@ -1,5 +1,7 @@
 package app.islet.ui.components
 
+import androidx.compose.ui.draw.alpha
+import android.os.Build
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -132,11 +134,11 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            IconBadge(icon, iconColor)
+            IconBadge(icon, iconColor, Modifier.alpha(if (enabled) 1f else 0.40f))
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.45f))
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -252,3 +254,6 @@ fun <T> ConnectedChoice(
         }
     }
 }
+
+/** Light and 3D objects are drawn by programs on the graphics chip that Android runs from version 13 on. */
+val FullEffects: Boolean get() = Build.VERSION.SDK_INT >= 33

@@ -1,5 +1,6 @@
 package app.islet.overlay.model
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.graphics.BitmapShader
 import android.graphics.Shader
 import androidx.compose.ui.graphics.ImageBitmap
@@ -145,7 +146,15 @@ fun Model3D(
 ) {
     val program = remember(model) { ModelPrograms.get(model) }
     if (program == null) {
-        Box(modifier, contentAlignment = Alignment.Center) { Icon(fallback, null, tint = tint, modifier = Modifier.fillMaxSize(0.6f)) }
+        // Older Android: a flat symbol in the same place.
+        val flat = remember { Pose() }
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Icon(fallback, null, tint = tint, modifier = Modifier.fillMaxSize(0.6f).graphicsLayer {
+                flat.reset()
+                flat.pose(0f)
+                translationX = flat.x * unit * size.minDimension / 0.6f
+            })
+        }
         return
     }
     val seconds = if (still) null else rememberSeconds()

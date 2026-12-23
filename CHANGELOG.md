@@ -2,6 +2,20 @@
 
 [What the version numbers mean](docs/versions.md)
 
+## 0.6.5
+
+Only fixes, nothing to set up.
+
+- **Holding the empty island** really opens Gemini. Before, only the light came: the Google app turns away other apps that ask for the assistant. Islet now does the same as the held power button, and the light goes out if nobody comes
+- **Play and pause** work with players that ignore the official command, the same way next and previous already do. Reported for Apple Music
+- **Hanging up** ends a phone call right away, without opening the call screen first. It also works if the phone app has no button for it in its notification. Reported on a Galaxy S25 Ultra
+- **Tapping the island during a call** shows the buttons instead of opening the phone app
+- **Camera in a corner:** the island stays in the middle of the screen. Before, half of it was outside, for example on a Galaxy S10, a Pixel 5 or the inner display of a foldable
+- **Android 12**, where light and 3D objects are not possible: calls show the picture or the initials, wireless charging is readable, driving has a simple road, and the settings say what needs Android 13
+- A notification about a call that is already over no longer counts as a running call
+
+The page with what's new comes up once after every update, with the features of 0.6 for those who skipped that version.
+
 ## 0.6
 
 Built from your wishes. Both new features are optional and off until you turn them on.
@@ -14,7 +28,7 @@ Built from your wishes. Both new features are optional and off until you turn th
 - A page that shows what's new, once after the update
 
 ### Fixed
-- Next and previous work with players that ignore the official command: Islet notices that nothing happened, tries another way and remembers what worked. Reported for Apple Music, not confirmed there yet
+- Next and previous work with players that ignore the official command: Islet notices that nothing happened, tries another way and remembers what worked. Reported for Apple Music and confirmed there
 - Several messages from one app no longer restart the big animation. The text is swapped, later ones come in quietly, and a flood is left out
 - Skipping quickly could briefly bring back the cover of the song before, or a player that was already closed
 - One alert instead of several when a wireless pad or a loose cable connects repeatedly, and when Do Not Disturb or the ringer report the same state twice

@@ -5,12 +5,15 @@ import java.util.Locale
 import app.islet.R
 import app.islet.core.Texts
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
+import android.app.SearchManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -27,6 +30,10 @@ import app.islet.data.SettingsStore
  *  • the *name* of a window that opens (package and class),
  *  • the system's "close dialogs, the assistant is coming" broadcast (long press on power),
  *  • whether some app starts recording (Android reports that without saying which app).
+ *
+ * It also opens the assistant when the island is held. A start that reports success means nothing: the Google
+ * app closes some doors again at once if another app knocks. So there are several, and the light only stays on
+ * if the assistant really shows up.
  */
 class GeminiMonitor(private val service: AccessibilityService) {
     private val audio = service.getSystemService(AudioManager::class.java)
@@ -44,6 +51,14 @@ class GeminiMonitor(private val service: AccessibilityService) {
 
     private val fadeOut = Runnable { finish() }
 
+    /** Ways to open the assistant that are left to try, null = nobody asked for it or it is there. */
+    private var knocking: ArrayDeque<Door>? = null
+    private var door: Door? = null
+
+    /** What worked last time comes first. */
+    private var known: Door? = null
+    private val nobodyCame = Runnable { knock() }
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_OFF) return finish()
@@ -51,8 +66,9 @@ class GeminiMonitor(private val service: AccessibilityService) {
             log("close reason=$reason")
             when (reason) {
                 "assist" -> if (googleIsAssistant()) appeared()
-                "voiceinteraction" -> Unit
-                else -> if (litFor() > GRACE_MS) finish()
+                // The assistant itself makes room for its window.
+                "voiceinteraction" -> opened()
+                else -> if (litFor() > GRACE_MS && knocking == null) finish()
             }
         }
     }
@@ -84,23 +100,31 @@ class GeminiMonitor(private val service: AccessibilityService) {
         if (packageName == GOOGLE_APP || packageName == GEMINI_APP) {
             log("window ${packageName.substringAfterLast('.')} / $name")
             when (kindOf(packageName, name)) {
-                Kind.Overlay -> appeared()
+                Kind.Overlay -> {
+                    opened()
+                    appeared()
+                }
                 Kind.App -> {
+                    opened()
                     if (!appInFront) appeared()
                     appInFront = true
                 }
+                Kind.Door -> Unit
                 // Could be the overlay, could be search. If a recording starts right away it is Gemini.
                 Kind.Unclear -> {
                     hintAt = SystemClock.elapsedRealtime()
                     if (recordings.values.any { hintAt - it < HINT_MS }) appeared()
+                    opened()
                 }
-                Kind.Other -> Unit
+                // Google came, but with its search. Nothing to glow for, and nothing to open on top of it.
+                Kind.Other -> if (knocking != null) finish()
             }
             return
         }
         if (packageName in SYSTEM || isKeyboard(packageName)) return
+        if (knocking != null && packageName == assistantPackage()) opened()
         appInFront = false
-        if (litFor() > GRACE_MS) {
+        if (litFor() > GRACE_MS && knocking == null) {
             // As long as it listens it is still there; go out as soon as the microphone is released.
             if (listening) leaving = true else finish()
         }
@@ -108,23 +132,66 @@ class GeminiMonitor(private val service: AccessibilityService) {
 
     /** The user held the island: light it at once, then open the assistant. */
     fun summon() {
+        finish()
         appeared(force = true)
-        val candidates = listOfNotNull(
-            Intent(Intent.ACTION_VOICE_COMMAND),
-            Intent(Intent.ACTION_ASSIST),
-            service.packageManager.getLaunchIntentForPackage(GEMINI_APP),
-        )
-        for (intent in candidates) {
-            val result = runCatching { service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            log("start ${intent.action?.substringAfterLast('.')}: ${result.exceptionOrNull()?.javaClass?.simpleName ?: "ok"}")
-            if (result.isSuccess) return
+        knocking = ArrayDeque(doors(googleIsAssistant(), known))
+        knock()
+    }
+
+    /** Tries the next door. If nobody comes in time, the one after that – and in the end the light goes out. */
+    private fun knock() {
+        val left = knocking ?: return
+        handler.removeCallbacks(nobodyCame)
+        while (left.isNotEmpty()) {
+            val next = left.removeFirst()
+            door = next
+            val result = runCatching { open(next) }
+            log("open $next: ${result.exceptionOrNull()?.let { it.cause ?: it }?.javaClass?.simpleName ?: "ok"}")
+            if (result.isSuccess) {
+                handler.postDelayed(nobodyCame, if (next == Door.PowerKey) WAIT_LONG_MS else WAIT_MS)
+                return
+            }
         }
+        known = null
         finish()
         Toast.makeText(service, Texts.get(R.string.no_assistant), Toast.LENGTH_SHORT).show()
     }
 
+    /** The assistant is really there. */
+    private fun opened() {
+        if (knocking == null) return
+        log("came through $door")
+        known = door
+        knocking = null
+        handler.removeCallbacks(nobodyCame)
+    }
+
+    /**
+     * There is no public call for it, but this one is open to apps and does nothing else than the power button.
+     * If a phone doesn't have it, the next way is tried.
+     */
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "SoonBlockedPrivateApi")
+    private fun powerKey() {
+        val search = service.getSystemService(SearchManager::class.java)
+        val args = Bundle().apply { putInt("invocation_type", HELD_POWER_BUTTON) }
+        SearchManager::class.java.getDeclaredMethod("launchAssist", Bundle::class.java).apply { isAccessible = true }.invoke(search, args)
+    }
+
+    private fun open(door: Door) {
+        fun start(intent: Intent?) = service.startActivity(checkNotNull(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val own = assistantPackage()
+        when (door) {
+            Door.PowerKey -> powerKey()
+            Door.Assist -> start(Intent(Intent.ACTION_ASSIST).setPackage(own))
+            Door.Command -> start(Intent(Intent.ACTION_VOICE_COMMAND))
+            Door.App -> start(service.packageManager.getLaunchIntentForPackage(GEMINI_APP))
+        }
+    }
+
     fun finish() {
         handler.removeCallbacks(fadeOut)
+        handler.removeCallbacks(nobodyCame)
+        knocking = null
         litAt = 0L
         listening = false
         leaving = false
@@ -151,7 +218,10 @@ class GeminiMonitor(private val service: AccessibilityService) {
         val fresh = sessions - recordings.keys
         recordings.keys.retainAll(sessions)
         fresh.forEach { recordings[it] = now }
-        if (fresh.isNotEmpty()) log("recording source=${configs.map { it.clientAudioSource }}")
+        if (fresh.isNotEmpty()) {
+            log("recording source=${configs.map { it.clientAudioSource }}")
+            opened()
+        }
         if (litAt == 0L) {
             if (fresh.isNotEmpty() && now - hintAt < HINT_MS) appeared()
             return
@@ -164,35 +234,54 @@ class GeminiMonitor(private val service: AccessibilityService) {
         }
     }
 
-    private enum class Kind { Overlay, App, Unclear, Other }
-
-    private fun kindOf(packageName: String, name: String): Kind {
-        val n = name.lowercase()
-        val app = n.endsWith("activity")
-        return when {
-            // Circle to Search and Lens share the Google app but are not Gemini.
-            listOf("omnient", "lens", "discover", "searchactivity").any { it in n } -> Kind.Other
-            packageName == GEMINI_APP -> Kind.App
-            listOf("robin", "gemini", "bard").any { it in n } -> if (app) Kind.App else Kind.Overlay
-            n.startsWith("android.service.voice.") || n.endsWith("softinputwindow") -> Kind.Overlay
-            app -> Kind.Other
-            else -> Kind.Unclear
-        }
-    }
-
     private fun litFor(): Long = if (litAt == 0L) -1L else SystemClock.elapsedRealtime() - litAt
 
+    /** The assistant chosen in the settings of the phone, null if it can't be read. */
+    private fun assistantPackage(): String? =
+        runCatching { Settings.Secure.getString(service.contentResolver, "assistant") }.getOrNull()?.substringBefore('/')?.takeIf { it.isNotBlank() }
+
     /** Unknown counts as yes – Google is the default on a Pixel. */
-    private fun googleIsAssistant(): Boolean {
-        val current = runCatching { Settings.Secure.getString(service.contentResolver, "assistant") }.getOrNull()
-        return current.isNullOrEmpty() || current.startsWith(GOOGLE_APP) || current.startsWith(GEMINI_APP)
-    }
+    private fun googleIsAssistant(): Boolean = assistantPackage().let { it == null || it.startsWith(GOOGLE_APP) || it.startsWith(GEMINI_APP) }
 
     private fun isKeyboard(packageName: String): Boolean = runCatching {
         service.getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
     }.getOrDefault(false)
 
+    enum class Kind { Overlay, App, Door, Unclear, Other }
+
+    /** Ways to open the assistant. */
+    enum class Door {
+        /** What the phone does itself when the power button is held: the assistant comes up on top of everything. */
+        PowerKey,
+        /** The official way for apps. */
+        Assist,
+        /** Made for hands-free kits. The Google app only lets some callers in. */
+        Command,
+        /** The Gemini app. Doesn't listen by itself, but better than nothing. */
+        App,
+    }
+
     companion object {
+        /** Best way first. The Gemini app only makes sense if Google is the assistant. */
+        fun doors(google: Boolean, known: Door?): List<Door> =
+            (listOfNotNull(known) + if (google) Door.entries else listOf(Door.PowerKey, Door.Assist, Door.Command)).distinct()
+
+        fun kindOf(packageName: String, name: String): Kind {
+            val n = name.lowercase()
+            val app = n.endsWith("activity")
+            return when {
+                packageName == GEMINI_APP -> Kind.App
+                // Invisible helpers that only pass the call on, or turn it away.
+                listOf("handsfree", "entrypoint", "gateway").any { it in n } -> Kind.Door
+                // Circle to Search and Lens share the Google app but are not Gemini.
+                listOf("omnient", "lens", "discover", "searchactivity").any { it in n } -> Kind.Other
+                listOf("robin", "gemini", "bard").any { it in n } -> if (app) Kind.App else Kind.Overlay
+                n.startsWith("android.service.voice.") || n.endsWith("softinputwindow") -> Kind.Overlay
+                app -> Kind.Other
+                else -> Kind.Unclear
+            }
+        }
+
         const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
         const val GEMINI_APP = "com.google.android.apps.bard"
         private const val CLOSE_SYSTEM_DIALOGS = "android.intent.action.CLOSE_SYSTEM_DIALOGS"
@@ -201,6 +290,15 @@ class GeminiMonitor(private val service: AccessibilityService) {
         /** Window events right after the ignition still belong to Gemini opening. */
         private const val GRACE_MS = 900L
         private const val HINT_MS = 2_000L
+
+        /** The number Android uses for the held power button. */
+        private const val HELD_POWER_BUTTON = 6
+
+        /** How long the assistant may take to show up before the next way is tried. */
+        private const val WAIT_MS = 2_000L
+
+        /** This one is right, so it gets more time. Gemini may have to start first. */
+        private const val WAIT_LONG_MS = 3_500L
         private const val LINGER_MS = 7_000L
         private const val AFTER_VOICE_MS = 4_500L
         private const val MAX_LISTENING_MS = 60_000L

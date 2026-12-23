@@ -75,7 +75,10 @@ object NotificationParser {
         val accent = n.color.takeIf { it != Notification.COLOR_DEFAULT && Color.alpha(it) > 0 }?.let { ArtColors.forDarkBackground(it) }
 
         // ---- Calls ---------------------------------------------------------------------------
-        if (template.endsWith("CallStyle") || n.category == Notification.CATEGORY_CALL) {
+        // "Call ended" and missed calls are in the same category, but there is nothing left to answer or to end.
+        val call = template.endsWith("CallStyle") || n.category == Notification.CATEGORY_CALL &&
+            (ongoing || n.fullScreenIntent != null || actions.any { it.role == ActionRole.Answer || it.role == ActionRole.Decline || it.role == ActionRole.HangUp })
+        if (call) {
             return parseCall(context, n, key, pkg, title, text, showChrono, actions, open)
         }
 
@@ -350,8 +353,11 @@ object NotificationParser {
                 (pi(answer, ActionRole.Answer, Texts.get(R.string.answer)) ?: actions.firstOrNull { it.role == ActionRole.Answer })?.let(::add)
             } else {
                 actions.filter { it.role == ActionRole.Mute || it.role == ActionRole.Speaker }.forEach(::add)
-                (pi(hangUp, ActionRole.HangUp, Texts.get(R.string.hang_up)) ?: pi(decline, ActionRole.HangUp, Texts.get(R.string.hang_up))
-                    ?: actions.firstOrNull { it.role == ActionRole.HangUp || it.role == ActionRole.Decline || it.role == ActionRole.Stop })?.let(::add)
+                val own = pi(hangUp, ActionRole.HangUp, Texts.get(R.string.hang_up)) ?: pi(decline, ActionRole.HangUp, Texts.get(R.string.hang_up))
+                    ?: actions.firstOrNull { it.role == ActionRole.HangUp || it.role == ActionRole.Decline || it.role == ActionRole.Stop }
+                if (own != null || HangUp.possible(context, pkg)) {
+                    add(IslandAction(own?.label ?: Texts.get(R.string.hang_up), ActionRole.HangUp) { HangUp.press(context, key, own?.run, open) })
+                }
             }
         }
         val name = person?.name?.toString()?.takeIf { it.isNotBlank() } ?: title.ifEmpty { Texts.get(R.string.call) }

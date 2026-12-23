@@ -42,6 +42,7 @@ class IslandAccessibilityService : AccessibilityService() {
             controller.onGeminiRequested = g::summon
             controller.onGeminiDismissed = g::finish
         }
+        HangUp.service = this
         IslandHub.accessibilityRunning.value = true
     }
 
@@ -73,6 +74,7 @@ class IslandAccessibilityService : AccessibilityService() {
     }
 
     private fun teardown() {
+        if (HangUp.service === this) HangUp.service = null
         monitor?.stop()
         monitor = null
         device?.stop()

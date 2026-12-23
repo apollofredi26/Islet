@@ -1,5 +1,6 @@
 package app.islet.ui.screens
 
+import app.islet.ui.components.FullEffects
 import androidx.compose.ui.platform.LocalConfiguration
 import java.util.Locale
 import app.islet.R
@@ -148,17 +149,17 @@ fun DesignScreen(
             SettingsGroup {
                 row {
                     SwitchRow(stringResource(R.string.effect_light), s.lights, { v -> SettingsStore.update { it.copy(lights = v) } },
-                        subtitle = stringResource(R.string.effect_light_text),
+                        subtitle = stringResource(if (FullEffects) R.string.effect_light_text else R.string.effect_light_text_flat),
                         icon = Icons.Rounded.AutoAwesome, iconColor = Color(0xFF7B5CFF))
                 }
                 row {
-                    SwitchRow(stringResource(R.string.effect_edge), s.edgeLight, { v -> SettingsStore.update { it.copy(edgeLight = v) } },
-                        subtitle = stringResource(R.string.effect_edge_text),
+                    SwitchRow(stringResource(R.string.effect_edge), s.edgeLight && FullEffects, enabled = FullEffects, onChange = { v -> SettingsStore.update { it.copy(edgeLight = v) } },
+                        subtitle = stringResource(if (FullEffects) R.string.effect_edge_text else R.string.needs_android_13),
                         icon = Icons.Rounded.BorderOuter, iconColor = Color(0xFF0A84FF))
                 }
                 row {
                     SwitchRow(stringResource(R.string.effect_big), s.bigAlerts, { v -> SettingsStore.update { it.copy(bigAlerts = v) } },
-                        subtitle = stringResource(R.string.effect_big_text),
+                        subtitle = stringResource(if (FullEffects) R.string.effect_big_text else R.string.effect_big_text_flat),
                         icon = Icons.Rounded.ViewInAr, iconColor = Color(0xFF34C759))
                 }
             }

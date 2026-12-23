@@ -1,5 +1,12 @@
 package app.islet.overlay
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.core.Animatable
 import android.os.SystemClock
@@ -125,7 +132,11 @@ internal fun Hero(
 ) {
     val stage = LocalHeroStage.current
     if (stage == null || ModelPrograms.get(model) == null) {
-        Model3D(model, tint, fallback, modifier, pose = pose)
+        if (face == null) Model3D(model, tint, fallback, modifier, pose = pose) else Box(modifier, contentAlignment = Alignment.Center) {
+            // Older Android: the picture without depth, as round as the tile would be.
+            val round = remember { Pose().apply { pose(0f) }.p0.coerceIn(0f, 1f) }
+            Image(face, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(0.72f).clip(RoundedCornerShape(percent = (26f + 24f * round).toInt())))
+        }
         return
     }
     val current by rememberUpdatedState(pose)

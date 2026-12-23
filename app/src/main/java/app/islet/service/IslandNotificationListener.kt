@@ -38,6 +38,7 @@ import app.islet.core.Launch
 import app.islet.core.MediaActivity
 import app.islet.core.MediaControls
 import app.islet.core.NotificationAlert
+import app.islet.core.Skip
 import app.islet.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ class IslandNotificationListener : NotificationListenerService() {
     private var artCache: Art? = null
 
     private val sense = TravelSense()
-    private val skips by lazy { SkipControl(this, handler) }
+    private val player by lazy { PlayerControl(this, handler) }
 
     /** Transfers in progress: notification key → last known state. */
     private val transfers = HashMap<String, TransferActivity>()
@@ -130,7 +131,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         IslandHub.remove("n:" + sbn.key)
-        skips.forget(sbn)
+        player.forget(sbn)
         alertSignatures.remove(sbn.key)
         sense.forget("n:" + sbn.key)
         // Gone right at the end of the bar: it arrived.
@@ -143,7 +144,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     private fun handle(sbn: StatusBarNotification, initial: Boolean) {
         if (sbn.packageName == packageName) return
-        skips.remember(sbn)
+        player.remember(sbn)
         val activity = runCatching { NotificationParser.parse(this, sbn) }.getOrNull()
         if (activity != null) {
             if (activity is TransferActivity) transfers[sbn.key] = activity
@@ -307,11 +308,9 @@ class IslandNotificationListener : NotificationListenerService() {
         val artKey = "$title|$artist|${bitmap?.generationId}|${bitmap?.width}|$artUri"
         val actions = state?.actions ?: 0L
         val controls = object : MediaControls {
-            override fun playPause() {
-                if (isPlaying(c.playbackState)) c.transportControls.pause() else c.transportControls.play()
-            }
-            override fun next() = skips.skip(c, forward = true)
-            override fun previous() = skips.skip(c, forward = false)
+            override fun playPause() = player.playPause(c)
+            override fun next() = player.press(c, Skip.Press.Next)
+            override fun previous() = player.press(c, Skip.Press.Previous)
             override fun seekTo(positionMs: Long) = c.transportControls.seekTo(positionMs)
         }
         val pkg = c.packageName
@@ -331,8 +330,8 @@ class IslandNotificationListener : NotificationListenerService() {
                 positionMs = state?.position ?: 0L,
                 positionAt = state?.lastPositionUpdateTime ?: android.os.SystemClock.elapsedRealtime(),
                 speed = state?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
-                canPrev = skips.possible(c, forward = false),
-                canNext = skips.possible(c, forward = true),
+                canPrev = player.possible(c, Skip.Press.Previous),
+                canNext = player.possible(c, Skip.Press.Next),
                 canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L,
                 controls = controls,
                 open = { if (!Launch.pendingIntent(this, c.sessionActivity)) Launch.app(this, pkg) },

@@ -147,7 +147,8 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
         app.islet.data.SettingsStore.update { it.copy(updateVersion = BuildConfig.VERSION_CODE, updateLookedAt = System.currentTimeMillis() - app.islet.ui.Updates.EVERY_MS - 1_000) }
         page("page5-reminder", 760) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     }
-    @Test fun news() = page("page4-news", 1330) { WhatsNewContent(metrics, IslandMotion()) {} }
+    @Test fun news() = page("page4-news", 800) { WhatsNewContent(metrics, IslandMotion(), features = false) {} }
+    @Test fun newsWithFeatures() = page("page4-news-all", 1500) { WhatsNewContent(metrics, IslandMotion(), features = true) {} }
     @Test fun home() = page("page1-home", 2700) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     @Test fun design() = page("page2-design", 2700) {
         DesignScreen(DeviceInfo(411f, 923f, 2.625f, 16f, 205.7f, 30f, 24f, 24f), metrics, IslandMotion(), true, PaddingValues())

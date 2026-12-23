@@ -21,6 +21,7 @@
     <string name="report_no_navigation">No running navigation found. Start one, come back and analyze again.</string>
     <string name="report_no_gemini">Nothing recognized yet. Open Gemini, come back and analyze again.</string>
     <string name="effect_light_text">Waves of colour for music, calls, charging and more. Gemini always glows.</string>
+    <string name="effect_light_text_flat">A plain glow. The colorful waves need Android 13.</string>
     <string name="outline_gray">Grey outline</string>
     <string name="no_cutout">No camera cutout found.</string>
     <string name="camera_footer">Camera found: Ø %1$d dp, its lower edge is %2$d dp below the top of the island. “Distance to the camera” moves the contents of large views (music, timer, unlock…) further down or up.</string>

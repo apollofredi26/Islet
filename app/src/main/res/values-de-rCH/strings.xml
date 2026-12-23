@@ -10,6 +10,7 @@
     <string name="nav_popup">Navigation gross zeigen</string>
     <string name="nav_popup_text">Beim Start, vor dem Abbiegen und vor deiner Haltestelle. Zu Fuss bleibt sie klein.</string>
     <string name="close">Schliessen</string>
+    <string name="effect_big_text_flat">Hinweise gehen gross auf. Die 3D-Objekte brauchen Android 13. Aus: Hinweise bleiben schmal.</string>
     <string name="effect_big">Grosse 3D-Hinweise</string>
     <string name="size">Grösse</string>
     <string name="camera_footer">Kamera erkannt: Ø %1$d dp, Unterkante %2$d dp unter der Oberkante der Insel. «Abstand zur Kamera» schiebt die Inhalte grosser Ansichten (Musik, Timer, Entsperren …) weiter nach unten oder oben.</string>

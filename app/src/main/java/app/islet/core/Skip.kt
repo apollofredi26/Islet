@@ -1,10 +1,12 @@
 package app.islet.core
 
 /**
- * Next and previous track. Not every player listens to the official command: some don't announce it, some
- * announce it and ignore it. So there are several ways, and what counts is whether the track really changes.
+ * The buttons of a player. Not every player listens to the official command: some don't announce it, some
+ * announce it and ignore it. So there are several ways, and what counts is whether something really changes.
  */
 object Skip {
+    enum class Press(val skips: Boolean) { Next(true), Previous(true), Play(false), Pause(false) }
+
     enum class Way {
         /** The official command of the media session. */
         Command,
@@ -18,29 +20,51 @@ object Skip {
         Headset,
     }
 
-    /** What to try, best way first. [learned] worked for this player before. */
-    fun ways(announced: Boolean, button: Boolean, custom: Boolean, learned: Way? = null): List<Way> = buildList {
+    /**
+     * What to try, best way first. [learned] worked for this player before. The button for playing is often the
+     * same as the one for pausing. If a slow player gets it on top of the command, it stops again, so for these two
+     * the ways that say clearly what they want come first.
+     */
+    fun ways(press: Press, announced: Boolean, button: Boolean, custom: Boolean, learned: Way? = null): List<Way> = buildList {
         learned?.let(::add)
-        if (announced) add(Way.Command)
-        if (button) add(Way.Button)
-        if (custom) add(Way.Custom)
-        add(Way.Command)
-        add(Way.Key)
+        if (press.skips) {
+            if (announced) add(Way.Command)
+            if (button) add(Way.Button)
+            if (custom) add(Way.Custom)
+            add(Way.Command)
+            add(Way.Key)
+        } else {
+            add(Way.Command)
+            add(Way.Key)
+            if (button) add(Way.Button)
+            if (custom) add(Way.Custom)
+        }
         add(Way.Headset)
     }.distinct()
 
     private val NEXT = Regex("next|nächst|naechst|siguiente|suivant|下一", RegexOption.IGNORE_CASE)
     private val PREVIOUS = Regex("prev|vorherig|vorig|anterior|précédent|上一", RegexOption.IGNORE_CASE)
+    // Whole words: "Add to playlist" and "Playback speed" are something else.
+    private val PLAY = Regex("(?<![a-zäöü])(play|resume|abspielen|wiedergeben|wiedergabe|fortsetzen|lecture|reproducir)(?![a-zäöü])|播放|继续|繼續", RegexOption.IGNORE_CASE)
+    private val PAUSE = Regex("(?<![a-zäöü])(pause|pausieren|anhalten|pausar)(?![a-zäöü])|暂停|暫停", RegexOption.IGNORE_CASE)
 
-    fun isNext(label: String) = NEXT.containsMatchIn(label)
-    fun isPrevious(label: String) = PREVIOUS.containsMatchIn(label)
+    fun means(press: Press, label: String): Boolean = when (press) {
+        Press.Next -> NEXT.containsMatchIn(label)
+        Press.Previous -> PREVIOUS.containsMatchIn(label)
+        // "Play next" doesn't start anything.
+        Press.Play -> PLAY.containsMatchIn(label) && !NEXT.containsMatchIn(label) && !PREVIOUS.containsMatchIn(label)
+        Press.Pause -> PAUSE.containsMatchIn(label)
+    }
 
     /** What a player shows at one moment. */
-    data class Moment(val track: String, val positionMs: Long, val changing: Boolean = false)
+    data class Moment(val track: String, val positionMs: Long, val changing: Boolean = false, val playing: Boolean = true)
 
     /** Another track, a track that starts over, or a player that is just loading: the command arrived. */
-    fun worked(before: Moment, after: Moment): Boolean =
-        after.changing || after.track != before.track || after.positionMs < before.positionMs - 1_500
+    fun worked(press: Press, before: Moment, after: Moment): Boolean = when (press) {
+        Press.Next, Press.Previous -> after.changing || after.track != before.track || after.positionMs < before.positionMs - 1_500
+        Press.Play -> after.playing || after.changing
+        Press.Pause -> !after.playing
+    }
 }
 
 /**

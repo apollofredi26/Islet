@@ -35,7 +35,10 @@ installs it on a phone connected by USB.
 | `EveryFrameTest` | Plays through whole animations frame by frame, looking for crashes |
 | `RegionsTest`, `LanguagesTest` | Right words and units per region, and reading other apps in all languages |
 | `TripTest`, `DirectionsTest`, `PaymentsTest` | Reading journeys, turns and receipts |
+| `SkipTest`, `CallTest`, `GeminiTest` | Buttons of players that ignore commands, hanging up, and opening the assistant |
 | `ExamplesTest` | The code in [`examples`](../examples) |
+| `AndroidTwelveTest` | Every view without light and 3D, and that the settings say so |
+| `CameraPlaceTest` | The island stays on the screen, wherever the phone has its camera |
 | `StretchTest` | The camera stays covered while the island stretches |
 
 The pictures end up in `app/build/shots`. To render only some of them:

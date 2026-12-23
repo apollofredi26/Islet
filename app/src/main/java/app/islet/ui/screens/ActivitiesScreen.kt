@@ -1,5 +1,6 @@
 package app.islet.ui.screens
 
+import app.islet.ui.components.FullEffects
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.HourglassBottom
@@ -142,10 +143,11 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
                         ActionRowHeader(stringResource(R.string.unlock_look), Icons.Rounded.LockOpen, Color(0xFF4CC97A))
                         ConnectedChoice(
                             options = listOf(UnlockLook.Hologram to stringResource(R.string.unlock_hologram), UnlockLook.Rings to stringResource(R.string.unlock_rings)),
-                            selected = s.unlockLook,
-                            onSelect = { v -> set { it.copy(unlockLook = v) } },
+                            selected = if (FullEffects) s.unlockLook else UnlockLook.Rings,
+                            onSelect = { v -> if (FullEffects) set { it.copy(unlockLook = v) } },
                             modifier = Modifier.padding(top = 12.dp),
                         )
+                        if (!FullEffects) Text(stringResource(R.string.unlock_look_flat), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
                 row {
