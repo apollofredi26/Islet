@@ -7,12 +7,12 @@ Built and tuned for the Pixel 10, in Material 3 Expressive.
 
 ![Islet 0.6: opens on a new song, battery while charging, you decide how long it stays open, 8 bugs fixed](docs/images/v0.6/banner.png)
 
-[Download v0.6](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.6.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.6), not the finished app.** Expect rough edges.
+> **This is a preview (v0.6.5), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
 
@@ -27,7 +27,7 @@ Built from your wishes on Reddit. The first two are off until you turn them on.
 <img src="docs/images/v0.6/updates.png" width="49%" alt="Check for updates: a button opens the download page in the browser, with an optional reminder every three weeks">
 </p>
 
-8 bugs are gone too. Everything in detail: [changelog](CHANGELOG.md).
+8 bugs are gone too, and **0.6.5** fixes play and pause in more music apps and hanging up from the island. Everything in detail: [changelog](CHANGELOG.md).
 
 ## 🔒 Your data stays on your phone
 
@@ -77,7 +77,7 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 
 | | Devices |
 | --- | --- |
-| ✅ **Works** (tested) | Pixel 10 |
+| ✅ **Works** (tested) | Pixel 10 · Moto G84 (Tested by User) |
 | 🟢 **Very likely** | Pixel 6 to 9 · Pixel 10 Pro, 10 Pro XL, 10a · Pixel 11, 11 Pro, 11 Pro XL |
 | 🟡 **Probably**, with limits | Samsung Galaxy S21 to S26 · OnePlus 12 and newer · Nothing Phone (2) and newer · foldables · phones with the camera in the corner · Android 12 |
 | ❌ **Not at all** | Android 11 or older · iPhone and iPad · watches and TVs |

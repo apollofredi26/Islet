@@ -1,11 +1,11 @@
 # Devices
 
-**Islet was tested on a Pixel 10. It can't be promised that it works on any other device.**
-Everything below the first section is an estimate, based on the camera, the Android version and how each maker treats apps in the background. Nobody has tried it yet.
+**I tested Islet on a Pixel 10. It can't be promised that it works on any other device.**
+Everything below the first section is an estimate, based on the camera, the Android version and how each maker treats apps in the background. Nobody has confirmed those devices yet.
 
 | | Meaning |
 | --- | --- |
-| ✅ | **Works** – tested on the real device |
+| ✅ | **Works** – tested on the real device, by me or by a user |
 | 🟢 | **Very likely** – same kind of camera and Android, but not tested |
 | 🟡 | **Probably** – should run, with limits or some adjusting |
 | ❌ | **Not at all** – can't be installed, or has no use there |
@@ -15,6 +15,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | Device | Android | Notes |
 | --- | --- | --- |
 | **Pixel 10** | 17 | The phone Islet is made for |
+| **Moto G84** | – | Tested by User |
 
 ## 🟢 Very likely
 
@@ -36,7 +37,7 @@ Camera hole in the top center and Google's own Android.
 | Samsung Galaxy S21 to S26 | Centered camera, but Samsung has its own live notifications and stops background apps sooner. Exempt Islet from battery saving |
 | Samsung Galaxy Z Flip and Z Fold | Same as above, and only the display with a centered camera fits |
 | OnePlus 12 and newer, Nothing Phone (2) and newer | Centered camera, but a modified Android |
-| Xiaomi, Oppo, Vivo, Honor, Motorola with a centered camera | Often stop background apps very strictly. Some need *Autostart* or similar to be allowed |
+| Xiaomi, Oppo, Vivo, Honor, other Motorola phones with a centered camera | Often stop background apps very strictly. Some need *Autostart* or similar to be allowed |
 | Pixel Fold, 9 Pro Fold, 10 Pro Fold, 11 Pro Fold | The outer display fits. Inside, the camera is in the corner or in the frame, and switching displays is untested |
 | Pixel 4a, 4a (5G), 5, 5a | Camera in the top left corner. The island moves there, and large views are not made for that |
 | OnePlus 11 and older flagships with the camera on the left | Same as above |
