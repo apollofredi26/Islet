@@ -1,5 +1,7 @@
 # Changelog
 
+[What the version numbers mean](docs/versions.md)
+
 ## 0.6
 
 Built from your wishes. Both new features are optional and off until you turn them on.

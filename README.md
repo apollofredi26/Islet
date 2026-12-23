@@ -92,7 +92,7 @@ Islet has no internet permission, so it can't look for new versions itself. Pick
 - **On GitHub:** *Watch → Custom → Releases* sends you a message with every new version
 - **With [Obtainium](https://github.com/ImranR98/Obtainium):** add `https://github.com/apollofredi26/Islet` and turn on *Include prereleases*
 
-New versions install over the old one and keep your settings.
+New versions install over the old one and keep your settings. What the numbers mean: [docs/versions.md](docs/versions.md).
 
 ## Languages
 
@@ -128,6 +128,7 @@ You need a free GitHub account. Everything you write there is **public**, so ple
 - [How it works](docs/how-it-works.md) – architecture, light and 3D
 - [Building](docs/building.md) – build, test and render the pictures yourself
 - [Languages](docs/languages.md) – what is translated and how to add a language
+- [Version numbers](docs/versions.md) – what the three digits stand for
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Credits
