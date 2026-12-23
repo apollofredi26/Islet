@@ -19,6 +19,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Moto G84<sup>1</sup>** | – | |
 | **Samsung Galaxy A55 5G<sup>1</sup>** | – | |
 | **Nothing Phone (3a)<sup>1</sup>** | – | |
+| **OnePlus Nord 5<sup>1</sup>** | ColorOS 17 | |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
