@@ -20,6 +20,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Samsung Galaxy A55 5G<sup>1</sup>** | – | |
 | **Nothing Phone (3a)<sup>1</sup>** | – | |
 | **OnePlus Nord 5<sup>1</sup>** | ColorOS 17 | |
+| **Samsung Galaxy Z Fold7<sup>1</sup>** | – | The first foldable |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
@@ -41,7 +42,7 @@ Camera hole in the top center and Google's own Android.
 | Device | Why it is less certain |
 | --- | --- |
 | Samsung Galaxy S21 to S26 | Centered camera, but Samsung has its own live notifications and stops background apps sooner. Exempt Islet from battery saving |
-| Samsung Galaxy Z Flip and Z Fold | Same as above, and only the display with a centered camera fits |
+| Samsung Galaxy Z Flip and other Z Fold | Same as above, and only the display with a centered camera fits |
 | OnePlus 12 and newer, Nothing Phone (2) and newer | Centered camera, but a modified Android |
 | Xiaomi, Oppo, Vivo, Honor, other Motorola phones with a centered camera | Often stop background apps very strictly. Some need *Autostart* or similar to be allowed |
 | Pixel Fold, 9 Pro Fold, 10 Pro Fold, 11 Pro Fold | The outer display fits. Inside, the camera is in the corner or in the frame, and switching displays is untested |
