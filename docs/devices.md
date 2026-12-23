@@ -15,6 +15,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | Device | Android | Notes |
 | --- | --- | --- |
 | **Pixel 10** | 17 | The phone Islet is made for |
+| **Pixel 11 Pro XL** | – | Tested by User |
 | **Moto G84** | – | Tested by User |
 | **Samsung Galaxy A55 5G** | – | Tested by User |
 
@@ -24,7 +25,7 @@ Camera hole in the top center and Google's own Android.
 
 | Device | Notes |
 | --- | --- |
-| Pixel 11, 11 Pro, 11 Pro XL | |
+| Pixel 11, 11 Pro | |
 | Pixel 10 Pro, 10 Pro XL, 10a | |
 | Pixel 9, 9 Pro, 9 Pro XL, 9a | |
 | Pixel 8, 8 Pro, 8a | |
