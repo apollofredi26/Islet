@@ -16,6 +16,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | --- | --- | --- |
 | **Pixel 10** | 17 | The phone Islet is made for |
 | **Moto G84** | – | Tested by User |
+| **Samsung Galaxy A55 5G** | – | Tested by User |
 
 ## 🟢 Very likely
 
