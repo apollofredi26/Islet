@@ -18,6 +18,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Pixel 11 Pro XL** | – | Tested by User |
 | **Moto G84** | – | Tested by User |
 | **Samsung Galaxy A55 5G** | – | Tested by User |
+| **Nothing Phone (3a)** | – | Tested by User |
 
 ## 🟢 Very likely
 
