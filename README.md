@@ -135,7 +135,10 @@ You need a free GitHub account. Everything you write there is **public**, so ple
 
 ## Using the code
 
-You're welcome to read the code, build Islet for yourself and try things out. Please don't sell Islet or publish it as your own app. It has no open source license, so all rights stay with me (apollofredi26).
+> [!CAUTION]
+> **Important:** Please don't sell Islet or publish it as your own app. It has no open source license, so all rights stay with me (apollofredi26).
+>
+> You're welcome to read the code, build Islet for yourself and try things out.
 
 ## Credits
 
