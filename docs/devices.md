@@ -22,6 +22,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **OnePlus Nord 5<sup>1</sup>** | ColorOS 17 | |
 | **Samsung Galaxy Z Fold7<sup>1</sup>** | – | The first foldable |
 | **Samsung Galaxy S25<sup>1</sup>** | 17 | |
+| **Samsung Galaxy S25 Ultra<sup>1</sup>** | – | |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
