@@ -21,6 +21,7 @@ class IslandAccessibilityService : AccessibilityService() {
     private var device: DeviceStateMonitor? = null
     private var speed: SpeedMonitor? = null
     private var charge: ChargeMonitor? = null
+    private var updates: UpdateMonitor? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -37,6 +38,7 @@ class IslandAccessibilityService : AccessibilityService() {
         device = DeviceStateMonitor(this).also { it.start() }
         speed = SpeedMonitor(this).also { it.start() }
         charge = ChargeMonitor(this).also { it.start() }
+        updates = UpdateMonitor(this).also { it.start() }
         gemini = GeminiMonitor(this).also { g ->
             g.start()
             controller.onGeminiRequested = g::summon
@@ -53,7 +55,11 @@ class IslandAccessibilityService : AccessibilityService() {
         val name = event.className?.toString()
         gemini?.onWindow(pkg, name)
         // The island's own windows and the system bars don't change which app is in front.
-        if (pkg != null && pkg !in NOT_IN_FRONT && (pkg != packageName || name == MainActivity::class.java.name)) overlay?.frontPackage = pkg
+        if (pkg != null && pkg !in NOT_IN_FRONT && (pkg != packageName || name == MainActivity::class.java.name)) {
+            overlay?.frontPackage = pkg
+            IslandHub.frontPackage = pkg
+            IslandNotificationListener.instance?.onOpened(pkg)
+        }
     }
 
     override fun onInterrupt() = Unit
@@ -83,6 +89,8 @@ class IslandAccessibilityService : AccessibilityService() {
         speed = null
         charge?.stop()
         charge = null
+        updates?.stop()
+        updates = null
         gemini?.stop()
         gemini = null
         overlay?.detach()

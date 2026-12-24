@@ -35,6 +35,7 @@ import app.islet.core.NavigationActivity
 import app.islet.core.ScreenRecordingActivity
 import app.islet.core.TimerActivity
 import app.islet.core.TransferActivity
+import app.islet.core.clockMillis
 import app.islet.core.formatCountdown
 import app.islet.core.formatElapsed
 import app.islet.core.parcelableCompat
@@ -51,6 +52,8 @@ object NotificationParser {
         "net.osmand", "net.osmand.plus", "com.tomtom.gplay.navapp", "de.komoot.android",
     )
     private val TIME = Regex("(?<!\\d)-?(\\d{1,2}:)?\\d{1,2}:\\d{2}(?!\\d)")
+
+    fun isClock(packageName: String) = packageName in CLOCK_PACKAGES
 
     fun parse(context: Context, sbn: StatusBarNotification): LiveActivity? {
         val n = sbn.notification ?: return null
@@ -196,9 +199,9 @@ object NotificationParser {
         "com.google.android.gms", "com.google.android.apps.nbu.files", "com.samsung.android.app.sharelive",
         "com.samsung.android.aware.service", "com.android.bluetooth", "com.google.android.bluetooth",
     )
-    private val SHARE_WORDS = listOf("share", "nearby", "teil", "send", "empfang", "empfäng", "receiv", "opp", "transfer", "übertrag", "分享", "共享", "接收", "发送", "傳送", "传输", "傳輸")
-    private val INCOMING_WORDS = listOf("empfang", "empfäng", "receiv", "eingehend", "incoming", "接收")
-    private val DONE_WORDS = listOf("empfangen", "gesendet", "received", "sent", "abgeschlossen", "complete", "geteilt")
+    private val SHARE_WORDS = listOf("share", "nearby", "teil", "send", "empfang", "empfäng", "receiv", "opp", "transfer", "übertrag", "partag", "envoi", "envoy", "récep", "reçu", "分享", "共享", "接收", "发送", "傳送", "传输", "傳輸")
+    private val INCOMING_WORDS = listOf("empfang", "empfäng", "receiv", "eingehend", "incoming", "récep", "reçu", "entrant", "接收")
+    private val DONE_WORDS = listOf("empfangen", "gesendet", "received", "sent", "abgeschlossen", "complete", "geteilt", "reçu", "reçus", "reçue", "reçues", "envoyé", "envoyés", "envoyée", "envoyées", "terminé", "terminée")
     private val DONE_WORDS_ZH = listOf("已接收", "已收到", "已发送", "已傳送", "已完成", "已分享")
 
     private fun parseTransfer(
@@ -224,13 +227,16 @@ object NotificationParser {
         )
     }
 
+    private val NOT_DONE_WORDS = listOf("pas été ", "non envoyé", "non reçu")
+
     /** True if the text says that a transfer has finished (not that it failed). */
-    fun saysDone(text: String): Boolean = text.lowercase().let { t -> DONE_WORDS.any { Regex("(?<!\\p{L})$it(?!\\p{L})").containsMatchIn(t) } || DONE_WORDS_ZH.any { it in t } }
+    fun saysDone(text: String): Boolean = text.lowercase().let { t -> NOT_DONE_WORDS.none { it in t } && (DONE_WORDS.any { Regex("(?<!\\p{L})$it(?!\\p{L})").containsMatchIn(t) } || DONE_WORDS_ZH.any { it in t }) }
 
     /**
      * The Clock app puts its running time into a custom view (a Chronometer inside RemoteViews)
      * and flags timer notifications with CATEGORY_ALARM. We inflate that view to read the
-     * chronometer, and derive running/paused from the offered buttons.
+     * chronometer, and derive running/paused from the offered buttons. Samsung's clock keeps that view
+     * in an extra for the Now Bar. Others show the time as text and write it again every second.
      */
     private fun parseClock(
         context: Context,
@@ -241,11 +247,19 @@ object NotificationParser {
         text: String,
         sub: String,
         channel: String,
-        showChrono: Boolean,
+        usesChrono: Boolean,
         countDownExtra: Boolean,
-        actions: List<IslandAction>,
+        buttons: List<IslandAction>,
         open: (() -> Unit)?,
     ): LiveActivity? {
+        val nowWall = System.currentTimeMillis()
+        val nowEl = SystemClock.elapsedRealtime()
+        val hasLap = buttons.any { it.role == ActionRole.Lap }
+        // A stopwatch with "Lap" and "Stop" only pauses: "Resume" and "Reset" come next.
+        val stopPauses = hasLap && buttons.none { it.role == ActionRole.Pause || it.role == ActionRole.Resume }
+        val actions = if (stopPauses) buttons.map { if (it.role == ActionRole.Stop) IslandAction(it.label, ActionRole.Pause, it.run) else it } else buttons
+        // A countdown to a moment that is still to come, even if the app hides it.
+        val showChrono = usesChrono || countDownExtra && n.`when` > nowWall && buttons.none { it.role == ActionRole.Resume }
         val custom = if (showChrono) null else CustomViewReader.read(context, n)
         val texts = (listOf(title, text, sub) + custom?.texts.orEmpty()).filter { it.isNotBlank() }
         val hasPause = actions.any { it.role == ActionRole.Pause }
@@ -286,28 +300,25 @@ object NotificationParser {
         }
         fun mentions(vararg words: String) = texts.any { t -> words.any { t.contains(it, ignoreCase = true) } } ||
             words.any { channel.contains(it) }
-        val stopwatch = n.category == Notification.CATEGORY_STOPWATCH ||
-            mentions("stopwatch", "stoppuhr", "秒表", "碼錶", "碼表", "計時秒錶") ||
-            actions.any { it.role == ActionRole.Lap } ||
-            (countDown == false && !mentions("timer", "计时器", "計時器", "倒數"))
+        // Android has no category for timers, so some apps say "stopwatch" for them as well.
+        val stopwatch = hasLap || mentions("stopwatch", "stoppuhr", "chronomètre", "秒表", "碼錶", "碼表", "計時秒錶") ||
+            (n.category == Notification.CATEGORY_STOPWATCH || countDown == false) && !mentions("timer", "minuteur", "minuterie", "计时器", "計時器", "倒數")
         val label = texts.firstOrNull { !TIME.containsMatchIn(it) } ?: if (stopwatch) Texts.get(R.string.stopwatch) else Texts.get(R.string.timer)
 
-        val nowWall = System.currentTimeMillis()
-        val nowEl = SystemClock.elapsedRealtime()
-
+        // The running clock knows its direction best. And what ends in the future can only count down.
         if (showChrono) {
-            val cd = countDownExtra && !stopwatch
+            val cd = countDownExtra || n.`when` > nowWall
             val frozen = if (paused) (if (cd) formatCountdown(n.`when` - nowWall) else formatElapsed(nowWall - n.`when`)) else null
             return TimerActivity(key, pkg, label, countDown = cd, running = !paused, baseWallTime = n.`when`,
                 staticText = frozen, actions = actions, open = open)
         }
 
         if (custom != null && chronoBase != null) {
-            val cd = custom.countDown && !stopwatch
+            val cd = custom.countDown || chronoBase > nowEl || paused && !stopwatch
             // Chronometer.base is on the elapsedRealtime clock; convert it to wall time.
             val wall = nowWall + (chronoBase - nowEl)
             val frozen = if (paused) {
-                custom.text?.let { TIME.find(it)?.value }
+                custom.text?.let(::time)
                     ?: if (cd) formatCountdown(chronoBase - nowEl) else formatElapsed(nowEl - chronoBase)
             } else null
             return TimerActivity(key, pkg, label, countDown = cd, running = !paused, baseWallTime = wall,
@@ -317,10 +328,19 @@ object NotificationParser {
         // Text-only fallback: needs a pause/resume button, otherwise it's e.g. "upcoming alarm".
         // Shown even without a readable time, so a running timer never silently disappears.
         if (!hasPause && !hasResume) return null
-        val frozen = texts.firstNotNullOfOrNull { TIME.find(it)?.value }
+        val frozen = texts.firstNotNullOfOrNull(::time)
+        if (stopPauses) {
+            val elapsed = frozen?.let(::clockMillis) ?: return null
+            // Always "0:00" means that the start is in the notification's own time.
+            val start = if (elapsed == 0L && n.`when` in 1..nowWall) n.`when` else nowWall - elapsed
+            return TimerActivity(key, pkg, label, countDown = false, running = true, baseWallTime = start, staticText = null, actions = actions, open = open, rough = true)
+        }
         return TimerActivity(key, pkg, label, countDown = !stopwatch, running = false, baseWallTime = nowWall,
             staticText = frozen, actions = actions, open = open)
     }
+
+    /** The first time in a text, written like the running ones: "5:26" instead of "05:26". */
+    private fun time(text: String): String? = TIME.find(text)?.value?.let { t -> if (t.startsWith("-")) t else clockMillis(t)?.let(::formatElapsed) ?: t }
 
     private fun parseCall(
         context: Context,
@@ -379,12 +399,17 @@ object NotificationParser {
 
 /** Inflates a notification's custom RemoteViews locally to read its Chronometer and texts. */
 object CustomViewReader {
+    /** What Samsung's own apps add for the Now Bar. */
+    const val SAMSUNG = "android.ongoingActivityNoti."
+
     /** [base] is null when the view only shows the time as plain text (no Chronometer). */
     class Result(val base: Long?, val countDown: Boolean, val text: String?, val texts: List<String>)
 
     @Suppress("DEPRECATION")
     fun read(context: Context, n: Notification, errors: MutableList<String>? = null): Result? {
-        val candidates: List<RemoteViews> = listOfNotNull(n.contentView, n.bigContentView, n.headsUpContentView)
+        val nowBar = runCatching { n.extras.parcelableCompat<RemoteViews>(SAMSUNG + "chronometerRemoteView") }.getOrNull()
+        val tag = n.extras.getCharSequence(SAMSUNG + "chronometerRemoteViewTag")?.toString()
+        val candidates: List<RemoteViews> = listOfNotNull(nowBar, n.contentView, n.bigContentView, n.headsUpContentView)
         var textsOnly: List<String>? = null
         // Notification layouts are inflated by SystemUI with a DeviceDefault theme – do the same.
         val themed = android.view.ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)
@@ -392,7 +417,7 @@ object CustomViewReader {
             val root = runCatching { rv.apply(themed, FrameLayout(themed)) }
                 .onFailure { errors?.add("${it.javaClass.simpleName}: ${it.message}") }
                 .getOrNull() ?: continue
-            var chrono: Chronometer? = null
+            var chrono: Chronometer? = tag?.let { root.findViewWithTag<View>(it) } as? Chronometer
             val texts = mutableListOf<String>()
             fun walk(v: View) {
                 if (v is Chronometer) {

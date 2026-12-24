@@ -92,7 +92,10 @@ import app.islet.data.SettingsStore
 import app.islet.demo.Demo
 import app.islet.overlay.IslandMotion
 import app.islet.ui.Setup
+import app.islet.ui.AutoUpdateRow
 import app.islet.ui.SetupStatus
+import app.islet.update.Look
+import app.islet.update.UpdateCenter
 import app.islet.ui.components.LargeTitle
 import app.islet.ui.components.PhonePreview
 import app.islet.ui.components.SectionFooter
@@ -211,11 +214,21 @@ fun HomeScreen(
         item {
             SettingsGroup {
                 row {
-                    ActionRow(stringResource(R.string.update_title), stringResource(R.string.update_text), Icons.Rounded.Update, Color(0xFF007AFF)) {
-                        FilledTonalButton(onClick = { Updates.open(context) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.update_open)) }
+                    val look by UpdateCenter.look.collectAsState()
+                    val text = if (!settings.autoUpdate) R.string.update_text else when (look) {
+                        Look.None -> R.string.update_text_auto
+                        Look.Looking -> R.string.update_looking
+                        Look.Newest -> R.string.update_newest
+                        Look.Unreachable -> R.string.update_unreachable
+                    }
+                    ActionRow(stringResource(R.string.update_title), stringResource(text), Icons.Rounded.Update, Color(0xFF34C759)) {
+                        FilledTonalButton(onClick = { if (settings.autoUpdate) UpdateCenter.lookNow() else Updates.open(context) }, enabled = look != Look.Looking, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(if (settings.autoUpdate) R.string.update_look else R.string.update_open))
+                        }
                     }
                 }
-                row {
+                row { AutoUpdateRow() }
+                if (!settings.autoUpdate) row {
                     SwitchRow(stringResource(R.string.update_remind), settings.updateReminder, { v -> SettingsStore.update { it.copy(updateReminder = v) } }, stringResource(R.string.update_remind_text), Icons.Rounded.EventRepeat, Color(0xFF5856D6))
                 }
             }

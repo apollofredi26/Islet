@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
@@ -137,12 +138,15 @@ fun IslandSurface(
     /** Dots next to the camera while an app listens or watches. */
     privacy: PrivacyState = PrivacyState(),
     callbacks: IslandCallbacks = IslandCallbacks.None,
+    /** What the season adds, null = as the calendar and the settings say. */
+    festive: Festive? = null,
 ) {
     // The island is a drawing around a hole of fixed size: its texts can't grow with the font size of the
     // system, and its sides don't swap in languages that are written from right to left.
     CompositionLocalProvider(
         LocalDensity provides Density(LocalDensity.current.density, 1f),
         LocalLayoutDirection provides LayoutDirection.Ltr,
+        LocalFestive provides (festive ?: rememberFestive(scene)),
     ) { IslandDrawing(scene, metrics, motion, modifier, applyHorizontalOffset, interactive, outline, holdForGemini, lights, privacy, callbacks) }
 }
 
@@ -314,6 +318,7 @@ private fun IslandDrawing(
 
     // ---- Gemini light ----------------------------------------------------------------------------
     val halo = remember { Halo() }
+    val festive = LocalFestive.current
     val gemini = scene as? IslandScene.Gemini
     var charging by remember { mutableStateOf(false) }
     val geminiOn by rememberUpdatedState(gemini != null)
@@ -323,7 +328,7 @@ private fun IslandDrawing(
         // Recognised, but the padlock is still closed: keep the faint light of the scan.
         unlock != null && unlock.stage == UnlockStage.Success && !heroes.unlocked && metrics.unlockLook == UnlockLook.Hologram && Build.VERSION.SDK_INT >= 33 ->
             lightFor(IslandScene.Alert(AlertEntry(unlock.copy(stage = UnlockStage.Scanning), unlockEntry ?: 0L)), lights)
-        else -> lightFor(scene, lights)
+        else -> lightFor(scene, lights, festive.objects)
     }
     val currentLight by rememberUpdatedState(light)
     val geminiListening by rememberUpdatedState(gemini?.listening == true)
@@ -411,6 +416,8 @@ private fun IslandDrawing(
                 transformOrigin = TransformOrigin(0.5f, 0f)
             }
         ) {
+            if (festive.decor) SnowFall(scene, Modifier.fillMaxSize())
+
             // ---- Layer 0: light --------------------------------------------------------------
             Canvas(Modifier.fillMaxSize().onSizeChanged { stageWidth[0] = it.width.toFloat() }) {
                 val scale = pressState.value
@@ -468,6 +475,20 @@ private fun IslandDrawing(
                     val call = (scene as? IslandScene.Expanded)?.primary as? CallActivity
                     if (call != null) CallBackdrop(call, Modifier.fillMaxSize()) else FlowBackground(Modifier.fillMaxSize())
                 }
+            }
+
+            // ---- Snow and lights of the season -----------------------------------------------------
+            if (festive.decor) IslandDecor(scene, Modifier.fillMaxSize()) {
+                val h = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, metrics.camera))
+                val p = pull.value
+                val cx = size.width / 2f + xOffsetDp.dp.toPx() + shift()
+                val top = metrics.top.dp.toPx()
+                val k = pressState.value
+                val s = IslandStretch.shape(wState.value, h, rState.value, p.x, p.y, metrics.camera)
+                val mid = top + h.dp.toPx() / 2f
+                val rect = Rect(cx + s.left.dp.toPx() * k, mid + (top + s.top.dp.toPx() - mid) * k, cx + s.right.dp.toPx() * k, mid + (top + s.bottom.dp.toPx() - mid) * k)
+                fun corner(c: StretchedShape.Radius) = Size((c.x.dp.toPx() * k).coerceIn(1f, rect.width / 2f), (c.y.dp.toPx() * k).coerceIn(1f, max(rect.height, 1f)))
+                Rim(rect, corner(s.topLeft), corner(s.topRight), corner(s.bottomRight), corner(s.bottomLeft))
             }
 
             // ---- Objects in front of the island ----------------------------------------------------

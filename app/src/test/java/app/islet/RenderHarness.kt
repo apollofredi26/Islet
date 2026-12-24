@@ -59,6 +59,11 @@ import java.io.File
 
 /** The island on a stage whose clock the test controls. */
 abstract class RenderHarness {
+    /** The pictures must not depend on the day they are made. */
+    protected open val day: java.time.LocalDate = java.time.LocalDate.of(2026, 7, 1)
+
+    @org.junit.Before fun setDay() { app.islet.core.Season.today = { day } }
+
     @get:Rule
     val rule = createComposeRule()
 
@@ -81,7 +86,7 @@ abstract class RenderHarness {
                     else Brush.linearGradient(listOf(Color(0xFF141E30), Color(0xFF35255A), Color(0xFF7B3F67)), Offset.Zero, Offset(1080f, 1100f))
                 )
             ) {
-                if (edge) EdgeLight(lightFor(stage, true)?.takeIf { it.edge > 0f }, 40f, Modifier.fillMaxSize())
+                if (edge) EdgeLight(lightFor(stage, true, app.islet.core.Season.isChristmas())?.takeIf { it.edge > 0f }, 40f, Modifier.fillMaxSize())
                 IslandSurface(stage, metrics, IslandMotion(), Modifier.fillMaxSize(), interactive = false, outline = 0.5f, privacy = privacy)
             }
         }

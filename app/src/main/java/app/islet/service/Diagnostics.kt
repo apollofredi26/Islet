@@ -47,6 +47,7 @@ object Diagnostics {
         sb.appendLine()
         val acts = IslandHub.activities.value.values
         sb.appendLine("Activities in the island (${acts.size}): " + acts.joinToString { summary(it) }.ifEmpty { "–" })
+        IslandNotificationListener.timerLog.forEach { sb.appendLine("lost: $it") }
         return sb.toString()
     }
 
@@ -107,6 +108,9 @@ object Diagnostics {
         if (Build.VERSION.SDK_INT >= 37) sb.appendLine("metrics: " + MetricReader.describe(listener, n))
         @Suppress("DEPRECATION")
         sb.appendLine("views: content=${n.contentView != null}  big=${n.bigContentView != null}  headsUp=${n.headsUpContentView != null}")
+        val samsung = e.keySet().filter { it.startsWith(CustomViewReader.SAMSUNG) && "Info" in it || it.endsWith("chronometerRemoteViewTag") || it.endsWith("chipExpandedText") }.sorted()
+        @Suppress("DEPRECATION")
+        if (samsung.isNotEmpty()) sb.appendLine("now bar: " + samsung.mapNotNull { k -> (e.get(k) as? CharSequence)?.let { "${k.removePrefix(CustomViewReader.SAMSUNG)}=\"$it\"" } }.joinToString("  "))
         val errors = mutableListOf<String>()
         val r = CustomViewReader.read(listener, n, errors)
         sb.appendLine(

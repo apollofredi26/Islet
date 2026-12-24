@@ -2,6 +2,26 @@
 
 [What the version numbers mean](docs/versions.md)
 
+## 0.6.Christmas
+
+A special for the holidays, from December 1 to January 3. After that everything looks as usual, all by itself.
+
+### New
+- **Christmas objects:** Santa's sleigh with a reindeer flies in for airplane mode. The battery is a candle, as tall as it is full. Wireless charging is a snow globe in a string of lights, and the snow in it lies as high as the battery is full. Received files are presents that open, the bell has a bow, and the moon and your messages wear hats
+- **Snow and lights:** snow lies on the island, a string of lights hangs from it, and it snows with every alert. While nothing happens the lights only glow, so the resting island isn't drawn again and again
+- Both have a switch under *Design*
+- **Search for updates automatically:** Islet looks for new versions once a day and when you open the app, shows what's new and installs it if you want. You can put it off for two days or skip a version. The island mentions a new version once. **Off until you turn it on**, because it needs the internet, and only for this. Everything about it: [privacy](PRIVACY.md#updates)
+- **French:** the whole app, and Islet understands buttons, timers, directions, trips and payments in French notifications
+
+### Fixed
+- Fixed a bug where alerts from the time the display was off all came up at once after waking the phone, such as Do Not Disturb and the ringer. In deep sleep the clock that hides an alert stands still, so they waited until the morning
+- Fixed a bug where switching Do Not Disturb also showed an alert for the ringer
+- Fixed a bug where a running timer was gone from the island after the display had been off for a while, until the Clock app was opened. Islet now looks for it after waking up, and counts on by itself if only the notification disappeared
+- Fixed a bug where timers from some clock apps showed 0:00 or no time at all. Samsung's clock keeps the time in a place of its own, and Lucid Alarm calls its timer a stopwatch. Reported on a Galaxy S25
+- Fixed a bug where a running stopwatch from the same apps didn't show up in the island
+- Fixed a bug where trips sometimes showed the departure time as the arrival time, if the app wrote both in separate lines
+- Fixed a bug where Islet said the internet was back, although it had never said that it was gone
+
 ## 0.6.5
 
 Only fixes, nothing to set up.

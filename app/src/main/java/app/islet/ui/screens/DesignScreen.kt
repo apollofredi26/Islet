@@ -64,6 +64,9 @@ import androidx.compose.ui.unit.dp
 import app.islet.core.DeviceInfo
 import app.islet.core.IslandMetrics
 import app.islet.core.IslandScene
+import app.islet.core.Season
+import app.islet.ui.ChristmasDecorRow
+import app.islet.ui.ChristmasRow
 import app.islet.data.IslandStyle
 import app.islet.data.SettingsStore
 import app.islet.demo.Demo
@@ -90,6 +93,7 @@ fun DesignScreen(
     var previewMode by rememberSaveable { mutableIntStateOf(1) }
     var previewOnBlack by remember { mutableStateOf(false) }
     val media = Demo.media(1)
+    val christmas = remember { Season.isChristmas() }
     val scene = when (previewMode) {
         0 -> IslandScene.Idle
         1 -> IslandScene.Compact(media, emptyList())
@@ -116,6 +120,16 @@ fun DesignScreen(
                 },
                 modifier = Modifier.padding(top = 12.dp),
             )
+        }
+
+        if (christmas) {
+            item { SectionLabel(stringResource(R.string.christmas)) }
+            item {
+                SettingsGroup {
+                    row { ChristmasRow(s) }
+                    row { ChristmasDecorRow(s) }
+                }
+            }
         }
 
         item { SectionLabel(stringResource(R.string.style)) }

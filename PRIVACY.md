@@ -2,7 +2,9 @@
 
 **Islet transmits no data. Everything stays on your smartphone.**
 
-Islet has **no internet permission**. Android does not let it open a connection, so nothing you see in the island can leave your phone through Islet. There are no accounts, no analytics and no ads.
+Nothing you see in the island ever leaves your phone through Islet. There are no accounts, no analytics and no ads.
+
+The only thing Islet can use the internet for is the search for updates. It is **off until you turn it on**, and the app warns you before. Up to v0.6.5 Islet had no internet permission at all. Android has no switch for this permission, so from v0.6.Christmas on every version carries it, but Islet doesn't open a single connection while the search is off.
 
 | Permission | What for | Needed? |
 | --- | --- | --- |
@@ -12,15 +14,23 @@ Islet has **no internet permission**. Android does not let it open a connection,
 | Location | Your speed while a navigation is running, only if you turn it on. Nothing but the current speed is kept, in memory. | Optional |
 | Network and Wi-Fi state | Notices that the internet or the hotspot goes on or off. This does not allow a connection. | Automatic |
 | Screen recording detection | Shows the red indicator while the screen is recorded | Automatic |
+| Internet | Only for the search for updates, see below | Off until you turn it on |
+| Installing apps | Only to hand its own updates to Android, which asks you every time | Off until you turn it on |
 | Battery optimization exemption | Keeps Android from stopping the island in the background | Optional |
 
 ## Updates
 
-Islet can't look for new versions. *Check for updates* only opens the releases page in your browser. What happens there is between your browser and GitHub.
+**Off (the default):** *Check for updates* only opens the releases page in your browser. What happens there is between your browser and GitHub.
+
+**On:** once a day, and when you open the app, Islet asks `api.github.com` for the list of its versions. If you press *Install now*, it downloads the file from `github.com`. Nothing is sent along: no name of the phone, no identifier, no cookie. Like any website you visit, GitHub sees your IP address, see their [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Before an update is installed, Islet compares the checksum, and Android only accepts files with the same signature as the installed app.
+
+All of this is in [one short file](app/src/main/java/app/islet/update/Github.kt). A test fails if any other part of Islet tries to use the internet.
 
 ## What is stored
 
-Only your settings and the day you last looked for updates, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
+Only your settings, the day you last looked for updates and the version you skipped, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
 
 Notifications, calls, music and location are never saved. They are held in memory for as long as the island shows them.
 

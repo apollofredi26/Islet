@@ -45,8 +45,8 @@ object Skip {
     private val NEXT = Regex("next|nächst|naechst|siguiente|suivant|下一", RegexOption.IGNORE_CASE)
     private val PREVIOUS = Regex("prev|vorherig|vorig|anterior|précédent|上一", RegexOption.IGNORE_CASE)
     // Whole words: "Add to playlist" and "Playback speed" are something else.
-    private val PLAY = Regex("(?<![a-zäöü])(play|resume|abspielen|wiedergeben|wiedergabe|fortsetzen|lecture|reproducir)(?![a-zäöü])|播放|继续|繼續", RegexOption.IGNORE_CASE)
-    private val PAUSE = Regex("(?<![a-zäöü])(pause|pausieren|anhalten|pausar)(?![a-zäöü])|暂停|暫停", RegexOption.IGNORE_CASE)
+    private val PLAY = Regex("(?<![a-zäöü])(play|resume|abspielen|wiedergeben|wiedergabe|fortsetzen|lire|faire jouer|reprendre|reproducir)(?![a-zäöü]| ensuite)|(?<!(?:liste|file|vitesse) de )(?<![a-zà-ÿ])lecture(?! (?:aléatoire|en boucle|automatique))(?![a-zà-ÿ])|播放|继续|繼續", RegexOption.IGNORE_CASE)
+    private val PAUSE = Regex("(?<![a-zäöü])(pause|pausieren|anhalten|pausar|suspendre|interrompre)(?![a-zäöü])|暂停|暫停", RegexOption.IGNORE_CASE)
 
     fun means(press: Press, label: String): Boolean = when (press) {
         Press.Next -> NEXT.containsMatchIn(label)

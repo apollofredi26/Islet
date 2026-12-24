@@ -22,15 +22,15 @@ android {
         applicationId = "app.islet"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.6.5"
+        versionCode = 5
+        versionName = "0.6.Christmas"
     }
 
     androidResources {
         // The languages in res/ also show up in the system settings (Android 13+: App info → Language).
         generateLocaleConfig = true
         // Libraries bring dozens of other languages. Without them Android picks the first one Islet really speaks.
-        localeFilters += listOf("en", "en-rGB", "en-rCA", "de", "de-rAT", "de-rCH", "b+zh+Hans", "b+zh+Hant", "zh-rCN", "zh-rTW", "zh-rHK")
+        localeFilters += listOf("en", "en-rGB", "en-rCA", "de", "de-rAT", "de-rCH", "fr", "b+zh+Hans", "b+zh+Hant", "zh-rCN", "zh-rTW", "zh-rHK")
     }
 
     signingConfigs {

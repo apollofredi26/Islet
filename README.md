@@ -5,16 +5,24 @@
 **A living island around the front camera – for Android.**
 Built and tuned for the Pixel 10, in Material 3 Expressive.
 
-![Islet 0.6: opens on a new song, battery while charging, you decide how long it stays open, 8 bugs fixed](docs/images/v0.6/banner.png)
+![Islet 0.6.Christmas: Santa's sleigh for airplane mode, a snow globe, a candle and presents, snow and lights on the island](docs/images/v0.6.Christmas/banner.png)
 
-[Download v0.6.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.6.Christmas](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.6.5), not the finished app.** Expect rough edges.
+> **This is a preview (v0.6.Christmas), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
+
+## 🎄 Merry Christmas
+
+Turn on airplane mode and Santa takes off. The battery is a candle that burns down, wireless charging is a snow globe, received files are presents, and the island wears snow and a string of lights. From December 1 to January 3, after that everything looks as usual. Two switches under *Design* turn it off.
+
+<p align="center"><img src="docs/images/v0.6.Christmas/objects.png" alt="Snow globe with a string of lights, candle in a wreath, present, bell with a bow, moon with a hat"></p>
+
+Also new: **search for updates automatically**, [off until you turn it on](#updates), and Islet speaks **French**.
 
 ## ✨ New in 0.6
 
@@ -33,7 +41,7 @@ Built from your wishes on Reddit. The first two are off until you turn them on.
 
 **Islet transmits no data. Everything it sees stays on your smartphone.**
 
-- It has **no internet permission**, so Android doesn't let it send anything, anywhere
+- **The internet stays off until you turn it on.** Only the search for updates uses it, only to ask GitHub for new versions. [One file](app/src/main/java/app/islet/update/Github.kt) does that, and a test makes sure that no other one can
 - No account, no analytics, no ads, no cloud
 - Notifications, calls, music and location are only used to draw the island and are never saved
 - Only your settings are stored – on the phone, and not in the cloud backup
@@ -88,9 +96,10 @@ Only ✅ has really been tested, the rest is an estimate. Reasons and details ar
 
 ## Updates
 
-Islet has no internet permission, so it can't look for new versions itself. Pick what suits you:
+Pick what suits you:
 
-- **In the app** (from v0.6): *Check for updates* at the bottom of the start page, with a reminder every three weeks
+- **Automatically** (from v0.6.Christmas): turn on *Search for updates automatically* at the bottom of the start page. Islet tells you when there is something new, shows what it is and installs it if you want. It is off until you turn it on, because it needs the internet
+- **By hand** (from v0.6): *Check for updates* in the same place opens the releases in your browser, with a reminder every three weeks
 - **On GitHub:** *Watch → Custom → Releases* sends you a message with every new version
 - **With [Obtainium](https://github.com/ImranR98/Obtainium):** add `https://github.com/apollofredi26/Islet` and turn on *Include prereleases*
 
@@ -104,6 +113,7 @@ Islet follows the language of your phone.
 | --- | --- |
 | English | United States, United Kingdom, Canada |
 | German | Germany, Austria, Switzerland |
+| French | One version for all regions |
 | Chinese | Simplified, Traditional |
 
 Regions differ in more than spelling: *Track 2* in New York is *Platform 2* in London and *Bahnsteig 2* in Vienna, and speed is shown in mph or km/h. More in [docs/languages.md](docs/languages.md).

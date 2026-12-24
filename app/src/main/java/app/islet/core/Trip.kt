@@ -48,12 +48,13 @@ data class Trip(
     val imperial: Boolean? = null,
 )
 
-/** Finds the facts of a journey in the texts of a notification, in German, English and Chinese. */
+/** Finds the facts of a journey in the texts of a notification, in German, English, French and Chinese. */
 object TripParser {
     private val RIDE_PACKAGES = setOf("com.ubercab", "ee.mtakso.client", "taxi.android.client", "me.lyft.android", "com.moia.user", "com.careem.acma", "com.grabtaxi.passenger", "com.sdu.didi.psnger", "com.didiglobal.passenger", "com.freenow.passenger")
     private val TRANSIT_PACKAGES = setOf(
         "de.hafas.android.db", "de.eos.uptrade.android.fahrinfo.berlin", "de.swm.mvgfahrinfo.muenchen", "com.citymapper.app.release",
         "com.thetransitapp.droid", "com.tranzmate", "de.flixbus.app", "at.oebb.ts", "at.wienerlinien.wienmobillab", "ch.sbb.mobile.android.b2c", "uk.gov.tfl.tflgo", "com.MobileTicket", "com.hafas.android.vbb", "de.hafas.android.rmv",
+        "com.vsct.vsc.mobile.horaireetresa.android", "com.fabernovel.ratp", "com.applidium.vianavigo",
     )
 
     fun isRide(packageName: String) = packageName in RIDE_PACKAGES
@@ -78,12 +79,12 @@ object TripParser {
     private val EXIT_SPLIT = Regex("$START(?:steig(?:e|en Sie)?)\\s+(?:an|in|am|bei)?\\s*(?:der\\s+)?(?:Haltestelle\\s+|Station\\s+)?([^·•|\\n,;(]+?)\\s+aus$END", I)
     private val TRANSFER = Regex("$START(?:umsteigen|umstieg|transfer|change)$END(?:\\s+(?:in|an|am|bei|at|der|the))*\\s*:?\\s*([^·•|\\n,;(]*)", I)
     private val BOARD = Regex("$START(?:einsteigen|einstieg|board|abfahrt(?:\\s+ab)?|departs?\\s+from)$END(?:\\s+(?:in|an|am|bei|at|von|from))*\\s*:?\\s*([^·•|\\n,;(\\d]*)", I)
-    private val ARRIVAL = Regex("(?:$START(?:Ankunft|an|arrive[sd]?|arrival|ETA)$END\\s*(?:um|at|by|:|ca\\.)*\\s*$CLOCK)|(?:$CLOCK\\s*(?:Uhr)?\\s*(?:Ankunft|ETA|arrival)$END)", I)
+    private val ARRIVAL = Regex("(?:$START(?:Ankunft|an|arrive[sd]?|arrival|ETA)$END\\s*(?:um|at|by|:|ca\\.)*\\s*$CLOCK)|(?:$CLOCK ?(?:Uhr)? ?(?:Ankunft|ETA|arrival)$END(?! ?(?:um |at |: ?)?\\d))", I)
     private val DEPARTURE = Regex("$START(?:Abfahrt|ab|departs?|departure|leaves|fährt)$END\\s*(?:um|at|:)*\\s*$CLOCK", I)
     private val ANY_CLOCK = Regex("(?<![\\d:])$CLOCK(?![\\d:])")
     private val DEPARTS_IN = Regex("$START(?:in|noch|leaves in|departs in)\\s+(\\d{1,3})\\s*(?:min|minuten?|mins|minutes?)$END", I)
-    private val DURATION = Regex("(?:(\\d{1,2})\\s*(?:h|hr|std\\.?|Stunden?)\\s*)?(\\d{1,3})\\s*(?:min|minuten?|mins|minutes?)$END", I)
-    private val HOURS = Regex("(?<!\\d)(\\d{1,2})\\s*(?:h|std\\.?|Stunden?)$END(?!\\s*\\d)", I)
+    private val DURATION = Regex("(?:(\\d{1,2})\\s*(?:h|hr|std\\.?|Stunden?|heures?)\\s*(?:et\\s+)?)?(\\d{1,3})\\s*(?:min|minuten?|mins|minutes?)$END", I)
+    private val HOURS = Regex("(?<!\\d)(\\d{1,2})\\s*(?:h|std\\.?|Stunden?|heures?)$END(?!\\s*\\d)", I)
     private val DELAY = Regex("(?<![\\d:])\\+\\s?(\\d{1,3})(?![\\d:])|(\\d{1,3})\\s*(?:min|minuten?|mins|minutes?)\\.?\\s+(?:später|verspätet|verspätung|late|delay(?:ed)?)$END", I)
     private val PLATE = Regex("$START[A-ZÄÖÜ]{1,3}[-–· ][A-Z]{1,2}[ -]?\\d{1,4}[EH]?$END")
     private val WALK = Regex("$START(?:zu Fuß|Fußweg|Fußgänger|gehen|gehe|laufen|laufe|walk|walking|on foot)$END", I)
@@ -117,19 +118,56 @@ object TripParser {
     private val ZH_DRIVE = Regex("高速|快速路|匝道|收[费費]|出口|[驾駕][车車]|[开開][车車]前往|拥堵|壅塞")
     private val ZH_STATION = Regex("地[铁鐵]|捷運|公交|公[车車]站|火[车車]站|月[台臺]|站台|乘[车車]")
 
+    // ---- French ----------------------------------------------------------------------------
+    /** A name up to the next separator, without "in 3 stops" behind it. */
+    private const val FR_NAME = "([^·•|\\n,;(]+?)(?=\\s+dans\\s+\\d|\\s*(?:[·•|\\n,;(]|$))"
+    private const val FR_AT = "\\s*(?::|à\\s+(?:l['’]arrêt|la\\s+station|la\\s+gare)|en\\s+gare\\s+de|à(?!\\s+bord)|au|aux)\\s*(?::\\s*)?"
+    private val FR = Regex("$START(?:vers|direction|arrêts?|ligne|métro|RER|TER|TGV|quai|voie|descen(?:dez|dre|te)|montez|changez|correspondance|départ|arrivée|retard|à pied|sortie|prenez|prendre|continuez|continuer|tournez|sur)$END", I)
+    private val FR_LINE = Regex("$START(RER|Transilien|TER|TGV(?: INOUI)?|OUIGO|Intercités|Métro|Tramway|Tram|Bus|Noctilien|Ligne)(?:\\s+ligne)?\\s+((?-i:[A-Z])?\\d{1,5}(?-i:[a-zA-Z])?|(?-i:[A-Z]))$END", I)
+    private val FR_TRAM = Regex("$START(T\\d{1,2}[ab]?)$END")
+    private val FR_METRO = Regex("$START(?:métro|station)$END", I)
+    /** "sur N20", "rejoindre la D906": a road, although N 20 would be a night bus elsewhere. */
+    private val FR_ROAD = Regex("$START(?:sur|par|prendre|prenez|rejoindre|rejoignez|suivre|suivez|continuer|continuez)\\s+(?:(?:la|l|sur)['’\\s]\\s*)*(?-i:[ADNEM])\\s?\\d{1,4}$END", I)
+    private val FR_DIRECTION = Regex("$START(?:en direction de|direction|à destination de|vers)\\s+(?:l['’]arrêt\\s+)?$FR_NAME", I)
+    private val FR_PLATFORM = Regex("$START(?:voie|quai|porte|plate-forme)\\s+(\\d{1,3}(?-i:[a-zA-Z])?|(?-i:[A-Z])\\d{0,2})(?!['’\\p{L}\\d])", I)
+    private val FR_STOPS = Regex("(?<!\\d)(\\d{1,3})\\s+(?:autres?\\s+)?arrêts?$END", I)
+    private val FR_NEXT = Regex("$START(?:prochain arrêt|prochaine station|prochaine gare|arrêt suivant|station suivante)$END", I)
+    private val FR_EXIT = Regex("$START(?:descendez|descendre|descente|sortez)$FR_AT$FR_NAME", I)
+    private val FR_TRANSFER = Regex("$START(?:changez|changer|changement|correspondance)$FR_AT$FR_NAME", I)
+    private val FR_BOARD = Regex("$START(?:(?:montez|monter|montée|embarquement|embarquez)$FR_AT|départ\\s+(?:de|du|depuis)\\s+|prenez\\s+la\\s+ligne\\s+[^·•|\\n,;(]{1,24}?\\s+à\\s+)$FR_NAME", I)
+    private val FR_ARRIVAL = Regex("$START(?:arrivée|arrive|arriverez|arr\\.)\\s*(?:prévue|estimée)?\\s*(?:à|vers|:)?\\s*$CLOCK|$CLOCK ?(?:à l['’])?arrivée$END(?! ?(?:à |vers |: ?)?\\d)", I)
+    private val FR_DEPARTURE = Regex("$START(?:départ|part|dép\\.)\\s*(?:prévu)?\\s*(?:à|:)?\\s*$CLOCK", I)
+    private val FR_DEPARTS_IN = Regex("$START(?:dans|d['’]ici)\\s+(\\d{1,3})\\s*(?:min|mins|minutes?)$END", I)
+    private val FR_DELAY = Regex("$START(?:retard(?:é|ée)?)\\s*(?:de|:)?\\s*\\(?(\\d{1,3})\\s*min|(\\d{1,3})\\s*(?:min|minutes?)\\s+(?:de|en)\\s+retard$END", I)
+    private val FR_PLATE = Regex("$START[A-Z]{2}[-– ]\\d{3}[-– ][A-Z]{2}$END")
+    private val FR_WALK = Regex("$START(?:à pied|marche|marcher|marchez|piétons?)$END", I)
+    private val FR_BIKE = Regex("$START(?:vélo|piste cyclable)$END", I)
+    private val FR_DRIVE = Regex("$START(?:autoroute|péage|bouchons?|embouteillages?|périphérique|rocade|bretelle|prenez la sortie|prendre la sortie)$END", I)
+    /** Not "gare" and "quai": many streets are called that. */
+    private val FR_STATION = Regex("$START(?:métro|RER|TER|TGV|tramway|correspondance|gare routière|prochain arrêt|prochaine station)$END", I)
+    /** "14h26" after a word that makes it a time and not a duration. */
+    private val FR_CLOCK = Regex("(?<=(?:à|vers|départ|arrivée|dép\\.|arr\\.)\\s)(\\d{1,2})\\s?h\\s?(\\d{2})(?!\\d)(?!\\s*min)", I)
+
     /** First group that caught something. */
     private fun MatchResult?.first(): String? = this?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }
 
     /** [texts] from the most to the least important one. */
     fun parse(packageName: String, texts: List<String>, progress: Float? = null, marks: List<Float> = emptyList()): Trip {
-        val lines = texts.map { it.replace('\u00A0', ' ').replace('\u202F', ' ').trim() }.filter { it.isNotEmpty() }.distinct()
+        val lines = texts.map { it.replace('\u00A0', ' ').replace('\u202F', ' ').trim() }.filter { it.isNotEmpty() }.distinct().map { FR_CLOCK.replace(it, "$1:$2") }
         val all = lines.joinToString("\n")
-        val hit = LINE.find(all)
         val chinese = ZH.containsMatchIn(all)
-        val named = if (hit != null) null else if (chinese) ZH_LINE.find(all)?.first()?.replace(" ", "")
+        val french = !chinese && FR.containsMatchIn(all)
+        val road = !chinese && FR_ROAD.containsMatchIn(all)
+        val own = if (french) FR_LINE.find(all) else null
+        val hit = if (own != null || road) null else LINE.find(all)
+        val named = if (hit != null) null else if (own != null) frenchName(own) else if (french) FR_TRAM.find(all)?.value else if (chinese) ZH_LINE.find(all)?.first()?.replace(" ", "")
         else LINE_BEFORE.find(all)?.first()?.takeUnless { it.lowercase() in NOT_A_LINE } ?: NAMED_LINE.find(all)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }?.let { if (it.first().isDigit() && "Line" in all) "Line $it" else it }
         val kind = when {
+            // The M stands for trams in Berlin and for the metro in Paris.
+            french && hit?.groupValues?.get(1) == "M" -> LineKind.Subway
             hit != null -> kindOf(hit.groupValues[1])
+            own != null -> frenchKind(own.groupValues[1], all)
+            french && named != null -> LineKind.Tram
             chinese -> when {
                 named != null && named[0] in "GDCZTK" && named.length > 1 || ZH_TRAIN.containsMatchIn(all) -> LineKind.LongDistance
                 ZH_TRAM.containsMatchIn(all) -> LineKind.Tram
@@ -138,26 +176,26 @@ object TripParser {
                 else -> null
             }
             STREETCAR.containsMatchIn(all) -> LineKind.Tram
-            named != null && LINE_BEFORE.containsMatchIn(all) || TUBE.containsMatchIn(all) -> LineKind.Subway
+            named != null && LINE_BEFORE.containsMatchIn(all) || TUBE.containsMatchIn(all) || french && FR_METRO.containsMatchIn(all) -> LineKind.Subway
             else -> null
         }
         val line = hit?.let { nameOf(it.groupValues[1], it.groupValues[2]) } ?: named
 
-        val exit = (EXIT_SPLIT.find(all) ?: EXIT.find(all))?.groupValues?.get(1) ?: ZH_EXIT.find(all).first()
-        val transfer = TRANSFER.find(all)?.groupValues?.get(1) ?: ZH_TRANSFER.find(all).first()
-        val board = BOARD.find(all)?.groupValues?.get(1) ?: ZH_BOARD.find(all).first()
-        val stops = STOPS.find(all)?.groupValues?.get(1)?.toIntOrNull() ?: ZH_STOPS.find(all)?.groupValues?.get(1)?.toIntOrNull()
-            ?: if (NEXT_STOP.containsMatchIn(all) || ZH_NEXT.containsMatchIn(all)) 1 else null
-        val transit = isTransit(packageName) || line != null || stops != null || STATION_WORDS.containsMatchIn(all) || ZH_STATION.containsMatchIn(all)
+        val exit = (EXIT_SPLIT.find(all) ?: EXIT.find(all))?.groupValues?.get(1) ?: FR_EXIT.find(all).first() ?: ZH_EXIT.find(all).first()
+        val transfer = TRANSFER.find(all)?.groupValues?.get(1) ?: FR_TRANSFER.find(all).first() ?: ZH_TRANSFER.find(all).first()
+        val board = BOARD.find(all)?.groupValues?.get(1) ?: FR_BOARD.find(all).first() ?: ZH_BOARD.find(all).first()
+        val stops = STOPS.find(all)?.groupValues?.get(1)?.toIntOrNull() ?: FR_STOPS.find(all)?.groupValues?.get(1)?.toIntOrNull() ?: ZH_STOPS.find(all)?.groupValues?.get(1)?.toIntOrNull()
+            ?: if (NEXT_STOP.containsMatchIn(all) || FR_NEXT.containsMatchIn(all) || ZH_NEXT.containsMatchIn(all)) 1 else null
+        val transit = isTransit(packageName) || line != null || stops != null || STATION_WORDS.containsMatchIn(all) || french && FR_STATION.containsMatchIn(all) || ZH_STATION.containsMatchIn(all)
 
         val minutes = remaining(lines)
         val total = lines.drop(1).mapNotNull(Directions::meters).maxOrNull()
         val mode = when {
             isRide(packageName) -> TravelMode.Ride
             transit -> TravelMode.Transit
-            WALK.containsMatchIn(all) || ZH_WALK.containsMatchIn(all) -> TravelMode.Walk
-            BIKE.containsMatchIn(all) || ZH_BIKE.containsMatchIn(all) -> TravelMode.Bike
-            DRIVE.containsMatchIn(all) || ZH_DRIVE.containsMatchIn(all) -> TravelMode.Drive
+            WALK.containsMatchIn(all) || FR_WALK.containsMatchIn(all) || ZH_WALK.containsMatchIn(all) -> TravelMode.Walk
+            BIKE.containsMatchIn(all) || FR_BIKE.containsMatchIn(all) || ZH_BIKE.containsMatchIn(all) -> TravelMode.Bike
+            road || DRIVE.containsMatchIn(all) || FR_DRIVE.containsMatchIn(all) || ZH_DRIVE.containsMatchIn(all) -> TravelMode.Drive
             else -> byPace(total, minutes)
         }
         val (action, stop) = when {
@@ -168,8 +206,8 @@ object TripParser {
             else -> StopAction.None to null
         }
 
-        var arrival = ARRIVAL.find(all).first() ?: ZH_ARRIVAL.find(all).first()
-        var departure = DEPARTURE.find(all).first() ?: ZH_DEPARTURE.find(all).first()
+        var arrival = ARRIVAL.find(all).first() ?: FR_ARRIVAL.find(all).first() ?: ZH_ARRIVAL.find(all).first()
+        var departure = DEPARTURE.find(all).first() ?: FR_DEPARTURE.find(all).first() ?: ZH_DEPARTURE.find(all).first()
         val clocks = ANY_CLOCK.findAll(all).map { it.groupValues[1] }.distinct().toList().filter { it != arrival && it != departure }
         if (mode == TravelMode.Transit) {
             if (departure == null && clocks.isNotEmpty() && (arrival != null || clocks.size > 1)) departure = clocks.first()
@@ -180,20 +218,20 @@ object TripParser {
             mode = mode,
             line = if (mode == TravelMode.Transit) line else null,
             kind = if (mode == TravelMode.Transit) kind ?: LineKind.Train else null,
-            direction = (DIRECTION.find(all).first() ?: ZH_DIRECTION.find(all).first())?.tidy(),
+            direction = (DIRECTION.find(all).first() ?: (if (french && mode == TravelMode.Transit) FR_DIRECTION.find(all).first() else null) ?: ZH_DIRECTION.find(all).first())?.tidy(),
             stop = stop?.tidy(),
             action = action,
             stopsLeft = if (mode == TravelMode.Transit) stops else null,
             departure = if (mode == TravelMode.Transit) departure else null,
-            departsIn = (DEPARTS_IN.find(all).first() ?: ZH_DEPARTS_IN.find(all).first())?.toIntOrNull(),
-            platform = if (mode == TravelMode.Transit) (PLATFORM.find(all).first() ?: ZH_PLATFORM.find(all).first())?.tidy() else null,
-            delay = (DELAY.find(all).first() ?: ZH_DELAY.find(all).first())?.toIntOrNull()?.takeIf { it > 0 && mode == TravelMode.Transit },
+            departsIn = (DEPARTS_IN.find(all).first() ?: FR_DEPARTS_IN.find(all).first() ?: ZH_DEPARTS_IN.find(all).first())?.toIntOrNull(),
+            platform = if (mode == TravelMode.Transit) (PLATFORM.find(all).first() ?: FR_PLATFORM.find(all).first() ?: ZH_PLATFORM.find(all).first())?.tidy() else null,
+            delay = (DELAY.find(all).first() ?: FR_DELAY.find(all).first() ?: ZH_DELAY.find(all).first())?.toIntOrNull()?.takeIf { it > 0 && mode == TravelMode.Transit },
             minutes = minutes,
             arrival = arrival,
             meters = total,
             progress = progress,
             marks = marks,
-            plate = if (mode == TravelMode.Ride) (PLATE.find(all) ?: ZH_PLATE.find(all))?.value else null,
+            plate = if (mode == TravelMode.Ride) (PLATE.find(all) ?: FR_PLATE.find(all) ?: ZH_PLATE.find(all))?.value else null,
             imperial = lines.firstNotNullOfOrNull(Directions::imperial),
         )
     }
@@ -212,7 +250,7 @@ object TripParser {
     /** Duration of the rest of the way – not the "in 4 min" of a departure. */
     private fun remaining(lines: List<String>): Int? {
         for (l in lines.reversed()) {
-            val clean = listOf(DEPARTS_IN, DELAY, ZH_DEPARTS_IN, ZH_DELAY).fold(l) { t, r -> r.replace(t, " ") }
+            val clean = listOf(DEPARTS_IN, DELAY, FR_DEPARTS_IN, FR_DELAY, ZH_DEPARTS_IN, ZH_DELAY).fold(l) { t, r -> r.replace(t, " ") }
             (DURATION.find(clean) ?: ZH_DURATION.find(clean))?.let { m -> return (m.groupValues[1].toIntOrNull() ?: 0) * 60 + (m.groupValues[2].toIntOrNull() ?: 0) }
             (HOURS.find(clean) ?: ZH_HOURS.find(clean))?.let { m -> return m.groupValues[1].toInt() * 60 }
         }
@@ -220,6 +258,31 @@ object TripParser {
     }
 
     private val NOT_A_LINE = setOf("the", "this", "next", "on", "your", "bus", "train", "finish", "straight")
+
+    private fun frenchKind(word: String, all: String) = when (word.lowercase().substringBefore(' ')) {
+        "rer", "transilien" -> LineKind.Suburban
+        "ter" -> LineKind.Regional
+        "tgv", "ouigo", "intercités" -> LineKind.LongDistance
+        "métro" -> LineKind.Subway
+        "tram", "tramway" -> LineKind.Tram
+        "bus", "noctilien" -> LineKind.Bus
+        else -> when { // only "ligne 4"
+            FR_METRO.containsMatchIn(all) -> LineKind.Subway
+            STREETCAR.containsMatchIn(all) -> LineKind.Tram
+            Regex("$START(?:RER|Transilien)$END").containsMatchIn(all) -> LineKind.Suburban
+            Regex("${START}bus$END", I).containsMatchIn(all) -> LineKind.Bus
+            else -> null
+        }
+    }
+
+    private fun frenchName(hit: MatchResult): String {
+        val (word, number) = hit.destructured
+        return when (word.lowercase().substringBefore(' ')) {
+            "métro" -> if (number.first().isDigit()) "M$number" else number
+            "rer", "ter", "tgv", "ouigo" -> "${word.uppercase().substringBefore(' ')} $number"
+            else -> number
+        }
+    }
 
     private fun kindOf(prefix: String) = when (prefix) {
         "U" -> LineKind.Subway
@@ -236,7 +299,7 @@ object TripParser {
         else -> "$prefix $number"
     }
 
-    private fun String.tidy() = trim(' ', ':', '-', '–', '.', '"', '„', '“').takeIf { it.isNotEmpty() }?.take(40)
+    private fun String.tidy() = trim(' ', ':', '-', '–', '.', '"', '„', '“', '”', '«', '»').takeIf { it.isNotEmpty() }?.take(40)
 }
 
 /**

@@ -12,9 +12,12 @@ import app.islet.core.TransferActivity
 import android.media.AudioManager
 import android.media.AudioDeviceInfo
 import android.media.AudioDeviceCallback
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.media.MediaMetadata
@@ -39,6 +42,8 @@ import app.islet.core.MediaActivity
 import app.islet.core.MediaControls
 import app.islet.core.NotificationAlert
 import app.islet.core.Skip
+import app.islet.core.TimerActivity
+import app.islet.core.TimerKeeper
 import app.islet.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +72,8 @@ class IslandNotificationListener : NotificationListenerService() {
 
     private val sense = TravelSense()
     private val player by lazy { PlayerControl(this, handler) }
+
+    private val timers = TimerKeeper()
 
     /** Transfers in progress: notification key → last known state. */
     private val transfers = HashMap<String, TransferActivity>()
@@ -104,7 +111,8 @@ class IslandNotificationListener : NotificationListenerService() {
             manager.addOnActiveSessionsChangedListener(sessionsListener, component(), handler)
             onSessions(manager.getActiveSessions(component()))
         }
-        runCatching { activeNotifications?.forEach { handle(it, initial = true) } }
+        // One that can't be read must not keep the others away.
+        runCatching { activeNotifications }.getOrNull()?.forEach { sbn -> runCatching { handle(sbn, initial = true) } }
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(outputCallback, handler)
     }
 
@@ -129,8 +137,37 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) = handle(sbn, initial = false)
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        IslandHub.remove("n:" + sbn.key)
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) = gone(sbn, reason)
+
+    private val timerOver = Runnable { endTimers(timers.over(System.currentTimeMillis())) }
+
+    private fun endTimers(keys: List<String>) {
+        keys.forEach(IslandHub::remove)
+        handler.removeCallbacks(timerOver)
+        // The app itself rings then. The moment in between is for its own notification.
+        timers.nextEnd()?.let { handler.postDelayed(timerOver, (it - System.currentTimeMillis()).coerceAtLeast(0) + 1_500) }
+    }
+
+    private fun keeps(sbn: StatusBarNotification, reason: Int): Boolean {
+        val kept = timers.lost(IslandHub["n:" + sbn.key], IslandHub.awakeFor, IslandHub.frontPackage == sbn.packageName, System.currentTimeMillis(), reason)
+        if (kept) endTimers(emptyList())
+        return kept
+    }
+
+    /** An app came to the front: it knows better than a timer that was only kept. */
+    fun onOpened(packageName: String) = endTimers(timers.opened(packageName))
+
+    private val catchUp = Runnable {
+        endTimers(timers.over(System.currentTimeMillis()))
+        if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) IslandHub.frontPackage?.let(::onOpened)
+        // Whatever still runs but got lost on the way comes back.
+        runCatching { activeNotifications }.getOrNull()?.forEach { sbn ->
+            if (IslandHub["n:" + sbn.key] == null && (sbn.isOngoing || NotificationParser.isClock(sbn.packageName))) runCatching { handle(sbn, initial = true) }
+        }
+    }
+
+    private fun gone(sbn: StatusBarNotification, reason: Int) {
+        if (!keeps(sbn, reason)) IslandHub.remove("n:" + sbn.key)
         player.forget(sbn)
         alertSignatures.remove(sbn.key)
         sense.forget("n:" + sbn.key)
@@ -146,7 +183,9 @@ class IslandNotificationListener : NotificationListenerService() {
         if (sbn.packageName == packageName) return
         player.remember(sbn)
         val activity = runCatching { NotificationParser.parse(this, sbn) }.getOrNull()
+            .let { if (it is TimerActivity) it.after(IslandHub[it.key]) else it }
         if (activity != null) {
+            endTimers(timers.posted(activity))
             if (activity is TransferActivity) transfers[sbn.key] = activity
             if (activity is NavigationActivity) {
                 val mode = sense.refine(activity.key, activity.trip.mode, activity.meters, SystemClock.elapsedRealtime(), IslandHub.speed.value)
@@ -158,6 +197,7 @@ class IslandNotificationListener : NotificationListenerService() {
             IslandHub.put(activity)
             return
         }
+        if (keeps(sbn, REASON_UNREADABLE)) return
         IslandHub.remove("n:" + sbn.key)
         val e = sbn.notification?.extras
         val title = e?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
@@ -383,6 +423,25 @@ class IslandNotificationListener : NotificationListenerService() {
 
     companion object {
         const val MEDIA_KEY = "media"
+
+        /** Not from Android: the notification is still there, but there is no timer in it any more. */
+        private const val REASON_UNREADABLE = -1
+
+        /** The display came on, or the phone was unlocked. */
+        fun onAwake(context: Context) {
+            val listener = instance
+            if (listener == null) {
+                // Android has let go of the listener and forgot to come back.
+                if (NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName))
+                    runCatching { requestRebind(ComponentName(context, IslandNotificationListener::class.java)) }
+                return
+            }
+            listener.handler.removeCallbacks(listener.catchUp)
+            listener.handler.postDelayed(listener.catchUp, 900)
+        }
+
+        /** For the report in the app. */
+        val timerLog: List<String> get() = instance?.timers?.log?.toList().orEmpty()
 
         /** The connected listener, used by the in-app diagnostics. */
         @Volatile

@@ -46,6 +46,16 @@ data class IslandSettings(
     val updateLookedAt: Long = 0L,
     /** Version that was running then. */
     val updateVersion: Int = 0,
+    /** Looks for new versions by itself. The only thing Islet ever uses the internet for, so it is off until someone wants it. */
+    val autoUpdate: Boolean = false,
+    /** Wall clock time of the last search. */
+    val updateSearchedAt: Long = 0L,
+    /** Version that is not offered any more. */
+    val updateSkipped: String = "",
+    /** Wall clock time until which nothing is offered. */
+    val updateLaterUntil: Long = 0L,
+    /** Version the island or the app has already pointed out. */
+    val updateMentioned: String = "",
     val showIdle: Boolean = true,
     val hideInLandscape: Boolean = true,
     val hideInFullscreen: Boolean = true,
@@ -83,6 +93,10 @@ data class IslandSettings(
     val lights: Boolean = true,
     /** Big moments also run around the edge of the display. */
     val edgeLight: Boolean = true,
+    /** Sleigh, candle, present and hats around Christmas. Ends by itself, see [app.islet.core.Season]. */
+    val christmas: Boolean = true,
+    /** Snow and a string of lights on the island itself. */
+    val christmasDecor: Boolean = true,
     /** Alerts as a stage with 3D objects (true) or as a slim pill. */
     val bigAlerts: Boolean = true,
     val unlock: Boolean = true,
@@ -143,6 +157,11 @@ object SettingsStore {
             updateReminder = b("updateReminder", d.updateReminder),
             updateLookedAt = p.getLong("updateLookedAt", d.updateLookedAt),
             updateVersion = p.getInt("updateVersion", d.updateVersion),
+            autoUpdate = b("autoUpdate", d.autoUpdate),
+            updateSearchedAt = p.getLong("updateSearchedAt", d.updateSearchedAt),
+            updateSkipped = p.getString("updateSkipped", null) ?: d.updateSkipped,
+            updateLaterUntil = p.getLong("updateLaterUntil", d.updateLaterUntil),
+            updateMentioned = p.getString("updateMentioned", null) ?: d.updateMentioned,
             showIdle = b("showIdle", d.showIdle),
             hideInLandscape = b("hideInLandscape", d.hideInLandscape),
             hideInFullscreen = b("hideInFullscreen", d.hideInFullscreen),
@@ -171,6 +190,8 @@ object SettingsStore {
             payments = b("payments", d.payments),
             lights = b("lights", d.lights),
             edgeLight = b("edgeLight", d.edgeLight),
+            christmas = b("christmas", d.christmas),
+            christmasDecor = b("christmasDecor", d.christmasDecor),
             bigAlerts = b("bigAlerts", d.bigAlerts),
             unlock = b("unlock", d.unlock),
             unlockLook = runCatching { UnlockLook.valueOf(p.getString("unlockLook", null) ?: d.unlockLook.name) }.getOrDefault(d.unlockLook),
@@ -202,6 +223,11 @@ object SettingsStore {
         e.putBoolean("updateReminder", s.updateReminder)
         e.putLong("updateLookedAt", s.updateLookedAt)
         e.putInt("updateVersion", s.updateVersion)
+        e.putBoolean("autoUpdate", s.autoUpdate)
+        e.putLong("updateSearchedAt", s.updateSearchedAt)
+        e.putString("updateSkipped", s.updateSkipped)
+        e.putLong("updateLaterUntil", s.updateLaterUntil)
+        e.putString("updateMentioned", s.updateMentioned)
         e.putBoolean("showIdle", s.showIdle)
         e.putBoolean("hideInLandscape", s.hideInLandscape)
         e.putBoolean("hideInFullscreen", s.hideInFullscreen)
@@ -230,6 +256,8 @@ object SettingsStore {
         e.putBoolean("payments", s.payments)
         e.putBoolean("lights", s.lights)
         e.putBoolean("edgeLight", s.edgeLight)
+        e.putBoolean("christmas", s.christmas)
+        e.putBoolean("christmasDecor", s.christmasDecor)
         e.putBoolean("bigAlerts", s.bigAlerts)
         e.putBoolean("unlock", s.unlock)
         e.putString("unlockLook", s.unlockLook.name)

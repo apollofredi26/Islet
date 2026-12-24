@@ -36,12 +36,12 @@ import app.islet.overlay.halo.LightStyle
  *  • Ringing things keep sending waves.
  * Gemini stays the brightest of them all.
  */
-fun lightFor(scene: IslandScene, lights: Boolean): LightStyle? = when (scene) {
+fun lightFor(scene: IslandScene, lights: Boolean, festive: Boolean = false): LightStyle? = when (scene) {
     is IslandScene.Gemini -> LightStyle.Gemini
     IslandScene.Hidden, IslandScene.Idle -> null
     is IslandScene.Compact -> if (lights) small(scene.primary) else null
     is IslandScene.Expanded -> if (lights) large(scene.primary) else null
-    is IslandScene.Alert -> if (lights) alert(scene.entry.alert, scene.entry.id) else null
+    is IslandScene.Alert -> if (lights) alert(scene.entry.alert, scene.entry.id, festive) else null
 }
 
 private val Calm = setOf(TravelMode.Walk, TravelMode.Unknown, TravelMode.Bike)
@@ -88,9 +88,14 @@ private fun large(a: LiveActivity): LightStyle {
     }
 }
 
-private fun alert(a: IslandAlert, id: Long): LightStyle? {
+/** Red, gold and green, and a little snow. */
+private val Christmas = LightStyle.palette(listOf(0xFFFF3B30.toInt(), 0xFFFFB52E.toInt(), 0xFF22C55E.toInt(), 0xFFFFE2A8.toInt()))
+
+private fun alert(a: IslandAlert, id: Long, festive: Boolean): LightStyle? {
     fun style(color: Int, energy: Float = 0.80f, burst: Float = 0.95f, dots: Float = 1f, sparks: Float = 0.6f, reach: Float = 0.80f, repeat: Float = 0f, loud: FloatArray? = null, edge: Float = 0f) =
         LightStyle("a:$id", LightStyle.palette(color), loud ?: LightStyle.palette(color, bright = 0.08f), energy, burst, dots, sparks, reach, repeat = repeat, edge = edge)
+    if (festive && (a is AirplaneAlert || a is TransferDoneAlert || (a is RingerAlert && a.mode == 2)))
+        return LightStyle("a:$id", Christmas, Christmas, energy = 0.80f, burst = 1f, dots = 1f, sparks = 1f, reach = 0.85f, edge = if (a is AirplaneAlert) 1f else 0f)
     return when (a) {
         is ChargingAlert -> when {
             a.low -> style(IslandColors.Red, energy = 0.70f, sparks = 0f, repeat = 1.35f)

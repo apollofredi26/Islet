@@ -65,12 +65,12 @@ Notification.Builder(context, channel)
 
 | Write this | Islet shows |
 | --- | --- |
-| `Q train`, `Central line`, `Line 1`, `U2`, `ICE 577`, `Bus 14`, `2号线` | Badge with the line, in the color of its kind |
-| `towards …`, `Richtung …`, `开往 …`, `→ …` | Direction |
-| `Get off at …`, `Aussteigen: …`, `在 … 下车` | Your stop |
-| `3 stops`, `3 Haltestellen`, `3站` | Stops left. At one, the phone vibrates |
-| `Track 2`, `Platform 2`, `Gleis 2`, `2站台` | Platform |
-| `+3`, `3 min late`, `晚点3分钟` | Delay |
+| `Q train`, `Central line`, `Line 1`, `U2`, `ICE 577`, `Bus 14`, `RER A`, `2号线` | Badge with the line, in the color of its kind |
+| `towards …`, `Richtung …`, `vers …`, `开往 …`, `→ …` | Direction |
+| `Get off at …`, `Aussteigen: …`, `Descendez à …`, `在 … 下车` | Your stop |
+| `3 stops`, `3 Haltestellen`, `3 arrêts`, `3站` | Stops left. At one, the phone vibrates |
+| `Track 2`, `Platform 2`, `Gleis 2`, `Voie 2`, `2站台` | Platform |
+| `+3`, `3 min late`, `retard de 3 min`, `晚点3分钟` | Delay |
 
 If the notification uses `ProgressStyle` with points (Android 16), they become the stops on the line.
 

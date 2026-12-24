@@ -138,7 +138,7 @@ half4 main(float2 coord) {
 }
 """
 
-    private fun model(body: String) = HEAD + body + TAIL
+    internal fun model(body: String) = HEAD + body + TAIL
 
     /** uP: x = light 0..1, y = switch pressed 0..1 */
     val TORCH = model("""

@@ -30,8 +30,11 @@
     <string name="demo_amount">CHF 12.40</string>
     <string name="demo_file">Ferien.mp4</string>
     <string name="open_time">Grosse Ansicht schliesst nach</string>
-    <string name="news_footer">Du kannst das jederzeit unter «Aktivitäten» ändern.</string>
     <string name="status_off_text">Schalte «Insel anzeigen» ein, um sie und die Beispiele zu sehen.</string>
-    <string name="fix_alerts">Nur noch ein Hinweis bei Wackelkontakt, Ladepad und «Nicht stören»</string>
-    <string name="fix_font">Grosse Systemschrift passt jetzt in die Insel</string>
+    <string name="fix_alerts">Fehler behoben, bei dem Wackelkontakt, Ladepad und «Nicht stören» mehrere Hinweise hintereinander ausgelöst haben</string>
+    <string name="fix_font">Fehler behoben, bei dem grosse Systemschrift nicht in die Insel gepasst hat</string>
+    <string name="fix_messages">Fehler behoben, bei dem mehrere Nachrichten einer App die grosse Animation jedes Mal neu gestartet haben</string>
+    <string name="fix_sleep">Fehler behoben, bei dem nach dem Aufwecken alle Hinweise auf einmal kamen, zum Beispiel «Nicht stören» und Lautlos</string>
+    <string name="fix_double">Fehler behoben, bei dem «Nicht stören» zusätzlich einen Hinweis für den Klingelton gezeigt hat</string>
+    <string name="fix_online">Fehler behoben, bei dem «wieder online» kam, obwohl der Ausfall nie zu sehen war</string>
 </resources>

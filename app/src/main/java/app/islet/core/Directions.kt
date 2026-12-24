@@ -3,9 +3,9 @@ package app.islet.core
 import android.graphics.Bitmap
 import kotlin.math.abs
 
-/** Reads distance and direction out of the text a navigation app shows, in German, English and Chinese. */
+/** Reads distance and direction out of the text a navigation app shows, in German, English, French and Chinese. */
 object Directions {
-    private val DISTANCE = Regex("(?<![\\d.,])(\\d{1,4}(?:[.,]\\d{1,2})?)\\s?(km|m|mi|ft|yd|Meter|Kilometer|miles?|feet|metres?|meters?|kilomet(?:re|er)s?|yards?)(?![\\p{L}/])", RegexOption.IGNORE_CASE)
+    private val DISTANCE = Regex("(?<![\\d.,])(\\d{1,4}(?:[.,]\\d{1,2})?)\\s?(km|m|mi|ft|yd|Meter|Kilometer|miles?|feet|m[eè]tres?|meters?|kilom[eè]tres?|kilometers?|yards?)(?![\\p{L}/])", RegexOption.IGNORE_CASE)
 
     // Chinese writes on without a space: "200米后右转".
     private val DISTANCE_ZH = Regex("(?<![\\d.,])(\\d{1,4}(?:[.,]\\d{1,2})?)\\s?(公里|千米|公尺|英里|英哩|英尺|英呎|码|碼|米)(?![/每])")
@@ -18,7 +18,7 @@ object Directions {
         val hit = distance(text) ?: return null
         val value = hit.groupValues[1].replace(',', '.').toFloatOrNull() ?: return null
         return when (hit.groupValues[2].lowercase()) {
-            "km", "kilometer", "kilometre", "kilometers", "kilometres", "公里", "千米" -> value * 1000f
+            "km", "kilometer", "kilometre", "kilometers", "kilometres", "kilomètre", "kilomètres", "公里", "千米" -> value * 1000f
             "mi", "mile", "miles", "英里", "英哩" -> value * 1609f
             "ft", "feet", "英尺", "英呎" -> value * 0.3048f
             "yd", "yard", "yards", "码", "碼" -> value * 0.9144f
@@ -36,15 +36,15 @@ object Directions {
         fun has(vararg words: String) = words.any { Regex("(?<!\\p{L})$it(?!\\p{L})").containsMatchIn(t) }
         fun zh(vararg words: String) = words.any { it in t }
         val side = when {
-            has("wenden", "kehrtwende", "u-turn") || zh("掉头", "掉頭", "调头", "調頭", "迴轉", "回转") -> return -1.3f
-            has("rechts", "right") || zh("右转", "右轉", "向右", "靠右", "右侧", "右側", "右前方", "右后方", "右後方") -> 1f
-            has("links", "left") || zh("左转", "左轉", "向左", "靠左", "左侧", "左側", "左前方", "左后方", "左後方") -> -1f
-            has("geradeaus", "geradeausfahren", "weiter", "straight", "continue", "folgen") || zh("直行", "继续前行", "繼續前進", "沿") -> return 0f
+            has("wenden", "kehrtwende", "u-turn", "demi-tour") || zh("掉头", "掉頭", "调头", "調頭", "迴轉", "回转") -> return -1.3f
+            has("rechts", "right", "droite") || zh("右转", "右轉", "向右", "靠右", "右侧", "右側", "右前方", "右后方", "右後方") -> 1f
+            has("links", "left", "gauche") || zh("左转", "左轉", "向左", "靠左", "左侧", "左側", "左前方", "左后方", "左後方") -> -1f
+            has("geradeaus", "geradeausfahren", "weiter", "straight", "continue", "folgen", "tout droit", "continuez", "continuer", "poursuivez") || zh("直行", "继续前行", "繼續前進", "沿") -> return 0f
             else -> return null
         }
         return side * when {
-            has("leicht", "halten", "halb", "slight", "slightly", "keep", "bear") || zh("稍", "靠右", "靠左", "前方") -> 0.5f
-            has("scharf", "sharp") || zh("急", "后方", "後方") -> 1.3f
+            has("leicht", "halten", "halb", "slight", "slightly", "keep", "bear", "légèrement", "serrez", "serrer", "restez", "rester", "tenez") || zh("稍", "靠右", "靠左", "前方") -> 0.5f
+            has("scharf", "sharp", "franchement", "complètement", "virage serré") || zh("急", "后方", "後方") -> 1.3f
             else -> 1f
         }
     }

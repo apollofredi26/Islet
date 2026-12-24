@@ -256,20 +256,24 @@ inline fun <reified T : Parcelable> Intent.parcelableCompat(key: String): T? =
     }
 
 fun roleFor(title: CharSequence?): ActionRole {
-    val t = title?.toString()?.lowercase()?.trim() ?: return ActionRole.Generic
+    // The French timer is a "minuteur", but that has nothing to do with adding a minute.
+    val t = title?.toString()?.lowercase()?.trim()?.replace("minuteur", "timer")?.replace("minuterie", "timer") ?: return ActionRole.Generic
     fun has(vararg words: String) = words.any { t.contains(it) }
     return when {
-        has("annehmen", "answer", "accept", "abheben", "接听", "接聽", "接受") -> ActionRole.Answer
-        has("ablehnen", "decline", "reject", "拒") -> ActionRole.Decline
-        has("auflegen", "hang up", "end call", "anruf beenden", "挂断", "掛斷", "结束通话", "結束通話") -> ActionRole.HangUp
-        has("stummschalten", "mute", "stumm", "静音", "靜音") -> ActionRole.Mute
-        has("lautsprecher", "speaker", "扬声器", "揚聲器", "免提", "擴音", "喇叭") -> ActionRole.Speaker
-        has("schlummer", "snooze", "稍后提醒", "稍後提醒", "贪睡", "貪睡", "延后", "延後", "再响", "再響") -> ActionRole.Snooze
-        has("pause", "pausier", "anhalten", "暂停", "暫停") -> ActionRole.Pause
-        has("fortsetzen", "resume", "weiter", "start", "继续", "繼續", "恢复", "恢復", "开始", "開始") -> ActionRole.Resume
-        has("runde", "lap", "计圈", "計圈", "分圈", "分段", "計次", "计次") -> ActionRole.Lap
-        has("+1", "+ 1", "minute", "hinzufügen", "add", "分钟", "分鐘") -> ActionRole.Add
-        has("stopp", "stop", "beenden", "zurücksetzen", "reset", "löschen", "delete", "schließen", "dismiss", "abbrechen", "cancel", "ausschalten", "停止", "结束", "結束", "重置", "重設", "删除", "刪除", "关闭", "關閉", "取消") -> ActionRole.Stop
+        // "Répondre" also means to reply, for example with a text message.
+        has("répondre", "décrocher") && has("sms", "message", "texto") -> ActionRole.Generic
+        has("annehmen", "answer", "accept", "abheben", "répondre", "décrocher", "接听", "接聽", "接受") -> ActionRole.Answer
+        has("ablehnen", "decline", "reject", "refuser", "rejeter", "拒") -> ActionRole.Decline
+        has("auflegen", "hang up", "end call", "anruf beenden", "raccrocher", "fin à l’appel", "fin à l'appel", "terminer l’appel", "terminer l'appel", "挂断", "掛斷", "结束通话", "結束通話") -> ActionRole.HangUp
+        has("stummschalten", "mute", "stumm", "muet", "silence", "couper le son", "couper le micro", "désactiver le micro", "désactiver le son", "réactiver le son", "静音", "靜音") -> ActionRole.Mute
+        has("lautsprecher", "speaker", "haut-parleur", "扬声器", "揚聲器", "免提", "擴音", "喇叭") -> ActionRole.Speaker
+        has("schlummer", "snooze", "répéter", "répétition", "reporter", "稍后提醒", "稍後提醒", "贪睡", "貪睡", "延后", "延後", "再响", "再響") -> ActionRole.Snooze
+        has("pause", "pausier", "anhalten", "interrompre", "suspendre", "暂停", "暫停") -> ActionRole.Pause
+        has("fortsetzen", "resume", "weiter", "start", "reprendre", "continuer", "démarrer", "lancer", "commencer", "réactiver", "继续", "繼續", "恢复", "恢復", "开始", "開始") -> ActionRole.Resume
+        // Only the whole word: "retour" is something else, and so is the "Tour" of a hiking app.
+        t == "tour" || t == "nouveau tour" || t == "intervalle" || has("runde", "lap", "计圈", "計圈", "分圈", "分段", "計次", "计次") -> ActionRole.Lap
+        has("+1", "+ 1", "minute", "hinzufügen", "add", "ajouter", "分钟", "分鐘") -> ActionRole.Add
+        has("stopp", "stop", "beenden", "zurücksetzen", "reset", "löschen", "delete", "schließen", "dismiss", "abbrechen", "cancel", "ausschalten", "arrêter", "arrêt", "terminer", "annuler", "réinitialiser", "supprimer", "effacer", "fermer", "ignorer", "désactiver", "éteindre", "停止", "结束", "結束", "重置", "重設", "删除", "刪除", "关闭", "關閉", "取消") -> ActionRole.Stop
         else -> ActionRole.Generic
     }
 }

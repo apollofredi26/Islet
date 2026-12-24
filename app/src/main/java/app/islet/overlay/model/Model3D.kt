@@ -32,13 +32,18 @@ import androidx.compose.ui.unit.dp
 import app.islet.overlay.rememberSeconds
 import kotlinx.coroutines.delay
 
-enum class Model(internal val source: String) {
+enum class Model(internal val source: String, internal val festive: Boolean = false) {
     Torch(ModelShader.TORCH), Headphones(ModelShader.HEADPHONES), Buds(ModelShader.BUDS), Speaker(ModelShader.SPEAKER),
     Watch(ModelShader.WATCH), Car(ModelShader.CAR), Bell(ModelShader.BELL), Phone(ModelShader.PHONE), Moon(ModelShader.MOON),
     Plane(ModelShader.PLANE), Cell(ModelShader.CELL), Card(ModelShader.CARD), Links(ModelShader.LINKS), Waves(ModelShader.WAVES),
     Alarm(ModelShader.ALARM), Bolt(ModelShader.BOLT), Orb(ModelShader.ORB),
     Lock(ModelShader.LOCK), HeadScan(ModelShader.HEAD_SCAN), Tile(ModelShader.TILE),
     Taxi(ModelShader.TAXI), Train(ModelShader.TRAIN), Bus(ModelShader.BUS), Puck(ModelShader.PUCK),
+
+    // Only around Christmas.
+    Sleigh(ChristmasShader.SLEIGH, festive = true), FestiveBell(ChristmasShader.BELL, festive = true), FestiveMoon(ChristmasShader.MOON, festive = true),
+    Candle(ChristmasShader.CANDLE, festive = true), Gift(ChristmasShader.GIFT, festive = true), Globe(ChristmasShader.GLOBE, festive = true),
+    FestiveTile(ChristmasShader.TILE, festive = true),
 }
 
 /** Where a model is and what it is doing. Angles in radians, [x] / [y] in model units, p0… see [ModelShader]. */
@@ -172,12 +177,13 @@ fun Model3D(
  * all programs ready, and no alert stutters the first time it appears.
  */
 @Composable
-fun ModelWarmUp() {
+fun ModelWarmUp(festive: Boolean) {
     if (Build.VERSION.SDK_INT < 33) return
     var index by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(festive) {
         delay(2_500)
         for (i in Model.entries.indices) {
+            if (Model.entries[i].festive && !festive) continue
             index = i
             delay(180)
         }
@@ -188,7 +194,7 @@ fun ModelWarmUp() {
     val pose = remember { Pose() }
     Canvas(Modifier.size(1.dp)) {
         val model = Model.entries[i]
-        val face = if (model == Model.Tile) Blank else null
+        val face = if (model == Model.Tile || model == Model.FestiveTile) Blank else null
         ModelPrograms.get(model)?.let { ModelPrograms.drawAt(this, it, Offset.Zero, 1.dp.toPx(), Color.Black, 0f, pose.apply { glow = 0f }, face) }
     }
 }

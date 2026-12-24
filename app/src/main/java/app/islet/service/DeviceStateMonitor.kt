@@ -30,10 +30,14 @@ class DeviceStateMonitor(private val context: Context) {
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
 
     private var offline = false
+
+    /** Someone saw that the connection was gone. Only then it is worth saying that it is back. */
+    private var told = false
     private val reportOffline = Runnable {
         if (airplaneOn()) return@Runnable
         offline = true
-        if (SettingsStore.current.network) IslandHub.showAlert(NetworkAlert(online = false))
+        told = !IslandHub.asleep && SettingsStore.current.network
+        if (told) IslandHub.showAlert(NetworkAlert(online = false))
     }
 
     private val camerasInUse = HashSet<String>()
@@ -62,7 +66,7 @@ class DeviceStateMonitor(private val context: Context) {
             handler.removeCallbacks(reportOffline)
             if (offline) {
                 offline = false
-                if (SettingsStore.current.network) IslandHub.showAlert(NetworkAlert(online = true))
+                if (told && SettingsStore.current.network) IslandHub.showAlert(NetworkAlert(online = true))
             }
         }
 

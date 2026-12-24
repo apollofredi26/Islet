@@ -147,8 +147,16 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
         app.islet.data.SettingsStore.update { it.copy(updateVersion = BuildConfig.VERSION_CODE, updateLookedAt = System.currentTimeMillis() - app.islet.ui.Updates.EVERY_MS - 1_000) }
         page("page5-reminder", 760) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     }
-    @Test fun news() = page("page4-news", 800) { WhatsNewContent(metrics, IslandMotion(), features = false) {} }
-    @Test fun newsWithFeatures() = page("page4-news-all", 1500) { WhatsNewContent(metrics, IslandMotion(), features = true) {} }
+    @Test fun news() = page("page4-news", 800) { WhatsNewContent(metrics, IslandMotion(), seen = 2) {} }
+    @Test fun newsSinceFirstVersion() = page("page4-news-all", 1900) { WhatsNewContent(metrics, IslandMotion(), seen = 0) {} }
+    private val update = app.islet.update.Update(
+        "0.8", listOf("**Song title** in the small island", "**Flashlight button** in the large view"),
+        listOf("Fixed a bug where the island stayed open", "Fixed a bug where the timer jumped"), "", 1, null,
+    )
+    @Test fun updatePage() = page("page6-update", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Ready, metrics, IslandMotion(), {}, {}, {}, {}) }
+    @Test fun updateLoading() = page("page6-update-loading", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Loading(0.43f), metrics, IslandMotion(), {}, {}, {}, {}) }
+    @Test fun updateAsking() = page("page6-update-asking", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Asking, metrics, IslandMotion(), {}, {}, {}, {}) }
+    @Test fun christmasNews() { app.islet.core.Season.today = { java.time.LocalDate.of(2026, 12, 24) }; page("page4-news-christmas", 1100) { WhatsNewContent(metrics, IslandMotion(), seen = 2) {} } }
     @Test fun home() = page("page1-home", 2700) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     @Test fun design() = page("page2-design", 2700) {
         DesignScreen(DeviceInfo(411f, 923f, 2.625f, 16f, 205.7f, 30f, 24f, 24f), metrics, IslandMotion(), true, PaddingValues())
@@ -162,6 +170,7 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
 @Config(sdk = [36], qualifiers = "de-rDE-$SCREEN") class GermanRenderTest : LanguageRenderTest("de-DE")
 @Config(sdk = [36], qualifiers = "de-rAT-$SCREEN") class GermanAustriaRenderTest : LanguageRenderTest("de-AT")
 @Config(sdk = [36], qualifiers = "de-rCH-$SCREEN") class GermanSwitzerlandRenderTest : LanguageRenderTest("de-CH")
+@Config(sdk = [36], qualifiers = "fr-rFR-$SCREEN") class FrenchRenderTest : LanguageRenderTest("fr-FR")
 @Config(sdk = [36], qualifiers = "b+zh+Hans+CN-$SCREEN") class ChineseSimplifiedRenderTest : LanguageRenderTest("zh-CN")
 @Config(sdk = [36], qualifiers = "b+zh+Hant+TW-$SCREEN") class ChineseTraditionalRenderTest : LanguageRenderTest("zh-TW")
 
@@ -182,5 +191,7 @@ class RegionsTest {
     @Test @Config(sdk = [36], qualifiers = "b+zh+Hans+CN") fun mainlandChina() = check("飞行模式", false)
     @Test @Config(sdk = [36], qualifiers = "b+zh+Hant+TW") fun taiwan() = check("飛航模式", false)
     @Test @Config(sdk = [36], qualifiers = "b+zh+Hant+HK") fun hongKong() = check("飛航模式", false)
-    @Test @Config(sdk = [36], qualifiers = "fr-rFR") fun everyoneElse() = check("Airplane mode", false)
+    @Test @Config(sdk = [36], qualifiers = "fr-rFR") fun france() { check("Mode Avion", false); assertEquals("20\u00a0%", Texts.get(R.string.percent, 20)) }
+    @Test @Config(sdk = [36], qualifiers = "fr-rCA") fun quebec() = check("Mode Avion", false)
+    @Test @Config(sdk = [36], qualifiers = "es-rES") fun everyoneElse() = check("Airplane mode", false)
 }

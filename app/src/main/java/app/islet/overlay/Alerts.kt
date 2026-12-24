@@ -49,6 +49,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Sledding
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bluetooth
@@ -108,6 +110,11 @@ private val LocalStageLift = compositionLocalOf { 0f }
 
 /** Resting place of every object on the stage: a little larger than its slot, so it leans out of the island. */
 private val StageDock = HeroDock(fromLeft = 53f, below = 1f, unit = 47f, bigUnit = 92f)
+private val CandleDock = HeroDock(fromLeft = 53f, below = 1f, unit = 45f, bigUnit = 96f)
+private val GiftDock = HeroDock(fromLeft = 53f, below = 5f, unit = 38f, bigUnit = 84f)
+
+/** The sleigh is one and a half times as long as everything else. */
+private val SleighDock = HeroDock(fromLeft = 55f, below = 1f, unit = 31f, bigUnit = 88f)
 
 @Composable
 private fun rememberProgress(delayMs: Int, durationMs: Int): Animatable<Float, *> {
@@ -189,7 +196,17 @@ private fun ChargingStage(a: ChargingAlert) {
         title = if (a.low) stringResource(R.string.battery_low) else stringResource(R.string.alert_charging),
         subtitle = if (a.low) stringResource(R.string.alert_charge_soon) else stringResource(R.string.alert_cable),
         model = {
-            Hero(Model.Cell, color, Icons.Rounded.BatteryChargingFull, StageDock, Modifier.size(88.dp)) { t ->
+            if (LocalFestive.current.objects) Hero(Model.Candle, color, Icons.Rounded.BatteryChargingFull, CandleDock, Modifier.size(88.dp)) { t ->
+                // As tall as the battery is full. Almost empty, the flame struggles.
+                val swing = exp(-t * 0.8f)
+                yaw = 0.30f * sin(t * 0.7f)
+                pitch = 0.26f + 0.03f * sin(t * 0.9f)
+                roll = 0.05f * sin(t * 4.2f) * swing
+                p0 = level.value.coerceIn(0.02f, 1f)
+                p1 = 0.16f * sin(t * 4.2f + 2.2f) * swing + 0.03f * sin(t * 2.3f)
+                p2 = if (a.low) 0.18f + 0.22f * (0.5f + 0.5f * sin(t * 6.1f) * sin(t * 2.7f)) else 1f
+                glow = if (a.low) 0.30f + 0.25f * (0.5f + 0.5f * sin(t * 4.6f)) else 0.40f
+            } else Hero(Model.Cell, color, Icons.Rounded.BatteryChargingFull, StageDock, Modifier.size(88.dp)) { t ->
                 // The liquid keeps swinging after the cell has stopped turning.
                 val swing = exp(-t * 0.75f)
                 yaw = -0.42f + 0.10f * sin(t * 1.1f)
@@ -242,7 +259,7 @@ private fun PowerOrb(a: ChargingAlert) {
         fill.animateTo(a.level / 100f, spring(0.55f, motion.k(15f)))
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (ModelPrograms.get(Model.Orb) == null) FlatRing { ring.value } else Hero(Model.Orb, Green, Icons.Rounded.Bolt, HeroDock(fromLeft = null, below = lift / 2f, unit = 61f, bigUnit = 100f), Modifier.size(128.dp)) { t ->
+        if (ModelPrograms.get(Model.Orb) == null) FlatRing { ring.value } else Hero(if (LocalFestive.current.objects) Model.Globe else Model.Orb, Green, Icons.Rounded.Bolt, HeroDock(fromLeft = null, below = lift / 2f, unit = 61f, bigUnit = 100f), Modifier.size(128.dp)) { t ->
             val swing = exp(-t * 0.55f)
             yaw = 0.30f * sin(t * 1.0f) * (0.35f + 0.65f * swing)
             pitch = 0.12f + 0.16f * cos(t * 1.2f) * swing
@@ -291,7 +308,7 @@ private fun RingerStage(a: RingerAlert) {
                     glow = 0.35f + 0.35f * buzz
                 }
             } else {
-                Hero(Model.Bell, if (silent) Red else Color(0xFFFFB43C), if (silent) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications, StageDock, Modifier.size(88.dp)) { t ->
+                Hero(if (LocalFestive.current.objects) Model.FestiveBell else Model.Bell, if (silent) Red else Color(0xFFFFB43C), if (silent) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications, StageDock, Modifier.size(88.dp)) { t ->
                     // Swings from its loop; the clapper lags behind. Silencing stops it with one hit.
                     val calm = if (silent) exp(-t * 0.9f) * (1f - 0.92f * strike.value.coerceIn(0f, 1f)) else exp(-t * 0.60f)
                     val swing = 0.62f * sin(t * 9.2f) * calm
@@ -334,7 +351,7 @@ private fun FocusStage(a: FocusAlert) {
         title = stringResource(R.string.dnd),
         subtitle = if (a.on) stringResource(R.string.alert_dnd_on) else stringResource(R.string.off),
         model = {
-            Hero(Model.Moon, Indigo, Icons.Rounded.DarkMode, StageDock, Modifier.size(88.dp)) { t ->
+            Hero(if (LocalFestive.current.objects) Model.FestiveMoon else Model.Moon, Indigo, Icons.Rounded.DarkMode, StageDock, Modifier.size(88.dp)) { t ->
                 yaw = 0.28f * sin(t * 0.8f)
                 pitch = 0.10f * sin(t * 0.6f)
                 roll = -0.22f + 0.10f * sin(t * 1.1f)
@@ -384,6 +401,21 @@ private fun BluetoothStage(a: BluetoothAlert) {
 @Composable
 private fun AirplaneStage(a: AirplaneAlert) {
     val tint = if (a.on) Orange else Color(IslandColors.Sky)
+    if (LocalFestive.current.objects) return Stage(
+        title = stringResource(R.string.airplane_mode),
+        subtitle = stringResource(if (a.on) R.string.christmas_airplane_on else R.string.christmas_airplane_off),
+        model = {
+            Hero(Model.Sleigh, Color(0xFFFFB84D), Icons.Rounded.Sledding, SleighDock, Modifier.size(88.dp), entrance = HeroEntrance.FlyBy) { t ->
+                // Rides over waves of air.
+                y = 0.05f * sin(t * 2.1f)
+                yaw = -0.68f + 0.08f * sin(t * 0.8f)
+                pitch = 0.20f + 0.04f * sin(t * 1.1f)
+                roll = 0.10f + 0.07f * sin(t * 2.1f + 0.9f)
+                p0 = 0.6f + 0.4f * sin(t * 4.5f)
+                glow = 0.16f
+            }
+        },
+    )
     Stage(
         title = stringResource(R.string.airplane_mode),
         subtitle = if (a.on) stringResource(R.string.alert_airplane_on) else stringResource(R.string.alert_airplane_off),
@@ -457,6 +489,7 @@ private fun PaymentStage(a: PaymentAlert) {
 
 @Composable
 private fun TransferStage(a: TransferDoneAlert) {
+    if (LocalFestive.current.objects) return GiftStage(a)
     Stage(
         title = if (a.incoming) stringResource(R.string.received) else stringResource(R.string.sent),
         subtitle = a.name,
@@ -466,6 +499,30 @@ private fun TransferStage(a: TransferDoneAlert) {
                 pitch = 0.12f
                 roll = 0.10f
                 glow = 0.5f
+            }
+        },
+        trailing = { CheckBadge(Color(IslandColors.Sky), 180) },
+    )
+}
+
+/** What arrives is unwrapped, what was sent is closed with a lid. */
+@Composable
+private fun GiftStage(a: TransferDoneAlert) {
+    val motion = LocalIslandMotion.current
+    val lid = remember { Animatable(if (a.incoming) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        delay(motion.ms(HeroTiming.DOCK + 260).toLong())
+        lid.animateTo(if (a.incoming) 1f else 0f, spring(if (a.incoming) 0.48f else 0.9f, motion.k(90f)))
+    }
+    Stage(
+        title = if (a.incoming) stringResource(R.string.received) else stringResource(R.string.sent),
+        subtitle = a.name,
+        model = {
+            Hero(Model.Gift, Color(0xFFFFB84D), Icons.Rounded.CardGiftcard, GiftDock, Modifier.size(88.dp)) { t ->
+                yaw = 0.52f + 0.16f * sin(t * 0.9f)
+                pitch = 0.40f + 0.03f * sin(t * 1.2f)
+                p0 = lid.value.coerceIn(0f, 1.15f)
+                glow = 0.25f + 0.40f * lid.value.coerceIn(0f, 1f)
             }
         },
         trailing = { CheckBadge(Color(IslandColors.Sky), 180) },
@@ -521,7 +578,7 @@ private fun NotificationStage(a: NotificationAlert) {
         val dock = HeroDock(fromLeft = 47f, below = if (tall) -20f else 0f, unit = 31f, bigUnit = 74f)
         if (face != null) {
             val entrance = if (a.quiet || a.update > 0) HeroEntrance.InPlace else HeroEntrance.Leap
-            Hero(Model.Tile, tint, Icons.Rounded.Notifications, dock, Modifier.padding(start = 17.dp).size(60.dp), entrance = entrance, face = face) { t ->
+            Hero(if (LocalFestive.current.objects) Model.FestiveTile else Model.Tile, tint, Icons.Rounded.Notifications, dock, Modifier.padding(start = 17.dp).size(60.dp), entrance = entrance, face = face) { t ->
                 val settle = (t - 0.8f).coerceAtLeast(0f)
                 yaw = 0.34f * sin(settle * 1.25f)
                 pitch = 0.10f * sin(settle * 0.9f)

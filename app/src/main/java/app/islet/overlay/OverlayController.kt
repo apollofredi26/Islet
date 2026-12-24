@@ -7,6 +7,7 @@ import app.islet.core.MediaActivity
 import app.islet.core.TrackSense
 import app.islet.core.enabledIn
 import app.islet.core.TravelMode
+import app.islet.core.Season
 import app.islet.core.UnlockAlert
 import app.islet.data.UnlockLook
 import app.islet.core.NavigationActivity
@@ -375,7 +376,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
     private suspend fun runEdgeLight() {
         if (Build.VERSION.SDK_INT < 33) return
         combine(scene, SettingsStore.state) { sc, s ->
-            val style = if (s.edgeLight) lightFor(sc, s.lights)?.takeIf { it.edge > 0f } else null
+            val style = if (s.edgeLight) lightFor(sc, s.lights, s.christmas && Season.isChristmas())?.takeIf { it.edge > 0f } else null
             val unlock = (sc as? IslandScene.Alert)?.entry?.alert as? UnlockAlert
             style to when {
                 // The run around the display starts when the padlock springs open.
@@ -554,7 +555,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
                 applyHorizontalOffset = true, outline = settings.outline, holdForGemini = settings.holdForGemini,
                 lights = settings.lights, privacy = if (settings.privacyDots) privacy else PrivacyState(), callbacks = callbacks,
             )
-            ModelWarmUp()
+            ModelWarmUp(rememberFestive(s).objects)
         }
     }
 

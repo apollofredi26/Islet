@@ -45,7 +45,7 @@ Each object leaps out of the island, turns in front of the screen and returns. I
 
 ## In your language
 
-![The same ride in eight regions](images/languages.png)
+![The same ride in nine regions](images/languages.png)
 
 ## The app
 

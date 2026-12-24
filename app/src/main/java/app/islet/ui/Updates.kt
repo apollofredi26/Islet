@@ -5,17 +5,17 @@ import android.content.Intent
 import android.net.Uri
 import app.islet.data.IslandSettings
 import app.islet.data.SettingsStore
+import app.islet.update.Releases
 
 /**
- * Islet has no internet permission and keeps it that way, so it can't look for new versions itself.
- * It only opens the page with all versions in the browser, and now and then suggests doing so.
+ * For everyone who leaves the search for updates off, see [app.islet.update.UpdateCenter]: opens the page with all
+ * versions in the browser, and now and then suggests doing so. Needs no connection.
  */
 object Updates {
-    private const val PAGE = "https://github.com/apollofredi26/Islet/releases"
     const val EVERY_MS = 21L * 24 * 3_600_000
 
     fun open(context: Context) {
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Releases.PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         looked()
     }
 
@@ -26,5 +26,5 @@ object Updates {
     fun started(s: IslandSettings, version: Int, now: Long): IslandSettings =
         if (s.updateVersion != version || s.updateLookedAt > now) s.copy(updateVersion = version, updateLookedAt = now) else s
 
-    fun due(s: IslandSettings, now: Long): Boolean = s.updateReminder && s.updateLookedAt > 0 && now - s.updateLookedAt >= EVERY_MS
+    fun due(s: IslandSettings, now: Long): Boolean = !s.autoUpdate && s.updateReminder && s.updateLookedAt > 0 && now - s.updateLookedAt >= EVERY_MS
 }

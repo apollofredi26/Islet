@@ -198,6 +198,7 @@ internal fun HeroLayer(stage: HeroStage, owner: String, modifier: Modifier, isla
     val seconds = rememberSeconds()
     val pose = remember { Pose() }
     val last = remember { FloatArray(4) }
+    val dust = remember(a) { if (a.model == Model.Sleigh) Stardust() else null }
     // Size of the open island. Stays what it was while leaving, so the slot doesn't jump.
     val slot = remember(a) { FloatArray(2) }
 
@@ -235,6 +236,13 @@ internal fun HeroLayer(stage: HeroStage, owner: String, modifier: Modifier, isla
         return floatArrayOf(x, y, unit.coerceAtLeast(0f), o)
     }
 
+    if (dust != null) Canvas(modifier) {
+        val t = seconds.floatValue
+        val now = place(island(), density)
+        // Leaves the runners at the back of the sleigh.
+        if (gone.value == 0f && now[3] > 0.01f) dust.emit(Offset(now[0] - now[2] * 0.95f * density, now[1] + now[2] * 0.30f * density), now[2] * 0.55f * density, t, last[3])
+        with(dust) { draw(t) }
+    }
     Canvas(
         modifier.graphicsLayer {
             // Speed of the flight turns into motion blur.
@@ -263,7 +271,7 @@ internal fun HeroLayer(stage: HeroStage, owner: String, modifier: Modifier, isla
         // It spins on the way out. On the way home it only leans into the flight, so that parts in front
         // of it (the bar of the muted bell) don't swing around.
         val lean = sin(h * PI.toFloat())
-        if (a.entrance == HeroEntrance.Leap && a.model != Model.Orb) {
+        if (a.entrance == HeroEntrance.Leap && a.model != Model.Orb && a.model != Model.Globe) {
             pose.yaw += (1f - o) * 4.4f - lean * 0.30f
             pose.roll += lean * 0.20f
             pose.pitch += (1f - h) * 0.10f - lean * 0.18f

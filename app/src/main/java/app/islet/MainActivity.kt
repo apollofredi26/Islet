@@ -1,6 +1,9 @@
 package app.islet
 
+import app.islet.ui.UpdateSheet
+import app.islet.ui.WhatsNew
 import app.islet.ui.WhatsNewSheet
+import app.islet.update.UpdateCenter
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -80,6 +83,7 @@ private fun IsletRoot() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         status = Setup.read(context)
         device = DeviceInfo.from(context)
+        UpdateCenter.appOpened()
     }
     val running by IslandHub.accessibilityRunning.collectAsState()
     val settings by SettingsStore.state.collectAsState()
@@ -129,5 +133,6 @@ private fun IsletRoot() {
             }
         }
     }
-    if (status.ready) WhatsNewSheet(metrics, motion)
+    // First what's new in this version, then what's new in the next one.
+    if (status.ready) if (settings.newsSeen < WhatsNew.PAGE) WhatsNewSheet(metrics, motion) else UpdateSheet(metrics, motion)
 }

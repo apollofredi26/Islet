@@ -20,6 +20,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.WindowManager
 import app.islet.core.BluetoothAlert
@@ -30,6 +31,7 @@ import app.islet.core.FocusAlert
 import app.islet.core.IslandHub
 import app.islet.core.RingerAlert
 import app.islet.core.ScreenRecordingActivity
+import app.islet.core.SoundNews
 import app.islet.core.UnlockAlert
 import app.islet.core.UnlockStage
 import app.islet.core.parcelableCompat
@@ -47,10 +49,10 @@ class SystemEventsMonitor(
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val windows = context.getSystemService(WindowManager::class.java)
     private val battery = context.getSystemService(BatteryManager::class.java)
+    private val power = context.getSystemService(PowerManager::class.java)
 
     private var lastLevel = -1
-    private var lastRinger = -1
-    private var lastFocus = false
+    private var sound = SoundNews(-1, false, null)
     private var chargingShownAt = 0L
 
     /** Wireless pads and weak cables connect several times in a row. One alert is enough. */
@@ -61,6 +63,10 @@ class SystemEventsMonitor(
         if (chargingShownAt == 0L || now - chargingShownAt > CHARGING_AGAIN_MS)
             IslandHub.showAlert(ChargingAlert(batteryLevel(), wireless = plug == BatteryManager.BATTERY_PLUGGED_WIRELESS))
         chargingShownAt = now
+    }
+
+    private val reportRinger = Runnable {
+        if (sound.ringerAlone(focusOn(), SystemClock.elapsedRealtime())) IslandHub.showAlert(RingerAlert(audio.ringerMode))
     }
 
     private fun focusOn(): Boolean = notifications.currentInterruptionFilter.let {
@@ -134,28 +140,34 @@ class SystemEventsMonitor(
                 }
                 AudioManager.RINGER_MODE_CHANGED_ACTION -> {
                     val mode = intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, audio.ringerMode)
-                    // Android repeats itself, for example when Do Not Disturb changes along with it.
-                    if (!isInitialStickyBroadcast && mode != lastRinger && s.ringer) IslandHub.showAlert(RingerAlert(mode))
-                    lastRinger = mode
+                    val news = sound.ringer(mode, SystemClock.elapsedRealtime())
+                    handler.removeCallbacks(reportRinger)
+                    if (!isInitialStickyBroadcast && news && s.ringer) handler.postDelayed(reportRinger, SoundNews.WAIT_MS)
                 }
                 NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED -> {
                     val on = focusOn()
-                    if (on != lastFocus && s.focus) IslandHub.showAlert(FocusAlert(on))
-                    lastFocus = on
+                    if (sound.focus(on, SystemClock.elapsedRealtime()) && s.focus) IslandHub.showAlert(FocusAlert(on))
                 }
                 BluetoothDevice.ACTION_ACL_CONNECTED -> if (s.bluetooth) onBluetoothConnected(intent)
                 ACTION_BT_BATTERY -> onBluetoothBattery(intent)
                 Intent.ACTION_SCREEN_OFF -> {
+                    sound.screen(on = false, SystemClock.elapsedRealtime())
+                    IslandHub.setAsleep(true)
                     wasLocked = true
                     unlockShown = false
                     stopScan(dismiss = true)
                     refreshLock()
                 }
                 Intent.ACTION_SCREEN_ON -> {
+                    sound.screen(on = true, SystemClock.elapsedRealtime())
+                    IslandHub.setAsleep(false)
+                    IslandNotificationListener.onAwake(context)
                     refreshLock()
                     startScan()
                 }
                 Intent.ACTION_USER_PRESENT -> {
+                    IslandHub.setAsleep(false)
+                    IslandNotificationListener.onAwake(context)
                     // Fingerprint/PIN – or face unlock we didn't catch while polling.
                     if (wasLocked) unlocked()
                     wasLocked = false
@@ -181,8 +193,9 @@ class SystemEventsMonitor(
     }
 
     fun start() {
-        lastRinger = audio.ringerMode
-        lastFocus = focusOn()
+        val on = power.isInteractive
+        sound = SoundNews(audio.ringerMode, focusOn(), if (on) SystemClock.elapsedRealtime() else null)
+        IslandHub.setAsleep(!on)
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
@@ -224,6 +237,7 @@ class SystemEventsMonitor(
     fun stop() {
         stopScan(dismiss = false)
         handler.removeCallbacksAndMessages(null)
+        IslandHub.setAsleep(false)
         if (registered) runCatching { context.unregisterReceiver(receiver) }
         registered = false
         runCatching { camera.unregisterTorchCallback(torchCallback) }

@@ -104,6 +104,8 @@ data class TimerActivity(
     val actions: List<IslandAction>,
     override val open: (() -> Unit)?,
     override val accent: Int = IslandColors.Orange,
+    /** [baseWallTime] comes from a text like "15:44", so it is only right to the second. */
+    val rough: Boolean = false,
 ) : LiveActivity {
     override val kind: ActivityKind get() = if (countDown) ActivityKind.Timer else ActivityKind.Stopwatch
 
@@ -111,6 +113,19 @@ data class TimerActivity(
         !running -> staticText ?: "–:––"
         countDown -> formatCountdown(baseWallTime - now)
         else -> formatElapsed(now - baseWallTime)
+    }
+
+    /** What the island showed [before] fills in what the app leaves out. */
+    fun after(before: LiveActivity?, now: Long = System.currentTimeMillis()): TimerActivity = when {
+        before !is TimerActivity || before.key != key || before.countDown != countDown -> this
+        // Every new text is a little late, so the earliest start is the right one. Otherwise the seconds would stumble.
+        running -> if (rough && before.running && kotlin.math.abs(baseWallTime - before.baseWallTime) < 1_500) copy(baseWallTime = minOf(baseWallTime, before.baseWallTime)) else this
+        actions.none { it.role == ActionRole.Resume } -> this
+        // Paused, but the app doesn't say where, or its clock already went back to zero: at what was there a moment ago.
+        else -> {
+            val told = staticText?.let(::clockMillis)
+            if (told == null || told < 3_000 && (countDown || before.running)) copy(staticText = before.display(now)) else this
+        }
     }
 }
 
@@ -392,6 +407,10 @@ data class PrivacyState(val microphone: Boolean = false, val camera: Boolean = f
 data class GeminiState(val listening: Boolean = false)
 
 // ---------------------------------------------------------------------------------------------
+
+/** "1:05:44" in milliseconds, null if it is no time. */
+fun clockMillis(time: String): Long? =
+    time.split(':').takeIf { it.size in 2..3 }?.fold(0L) { sum, part -> sum * 60 + (part.toLongOrNull() ?: return null) }?.times(1_000)
 
 fun formatElapsed(ms: Long): String {
     val t = ms.coerceAtLeast(0) / 1000

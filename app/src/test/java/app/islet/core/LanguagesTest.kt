@@ -101,6 +101,128 @@ class LanguagesTest {
     }
 
     @Test
+    fun readsFrenchTransit() {
+        val t = TripParser.parse(maps, listOf("Descendez à Châtelet dans 3 arrêts", "Métro 1 · direction La Défense", "18 min · Arrivée à 14:26"))
+        assertEquals(TravelMode.Transit, t.mode)
+        assertEquals("M1", t.line)
+        assertEquals(LineKind.Subway, t.kind)
+        assertEquals("La Défense", t.direction)
+        assertEquals("Châtelet", t.stop)
+        assertEquals(StopAction.Exit, t.action)
+        assertEquals(3, t.stopsLeft)
+        assertEquals(18, t.minutes)
+        assertEquals("14:26", t.arrival)
+        val rer = TripParser.parse(maps, listOf("Montez à l’arrêt Nation", "RER A vers Marne-la-Vallée – Chessy", "Voie 2 · départ dans 4 min · retard de 5 min", "1 h 12 min"))
+        assertEquals("RER A", rer.line)
+        assertEquals(LineKind.Suburban, rer.kind)
+        assertEquals("Marne-la-Vallée – Chessy", rer.direction)
+        assertEquals("Nation", rer.stop)
+        assertEquals(StopAction.Board, rer.action)
+        assertEquals("2", rer.platform)
+        assertEquals(4, rer.departsIn)
+        assertEquals(5, rer.delay)
+        assertEquals(72, rer.minutes)
+        val tgv = TripParser.parse("com.vsct.vsc.mobile.horaireetresa.android", listOf("TGV INOUI 6607", "Départ à 14h05 · voie B", "Arrivée à 16h02"))
+        assertEquals("TGV 6607", tgv.line)
+        assertEquals(LineKind.LongDistance, tgv.kind)
+        assertEquals("14:05", tgv.departure)
+        assertEquals("16:02", tgv.arrival)
+        assertEquals("B", tgv.platform)
+    }
+
+    @Test
+    fun readsFrenchLines() {
+        fun line(text: String) = TripParser.parse(maps, listOf(text, "Prochain arrêt : Bastille")).let { it.line to it.kind }
+        assertEquals("M14" to LineKind.Subway, line("M14 vers Olympiades"))
+        assertEquals("4" to LineKind.Subway, line("Ligne 4 du métro"))
+        assertEquals("M1" to LineKind.Subway, line("Métro ligne 1"))
+        assertEquals("T3a" to LineKind.Tram, line("T3a direction Porte de Vincennes"))
+        assertEquals("72" to LineKind.Bus, line("Bus 72 vers Hôtel de Ville"))
+        assertEquals("L" to LineKind.Suburban, line("Transilien L"))
+        assertEquals("TER 17205" to LineKind.Regional, line("TER 17205"))
+        val change = TripParser.parse(maps, listOf("Correspondance : Gare de Lyon", "Bus 63", "Descente : Jussieu"))
+        assertEquals("the exit comes first, as in the other languages", "Jussieu", change.stop)
+        assertEquals("Gare de Lyon", TripParser.parse(maps, listOf("Changez à Gare de Lyon", "Bus 63")).stop)
+        assertEquals(1, TripParser.parse(maps, listOf("Prochain arrêt : Bastille", "Bus 63")).stopsLeft)
+    }
+
+    @Test
+    fun departureAndArrivalInTwoLines() {
+        for (texts in listOf(listOf("U2 Richtung Pankow", "Abfahrt 14:05", "Ankunft 14:26"), listOf("Q train towards Coney Island", "Departs 14:05", "Arrival 14:26"), listOf("M1 vers La Défense", "Départ 14:05", "Arrivée 14:26"))) {
+            val t = TripParser.parse(maps, texts)
+            assertEquals("14:05", t.departure)
+            assertEquals("not the departure", "14:26", t.arrival)
+        }
+        assertEquals("14:26", TripParser.parse(maps, listOf("U2 Richtung Pankow", "14:26 Uhr Ankunft")).arrival)
+    }
+
+    /** The words of Google Maps itself. */
+    @Test
+    fun readsGoogleMapsInFrench() {
+        fun trip(vararg texts: String) = TripParser.parse(maps, texts.toList())
+        assertEquals(StopAction.Board to "Bastille", trip("Montez à \"Bastille\"", "Métro 1").let { it.action to it.stop })
+        assertEquals(StopAction.Exit to "Châtelet", trip("Sortez à \"Châtelet\"", "Métro 1").let { it.action to it.stop })
+        assertEquals(StopAction.Transfer to "Nation", trip("Changez à \"Nation\"", "Métro 1").let { it.action to it.stop })
+        val board = trip("Prenez la ligne RER A à Gare de Lyon", "Départ : 14:05", "Arrivée vers 14:26", "Retardé (6 min)")
+        assertEquals("RER A", board.line)
+        assertEquals("Gare de Lyon", board.stop)
+        assertEquals("14:05", board.departure)
+        assertEquals("14:26", board.arrival)
+        assertEquals(6, board.delay)
+        assertNull("not a stop", trip("Montez à bord en tête pour vous rapprocher de la sortie", "Métro 1").stop)
+        assertEquals("14:26", trip("Vous arriverez à 14:26", "Continuer sur N20").arrival)
+    }
+
+    @Test
+    fun readsFrenchTurnsAndRoads() {
+        assertEquals(200f, Directions.meters("Dans 200 m, tournez à droite sur la rue des Tilleuls")!!, 0.1f)
+        assertEquals(1500f, Directions.meters("1,5 kilomètres")!!, 0.1f)
+        assertEquals(1f, Directions.turn("Tournez à droite")!!, 0f)
+        assertEquals(-1f, Directions.turn("Prendre à gauche sur l’allée du Parc")!!, 0f)
+        assertEquals(0.5f, Directions.turn("Serrez à droite")!!, 0f)
+        assertEquals(-0.5f, Directions.turn("Tournez légèrement à gauche")!!, 0f)
+        assertEquals(-1.3f, Directions.turn("Faites demi-tour")!!, 0f)
+        assertEquals("not to the right", 0f, Directions.turn("Continuez tout droit")!!, 0f)
+        fun mode(vararg texts: String) = TripParser.parse(maps, texts.toList()).mode
+        assertEquals("a road, not a night bus", TravelMode.Drive, mode("300 m", "Continuer sur N20", "14:26 · 12 min"))
+        assertEquals(TravelMode.Drive, mode("2 km", "Rejoindre la D906"))
+        assertEquals(TravelMode.Drive, mode("2 km", "Prendre la sortie 14 vers Lyon"))
+        assertEquals("a street that is called station", TravelMode.Drive, mode("400 m", "Tournez à gauche sur la rue de la Gare", "9 km · 14 min"))
+        assertEquals(TravelMode.Walk, mode("80 m", "Tournez à droite sur le quai de Seine", "950 m · 12 min"))
+        assertEquals(TravelMode.Walk, mode("À pied", "Marchez vers le nord"))
+        assertEquals(TravelMode.Bike, mode("200 m", "Suivre la piste cyclable"))
+        assertEquals("GH-482-KM", TripParser.parse("com.ubercab", listOf("Julien arrive dans 3 min", "Toyota Corolla · GH-482-KM")).plate)
+    }
+
+    @Test
+    fun knowsFrenchButtons() {
+        for ((label, role) in listOf(
+            "Répondre" to ActionRole.Answer, "Accepter" to ActionRole.Answer, "Refuser" to ActionRole.Decline, "Raccrocher" to ActionRole.HangUp, "Mettre fin à l’appel" to ActionRole.HangUp,
+            "Couper le micro" to ActionRole.Mute, "Muet" to ActionRole.Mute, "Haut-parleur" to ActionRole.Speaker, "Répéter" to ActionRole.Snooze, "Décrocher" to ActionRole.Answer, "Couper le son" to ActionRole.Mute, "Réactiver le son" to ActionRole.Mute, "Rappeler" to ActionRole.Generic,
+            "Interrompre" to ActionRole.Pause, "Suspendre" to ActionRole.Pause, "Pause" to ActionRole.Pause, "Mettre en pause" to ActionRole.Pause,
+            "Reprendre" to ActionRole.Resume, "Démarrer" to ActionRole.Resume, "Commencer" to ActionRole.Resume, "Intervalle" to ActionRole.Lap, "Arrêter tous les minuteurs" to ActionRole.Stop, "Fermer" to ActionRole.Stop, "Tour" to ActionRole.Lap, "Ajouter 1 min" to ActionRole.Add, "+1 min" to ActionRole.Add,
+            "Arrêter" to ActionRole.Stop, "Annuler" to ActionRole.Stop, "Réinitialiser" to ActionRole.Stop, "Ignorer" to ActionRole.Stop,
+            "Arrêter le minuteur" to ActionRole.Stop, "Mettre le minuteur en pause" to ActionRole.Pause, "Répondre par SMS" to ActionRole.Generic, "Retour" to ActionRole.Generic,
+        )) assertEquals(label, role, roleFor(label))
+        assertEquals("a hiking app", ActionRole.Stop, roleFor("Tour beenden"))
+        assertTrue(Skip.means(Skip.Press.Play, "Lecture"))
+        assertTrue(Skip.means(Skip.Press.Play, "Reprendre"))
+        assertTrue(Skip.means(Skip.Press.Play, "Lire"))
+        assertTrue(Skip.means(Skip.Press.Pause, "Mettre en pause"))
+        assertTrue(Skip.means(Skip.Press.Next, "Titre suivant"))
+        assertTrue(Skip.means(Skip.Press.Next, "Piste suivante"))
+        assertTrue(Skip.means(Skip.Press.Previous, "Titre précédent"))
+        for (other in listOf("Ajouter à la liste de lecture", "Vitesse de lecture", "Lecture aléatoire", "Lecture en boucle", "Lire ensuite")) assertFalse(other, Skip.means(Skip.Press.Play, other))
+        assertTrue(NotificationParser.saysDone("IMG_2041.jpg reçu"))
+        assertTrue(NotificationParser.saysDone("Partage Bluetooth : fichiers envoyés"))
+        assertFalse(NotificationParser.saysDone("Partage Bluetooth : fichier IMG_2041.jpg non envoyé"))
+        assertFalse(NotificationParser.saysDone("Réception du fichier de \"Pixel\" interrompue"))
+        assertFalse(NotificationParser.saysDone("Le fichier n’a pas été envoyé"))
+        assertFalse(NotificationParser.saysDone("Échec de l’envoi"))
+        assertEquals("12,40 €", Payments.parse("com.google.android.apps.walletnfcrel", "Boulangerie Morel", "12,40 € avec Visa ••4821", null)?.amount)
+    }
+
+    @Test
     fun readsOtherCurrencies() {
         val wallet = "com.google.android.apps.walletnfcrel"
         fun amount(text: String) = Payments.parse(wallet, "Shop", text, null)?.amount

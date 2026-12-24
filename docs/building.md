@@ -31,13 +31,18 @@ installs it on a phone connected by USB.
 | Test | What it checks |
 | --- | --- |
 | `RenderTest` | Renders every view with Android's real graphics, on your computer |
-| `LanguageRenderTest` | The island and all pages of the app in eight languages and regions |
+| `LanguageRenderTest` | The island and all pages of the app in nine languages and regions |
 | `EveryFrameTest` | Plays through whole animations frame by frame, looking for crashes |
 | `RegionsTest`, `LanguagesTest` | Right words and units per region, and reading other apps in all languages |
 | `TripTest`, `DirectionsTest`, `PaymentsTest` | Reading journeys, turns and receipts |
 | `SkipTest`, `CallTest`, `GeminiTest` | Buttons of players that ignore commands, hanging up, and opening the assistant |
+| `UpdateSearchTest` | Finding new versions, putting them off and skipping them, and that only one file uses the internet |
 | `ExamplesTest` | The code in [`examples`](../examples) |
 | `AndroidTwelveTest` | Every view without light and 3D, and that the settings say so |
+| `SleepTest` | Nothing that happened while the display was off comes up afterwards, and one change gives one alert |
+| `TimerKeeperTest` | A running timer stays in the island, even if its notification disappears in the dark |
+| `TimerReadTest` | Timers and stopwatches of clock apps that write them down in their own way, such as Samsung's |
+| `ChristmasTest` | Every Christmas object, and that they come and go with the calendar |
 | `CameraPlaceTest` | The island stays on the screen, wherever the phone has its camera |
 | `StretchTest` | The camera stays covered while the island stretches |
 
@@ -46,3 +51,16 @@ The pictures end up in `app/build/shots`. To render only some of them:
 ```bash
 ./gradlew -Dislet.shots=call,transit :app:testDebugUnitTest --tests app.islet.RenderTest
 ```
+
+## The text of a release
+
+The page that shows an update takes its lists from the release notes: everything below a heading with *New* or *Features*, and below one with *Bug fixes*. Translations stand at the end of the notes in a comment that GitHub doesn't show, `+` for new and `-` for fixed:
+
+```text
+<!-- islet:de
++ Neue Funktion
+- Fehler behoben, bei dem …
+-->
+```
+
+The same goes for `fr`, `zh-Hans` and `zh-Hant`. What isn't translated appears in English. The file has to be called `Islet.apk`, and the tag is the version with a `v` in front.

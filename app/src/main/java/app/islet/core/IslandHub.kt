@@ -27,9 +27,22 @@ object IslandHub {
 
     private val _alert = MutableStateFlow<AlertEntry?>(null)
     val alert: StateFlow<AlertEntry?> = _alert.asStateFlow()
-    private val queue = ArrayDeque<IslandAlert>()
+    private class Waiting(val alert: IslandAlert, val since: Long)
+
+    private val queue = ArrayDeque<Waiting>()
     private var alertJob: Job? = null
     private var seq = 0L
+
+    /** The display is off, see [setAsleep]. */
+    var asleep = false
+        private set
+    private var awakeSince = 0L
+
+    /** Milliseconds since the display came on, null = it is off. */
+    val awakeFor: Long? get() = if (asleep) null else SystemClock.elapsedRealtime() - awakeSince
+
+    /** App whose window is in front, as far as its name was seen. */
+    var frontPackage: String? = null
 
     /** Set while Gemini is on screen, see GeminiMonitor. */
     val gemini = MutableStateFlow<GeminiState?>(null)
@@ -68,14 +81,35 @@ object IslandHub {
         main.launch {
             val current = _alert.value
             when {
+                asleep -> enqueue(alert)
                 current == null -> show(alert)
                 current.alert.type == alert.type -> show(alert)
-                else -> {
-                    queue.removeAll { it.type == alert.type }
-                    queue.addLast(alert)
-                    while (queue.size > 3) queue.removeFirst()
-                }
+                else -> enqueue(alert)
             }
+        }
+    }
+
+    private fun enqueue(alert: IslandAlert) {
+        queue.removeAll { it.alert.type == alert.type }
+        queue.addLast(Waiting(alert, SystemClock.elapsedRealtime()))
+        while (queue.size > 3) queue.removeFirst()
+    }
+
+    /**
+     * The display went off or on. Alerts are for someone who is looking: while it is off they only wait, and what has
+     * waited too long is dropped. Without this they would freeze, because in deep sleep the clock behind every delay
+     * stands still, and come up one after the other in the morning.
+     */
+    fun setAsleep(value: Boolean) {
+        main.launch {
+            if (asleep == value) return@launch
+            asleep = value
+            if (!value) awakeSince = SystemClock.elapsedRealtime()
+            alertJob?.cancel()
+            if (value) {
+                queue.clear()
+                _alert.value = null
+            } else next()
         }
     }
 
@@ -131,21 +165,22 @@ object IslandHub {
     fun replaceAlertInPlace(alert: IslandAlert) {
         main.launch {
             val current = _alert.value
-            queue.removeAll { it.type == alert.type }
+            queue.removeAll { it.alert.type == alert.type }
             when {
+                asleep -> enqueue(alert)
                 current != null && current.alert.type == alert.type -> {
                     _alert.value = current.copy(alert = alert)
                     restartTimer(alert.durationMs)
                 }
                 current == null -> show(alert)
-                else -> queue.addFirst(alert)
+                else -> queue.addFirst(Waiting(alert, SystemClock.elapsedRealtime()))
             }
         }
     }
 
     fun dismissAlertOfType(type: String) {
         main.launch {
-            queue.removeAll { it.type == type }
+            queue.removeAll { it.alert.type == type }
             if (_alert.value?.alert?.type == type) {
                 alertJob?.cancel()
                 next()
@@ -161,6 +196,9 @@ object IslandHub {
 
     private const val BURST_MS = 10_000L
 
+    /** Longer than two alerts take, and short enough that nothing old comes up. */
+    private const val STALE_MS = 15_000L
+
     /** The flight of the 3D object must not shorten the time to read. */
     private const val ENTRANCE_MS = 750L
 
@@ -173,6 +211,8 @@ object IslandHub {
     }
 
     private fun next() {
+        val now = SystemClock.elapsedRealtime()
+        queue.removeAll { now - it.since > STALE_MS }
         val current = _alert.value
         val follow = current?.alert?.followUp
         if (current != null && follow != null) {
@@ -181,6 +221,6 @@ object IslandHub {
             return
         }
         val n = queue.removeFirstOrNull()
-        if (n != null) show(n) else _alert.value = null
+        if (n != null) show(n.alert) else _alert.value = null
     }
 }
