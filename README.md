@@ -85,7 +85,7 @@ None of the 3D objects and lights are images: they are computed live on the GPU 
 
 | | Devices |
 | --- | --- |
-| ✅ **Works** (tested) | Pixel 10<sup>0, 2</sup> · Pixel 11 Pro XL<sup>1</sup> · Moto G84<sup>1</sup> · Samsung Galaxy A55 5G<sup>1</sup> · Nothing Phone (3a)<sup>1</sup> · OnePlus Nord 5<sup>1</sup> · Samsung Galaxy Z Fold7<sup>1</sup> · Samsung Galaxy S25<sup>1</sup> · Samsung Galaxy S25 Ultra<sup>1</sup> · Pixel 8 Pro<sup>1</sup> |
+| ✅ **Works** (tested) | Pixel 10<sup>0, 2</sup> · Pixel 11 Pro XL<sup>1</sup> · Moto G84<sup>1</sup> · Samsung Galaxy A55 5G<sup>1</sup> · Nothing Phone (3a)<sup>1</sup> · OnePlus Nord 5<sup>1</sup> · Samsung Galaxy Z Fold7<sup>1</sup> · Samsung Galaxy S25<sup>1</sup> · Samsung Galaxy S25 Ultra<sup>1</sup> · Pixel 8 Pro<sup>1</sup> · Samsung Galaxy A56 5G<sup>1</sup> |
 | 🟢 **Very likely** | Other Pixel 6 to 9 · Pixel 10 Pro, 10 Pro XL, 10a · Pixel 11, 11 Pro |
 | 🟡 **Probably**, with limits | Other Samsung Galaxy S21 to S26 · OnePlus 12 and newer · Nothing Phone (2) and newer · other foldables · phones with the camera in the corner · Android 12 |
 | ❌ **Not at all** | Android 11 or older · iPhone and iPad · watches and TVs |
