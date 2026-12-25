@@ -25,6 +25,9 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Samsung Galaxy S25 Ultra<sup>1</sup>** | – | |
 | **Pixel 8 Pro<sup>1</sup>** | – | |
 | **Samsung Galaxy A56 5G<sup>1</sup>** | – | |
+| **Redmi 12 5G<sup>1</sup>** | HyperOS 2 | Works, but stutters a little on the slower chip |
+| **Tecno Pova Neo<sup>1</sup>** | 15 | |
+| **vivo V70 Elite<sup>1</sup>** | – | The island is gone for about a second when the screen turns off or on |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
