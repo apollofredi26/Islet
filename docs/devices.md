@@ -28,6 +28,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Redmi 12 5G<sup>1</sup>** | HyperOS 2 | Works, but stutters a little on the slower chip |
 | **Tecno Pova Neo<sup>1</sup>** | 15 | |
 | **vivo V70 Elite<sup>1</sup>** | – | The island is gone for about a second when the screen turns off or on |
+| **Pixel 8a<sup>1</sup>** | – | |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
@@ -40,7 +41,7 @@ Camera hole in the top center and Google's own Android.
 | Pixel 11, 11 Pro | |
 | Pixel 10 Pro, 10 Pro XL, 10a | |
 | Pixel 9, 9 Pro, 9 Pro XL, 9a | |
-| Pixel 8, 8a | |
+| Pixel 8 | |
 | Pixel 7, 7 Pro, 7a | Large effects may stutter. They can be switched off under *Design → Effects* |
 | Pixel 6, 6 Pro, 6a | Same as Pixel 7. Needs Android 13 for light and 3D |
 
