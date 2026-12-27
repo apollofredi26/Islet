@@ -37,4 +37,13 @@
     <string name="fix_sleep">Fehler behoben, bei dem nach dem Aufwecken alle Hinweise auf einmal kamen, zum Beispiel «Nicht stören» und Lautlos</string>
     <string name="fix_double">Fehler behoben, bei dem «Nicht stören» zusätzlich einen Hinweis für den Klingelton gezeigt hat</string>
     <string name="fix_online">Fehler behoben, bei dem «wieder online» kam, obwohl der Ausfall nie zu sehen war</string>
+    <string name="rest_size">Grösse</string>
+    <string name="rest_footer">Ganz links ist sie nur so gross wie deine Kamera und wächst, sobald etwas passiert. Mit Uhrzeit, Akku oder Internet darin braucht sie ihre volle Grösse.</string>
+    <string name="fix_bold">Fehler behoben, bei dem Texte ungleichmässig aussahen, wenn im System die fette Schrift eingeschaltet ist, zum Beispiel auf Samsung-Handys</string>
+    <string name="d_call_opens">Beim Klingeln gross öffnen</string>
+    <string name="d_nav_walk">Zu Fuss und mit dem Rad</string>
+    <string name="d_torch_opens">Beim Einschalten gross öffnen</string>
+    <string name="d_pay_amount_text">Aus: die Insel sagt nur «Bezahlt»</string>
+    <string name="d_note_buttons">Knöpfe wie «Als gelesen markieren»</string>
+    <string name="news_pages">Eine Seite für alles Grosse</string>
 </resources>

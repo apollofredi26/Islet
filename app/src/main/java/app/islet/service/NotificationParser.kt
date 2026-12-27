@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.ProgressBar
 import android.widget.RemoteViews
 import android.widget.TextView
 import app.islet.core.ActionRole
@@ -87,10 +88,14 @@ object NotificationParser {
 
         // ---- Clock: alarm, timer, stopwatch --------------------------------------------------
         if (pkg in CLOCK_PACKAGES || n.category == Notification.CATEGORY_STOPWATCH) {
+            // "Missed timer" stays until someone swipes it away. There is nothing left to count, so it is none of the island's business.
             return parseClock(context, n, key, pkg, title, text, sub, channel, showChrono, countDown, actions, open)
+                ?.takeUnless { !ongoing && it is TimerActivity && it.over() }
         }
 
-        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        val bar = if (ongoing || n.category == Notification.CATEGORY_PROGRESS || e.getInt(Notification.EXTRA_PROGRESS_MAX) > 0) Progress.read(context, n) else null
+        // Some download managers put the bar into the heading of their group, see IslandNotificationListener.
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 && bar?.fraction == null) return null
 
         // ---- Navigation ----------------------------------------------------------------------
         if (n.category == Notification.CATEGORY_NAVIGATION || (ongoing && (pkg in NAV_PACKAGES || TripParser.isTransit(pkg) || TripParser.isRide(pkg)))) {
@@ -121,14 +126,12 @@ object NotificationParser {
         parseTransfer(context, n, key, pkg, title, text, sub, channel, ongoing, actions, open)?.let { return it }
 
         // ---- Generic live updates (Android 16 promoted notifications, chronometers, progress) ----
-        if (!ongoing) return null
+        // A bar that is on its way counts as well: not every download is marked as running.
+        if (!ongoing && (bar?.fraction ?: 1f) >= 1f) return null
         if (pkg == "android" || pkg == "com.android.systemui") return null
         val promoted = Build.VERSION.SDK_INT >= 36 && n.flags and Notification.FLAG_PROMOTED_ONGOING != 0
-        val progressMax = e.getInt(Notification.EXTRA_PROGRESS_MAX)
-        val progress = e.getInt(Notification.EXTRA_PROGRESS)
-        val indeterminate = e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
         val metricStyle = template.endsWith("MetricStyle")
-        if (!(showChrono || progressMax > 0 || indeterminate || promoted || metricStyle)) return null
+        if (!(showChrono || bar != null || promoted || metricStyle)) return null
         var shortText = if (Build.VERSION.SDK_INT >= 36) runCatching { n.shortCriticalText }.getOrNull() else null
         var chronoBase: Long? = if (showChrono) n.`when` else null
         var chronoCountDown = countDown
@@ -153,8 +156,8 @@ object NotificationParser {
             shortText = shortText,
             appIcon = AppInfo.icon(context, pkg),
             largeIcon = IconLoader.load(context, n.getLargeIcon(), 112),
-            progress = if (progressMax > 0 && !indeterminate) (progress.toFloat() / progressMax).coerceIn(0f, 1f) else null,
-            indeterminate = indeterminate,
+            progress = bar?.fraction,
+            indeterminate = bar != null && bar.fraction == null,
             chronoBase = chronoBase,
             chronoCountDown = chronoCountDown,
             actions = actions,
@@ -397,6 +400,30 @@ object NotificationParser {
     }
 }
 
+/** How far something has come. [fraction] is null while nobody knows. */
+class Progress(val fraction: Float?) {
+    companion object {
+        private val PERCENT = Regex("(?<![\\d.,])(\\d{1,3})(?:[.,]\\d+)?\\s?%")
+        private val SPEED = Regex("\\d\\s?[KMG]i?[Bo]/s", RegexOption.IGNORE_CASE)
+        private val LOADING = listOf("download", "upload", "herunterlad", "hochlad", "télécharg", "下载", "下載", "上传", "上傳")
+
+        /** From the bar of the notification, from a bar the app has drawn itself, or from the text of a download. */
+        fun read(context: Context, n: Notification): Progress? {
+            val e = n.extras
+            val max = e.getInt(Notification.EXTRA_PROGRESS_MAX)
+            if (e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)) return Progress(null)
+            if (max > 0) return Progress((e.getInt(Notification.EXTRA_PROGRESS).toFloat() / max).coerceIn(0f, 1f))
+            @Suppress("DEPRECATION")
+            if (n.contentView != null || n.bigContentView != null) CustomViewReader.bar(context, n)?.let { return it }
+            val texts = NotificationParser.texts(n)
+            val about = (texts + n.channelId.orEmpty()).joinToString(" ").lowercase()
+            // A percentage alone could be anything, the battery for example.
+            if (n.category != Notification.CATEGORY_PROGRESS && LOADING.none { it in about } && !SPEED.containsMatchIn(about)) return null
+            return texts.firstNotNullOfOrNull { PERCENT.find(it)?.groupValues?.get(1)?.toInt()?.takeIf { p -> p <= 100 } }?.let { Progress(it / 100f) }
+        }
+    }
+}
+
 /** Inflates a notification's custom RemoteViews locally to read its Chronometer and texts. */
 object CustomViewReader {
     /** What Samsung's own apps add for the Now Bar. */
@@ -436,5 +463,22 @@ object CustomViewReader {
             return Result(c.base, c.isCountDown, c.text?.toString(), texts)
         }
         return textsOnly?.let { Result(null, false, null, it) }
+    }
+
+    /** The first visible progress bar in a view of the app's own. */
+    @Suppress("DEPRECATION")
+    fun bar(context: Context, n: Notification): Progress? {
+        val themed = android.view.ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)
+        for (rv in listOfNotNull(n.contentView, n.bigContentView)) {
+            fun find(v: View): ProgressBar? = when {
+                v.visibility != View.VISIBLE -> null
+                v is ProgressBar -> v
+                v is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { find(v.getChildAt(it)) }
+                else -> null
+            }
+            val bar = runCatching { find(rv.apply(themed, FrameLayout(themed))) }.getOrNull() ?: continue
+            return Progress(if (bar.isIndeterminate || bar.max <= 0) null else (bar.progress.toFloat() / bar.max).coerceIn(0f, 1f))
+        }
+        return null
     }
 }

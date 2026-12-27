@@ -38,7 +38,7 @@ import app.islet.overlay.halo.LightStyle
  */
 fun lightFor(scene: IslandScene, lights: Boolean, festive: Boolean = false): LightStyle? = when (scene) {
     is IslandScene.Gemini -> LightStyle.Gemini
-    IslandScene.Hidden, IslandScene.Idle -> null
+    IslandScene.Hidden, IslandScene.Idle, is IslandScene.TurnOff -> null
     is IslandScene.Compact -> if (lights) small(scene.primary) else null
     is IslandScene.Expanded -> if (lights) large(scene.primary) else null
     is IslandScene.Alert -> if (lights) alert(scene.entry.alert, scene.entry.id, festive) else null

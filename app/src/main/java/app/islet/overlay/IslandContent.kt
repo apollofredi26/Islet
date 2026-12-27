@@ -1,5 +1,6 @@
 package app.islet.overlay
 
+import androidx.compose.material.icons.rounded.Check
 import app.islet.core.ChargingActivity
 import app.islet.core.ChargeState
 import androidx.compose.material.icons.rounded.Bolt
@@ -23,29 +24,18 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.sin
 import android.media.AudioManager
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -53,12 +43,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,38 +54,31 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.FastRewind
-import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.ui.graphics.Brush
+import app.islet.core.AppChoice
+import app.islet.core.Detail
 import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Phone
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Watch
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -109,17 +90,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.islet.core.ActionRole
 import app.islet.core.AlarmActivity
 import app.islet.core.BluetoothAlert
 import app.islet.core.BtDeviceType
@@ -146,7 +124,6 @@ import app.islet.overlay.halo.LocalHalo
 import app.islet.ui.theme.Fonts
 import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 internal val Orange = Color(IslandColors.Orange)
 internal val Green = Color(IslandColors.Green)
@@ -167,18 +144,31 @@ internal val Label = TextStyle(fontFamily = Fonts.Island, fontSize = 15.sp, font
 @Composable
 fun SceneContent(scene: IslandScene, metrics: IslandMetrics, width: Float) {
     when (scene) {
-        IslandScene.Hidden, IslandScene.Idle -> Unit
-        is IslandScene.Compact -> CompactContent(scene.primary, metrics, width)
+        IslandScene.Hidden -> Unit
+        IslandScene.Idle -> Fitted(metrics, width) { m, _ -> RestContent(m) }
+        is IslandScene.Compact -> Fitted(metrics, width) { m, w -> CompactContent(scene.primary, m, w) }
         is IslandScene.Gemini -> GeminiContent(metrics, width)
+        is IslandScene.TurnOff -> BelowCamera(IslandLayout.clearance(scene, metrics)) { TurnOffContent(scene.app) }
         is IslandScene.Expanded -> BelowCamera(IslandLayout.clearance(scene, metrics)) { ExpandedContent(scene.primary) }
         // The unlock animation spans the whole shape (its rim glows) and handles the inset itself.
         is IslandScene.Alert -> {
             val alert = scene.entry.alert
             BelowCamera(if (alert is UnlockAlert) 0f else IslandLayout.clearance(scene, metrics)) {
                 if (metrics.bigAlerts && alert !is UnlockAlert) StageAlert(alert, IslandLayout.clearance(scene, metrics))
-                else AlertContent(alert, metrics, width)
+                else if (alert is UnlockAlert || alert is NotificationAlert) AlertContent(alert, metrics, width) else Fitted(metrics, width) { m, w -> AlertContent(alert, m, w) }
             }
         }
+    }
+}
+
+/** The content is made for a pill of a certain height. In a lower one all of it gets smaller, instead of touching the edge. */
+@Composable
+private fun Fitted(m: IslandMetrics, width: Float, content: @Composable (IslandMetrics, Float) -> Unit) {
+    val k = m.baseHeight / IslandMetrics.SMALL_HEIGHT
+    if (k >= 1f) return content(m, width)
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density * k, density.fontScale)) {
+        content(m.copy(baseWidth = m.baseWidth / k, baseHeight = IslandMetrics.SMALL_HEIGHT), width / k)
     }
 }
 
@@ -222,18 +212,22 @@ private fun CompactRow(
     }
 }
 
+/** Room (dp) for what stands on the right, see [CompactRow]. */
+private fun trailingRoom(m: IslandMetrics, width: Float) =
+    (((width - m.baseWidth) / 2f + m.baseWidth * 0.14f).coerceAtLeast(m.baseHeight) - ((m.baseHeight - 24f) / 2f).coerceAtLeast(6f) - 2f).dp
+
 @Composable
 private fun CompactContent(a: LiveActivity, m: IslandMetrics, width: Float) {
     when (a) {
         is MediaActivity -> CompactRow(m, width,
             leading = { ArtImage(a.art, 24.dp, 6.dp) },
-            trailing = { Waveform(Color(a.accent), a.playing, Modifier.size(25.dp, 17.dp), second = Color(a.palette.firstOrNull() ?: a.accent)) },
+            trailing = { Waveform(Color(a.accent), a.playing, Modifier.size(25.dp, 17.dp), second = Color(a.palette.firstOrNull() ?: a.accent), moving = LocalChoices.current.on(Detail.MusicWave)) },
         )
         is TimerActivity -> {
             val now = rememberNow()
             CompactRow(m, width,
                 leading = { SecondRing(a, now) },
-                trailing = { RollingText(a.display(now), num(15.sp), Orange, down = a.countDown) },
+                trailing = { a.display(now).let { RollingText(it, fittingStyle(it, num(15.sp), trailingRoom(m, width)), Orange, down = a.countDown) } },
             )
         }
         is CallActivity -> {
@@ -241,7 +235,7 @@ private fun CompactContent(a: LiveActivity, m: IslandMetrics, width: Float) {
             CompactRow(m, width,
                 leading = { Icon(Icons.Rounded.Phone, null, tint = Green, modifier = Modifier.size(20.dp)) },
                 trailing = {
-                    if (a.startedAt != null) RollingText(formatElapsed(now - a.startedAt), num(15.sp), Green, down = false)
+                    if (a.startedAt != null) formatElapsed(now - a.startedAt).let { RollingText(it, fittingStyle(it, num(15.sp), trailingRoom(m, width)), Green, down = false) }
                     else Waveform(Green, true, Modifier.size(24.dp, 14.dp))
                 },
             )
@@ -271,20 +265,18 @@ private fun CompactContent(a: LiveActivity, m: IslandMetrics, width: Float) {
         }
         is FlashlightActivity -> CompactRow(m, width,
             leading = {
-                Model3D(Model.Torch, Color(IslandColors.Lavender), Icons.Rounded.FlashlightOn, Modifier.size(30.dp), unit = 0.48f, still = true) {
-                    yaw = 0.35f; pitch = 0.55f; roll = -0.55f; p0 = 1f; glow = 0.3f
-                }
+                TorchGlyph(Modifier.size(30.dp), if (a.maxLevel > 1) a.level / a.maxLevel.toFloat() else 1f)
             },
             trailing = {
                 val f = if (a.maxLevel > 1) a.level / a.maxLevel.toFloat() else 1f
-                LevelPill(f, Color.White, Modifier.size(22.dp, 8.dp))
+                LevelPill(f, Modifier.size(24.dp, 8.dp))
             },
         )
         is ScreenRecordingActivity -> {
             val el = rememberElapsed(500)
             CompactRow(m, width,
                 leading = { PulsingDot(Red, 11.dp) },
-                trailing = { RollingText(formatElapsed(el - a.startedAt), num(15.sp), Red, down = false) },
+                trailing = { formatElapsed(el - a.startedAt).let { RollingText(it, fittingStyle(it, num(15.sp), trailingRoom(m, width)), Red, down = false) } },
             )
         }
         is TransferActivity -> CompactRow(m, width,
@@ -353,6 +345,39 @@ private fun SecondRing(a: TimerActivity, now: Long) {
     }
 }
 
+/** The flashlight for the small island, with a glow in front of the lens that is as strong as the light. */
+@Composable
+internal fun TorchGlyph(modifier: Modifier, level: Float = 1f) {
+    val shine by animateFloatAsState(level.coerceIn(0.1f, 1f), spring(0.85f, 260f), label = "torch")
+    Box(modifier) {
+        Canvas(Modifier.fillMaxSize()) {
+            val lens = Offset(size.width * 0.73f, size.height * 0.27f)
+            softLight(listOf(Color(0xFFFFF0C4).copy(alpha = 0.45f + 0.50f * shine), Color(0xFFD9C8FF).copy(alpha = 0.10f + 0.22f * shine), Color.Transparent), lens, size.width * (0.44f + 0.18f * shine))
+        }
+        Model3D(Model.TorchSmall, Color(IslandColors.Lavender), Icons.Rounded.FlashlightOn, Modifier.fillMaxSize(), unit = 0.52f, still = true) {
+            roll = -0.78f; pitch = 0.52f; yaw = 0.30f; p0 = 0.35f + 0.65f * shine; glow = 0f
+        }
+    }
+}
+
+/** Holding the open island: should this app stay out of it from now on? */
+@Composable
+private fun TurnOffContent(app: AppChoice) {
+    val cb = LocalIslandCallbacks.current
+    Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.rise(0)) { AppGlyph(app.icon, 42.dp) }
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f).rise(1)) {
+            Text(app.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.turn_off_ask), color = Color.White.copy(alpha = 0.66f), fontSize = 14.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(10.dp))
+        CircleAction(Icons.Rounded.Close, IslandFill, Color.White, Modifier.rise(2), label = stringResource(R.string.turn_off_no)) { cb.onTurnOff(null) }
+        Spacer(Modifier.width(10.dp))
+        CircleAction(Icons.Rounded.VisibilityOff, Red, Color.White, Modifier.rise(3), label = stringResource(R.string.turn_off_yes, app.label)) { cb.onTurnOff(app) }
+    }
+}
+
 // =================================================================================================
 // Minimal: the small circle that splits off for a second (or third) activity.
 // =================================================================================================
@@ -375,7 +400,7 @@ fun MinimalContent(a: LiveActivity) {
                 else -> if (a.maneuver != null) Maneuver(a.maneuver, Color(a.accent), 19.dp) else TurnArrow(a.turn ?: 0f, Color(a.accent), Modifier.size(19.dp))
             }
             is LiveUpdateActivity -> AppGlyph(a.largeIcon ?: a.appIcon, 20.dp)
-            is FlashlightActivity -> Icon(Icons.Rounded.FlashlightOn, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            is FlashlightActivity -> TorchGlyph(Modifier.size(24.dp), if (a.maxLevel > 1) a.level / a.maxLevel.toFloat() else 1f)
             is ScreenRecordingActivity -> PulsingDot(Red, 10.dp)
             is TransferActivity -> TransferRing(a.progress, a.incoming, Modifier.size(24.dp), stroke = 2.4f)
             is HotspotActivity -> Icon(Icons.Rounded.WifiTethering, null, tint = Color(a.accent), modifier = Modifier.size(18.dp))
@@ -391,24 +416,16 @@ fun MinimalContent(a: LiveActivity) {
 // Alerts
 // =================================================================================================
 
+/** One symbol and one word, as narrow as the music. [mark] stands where there is nothing to say. */
 @Composable
-private fun WideRow(metrics: IslandMetrics, leading: @Composable () -> Unit, trailing: @Composable () -> Unit) {
-    val pad = (metrics.baseHeight / 2f - 3f).coerceAtLeast(10f)
-    Row(Modifier.fillMaxSize().padding(horizontal = pad.dp), verticalAlignment = Alignment.CenterVertically) {
-        leading()
-        Spacer(Modifier.weight(1f))
-        trailing()
-    }
-}
-
-@Composable
-private fun SlimLabel(icon: ImageVector, text: String, tint: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = Label, color = Color.White, maxLines = 1)
-    }
-}
+private fun Slim(alert: IslandAlert, m: IslandMetrics, width: Float, color: Color, mark: ImageVector? = null, symbol: @Composable BoxScope.() -> Unit) = CompactRow(m, width,
+    leading = symbol,
+    trailing = {
+        val word = IslandLayout.slimLabel(alert)
+        if (word != null) Text(word, style = fittingStyle(word, if (word.any { it.isDigit() }) num(15.sp) else Label, trailingRoom(m, width)), color = color, maxLines = 1, softWrap = false)
+        else if (mark != null) Icon(mark, null, tint = color, modifier = Modifier.size(21.dp))
+    },
+)
 
 @Composable
 private fun AlertContent(alert: IslandAlert, m: IslandMetrics, width: Float) {
@@ -417,78 +434,24 @@ private fun AlertContent(alert: IslandAlert, m: IslandMetrics, width: Float) {
             val color = if (alert.low) Red else Green
             val anim = remember { Animatable(if (alert.low) alert.level / 100f else 0f) }
             LaunchedEffect(alert.level) { anim.animateTo(alert.level / 100f, spring(0.8f, 60f)) }
-            WideRow(m,
-                leading = { Text(if (alert.low) stringResource(R.string.battery_low) else stringResource(R.string.alert_charging), style = Label, color = Color.White) },
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.percent, alert.level), style = num(15.sp), color = color)
-                        Spacer(Modifier.width(7.dp))
-                        BatteryGlyph(anim.value, color, charging = !alert.low, modifier = Modifier.size(27.dp, 13.dp))
-                    }
-                },
-            )
+            Slim(alert, m, width, color) { BatteryGlyph(anim.value, color, charging = !alert.low, modifier = Modifier.size(27.dp, 13.dp)) }
         }
         is RingerAlert -> {
-            val (icon, label, color) = when (alert.mode) {
-                AudioManager.RINGER_MODE_SILENT -> Triple(Icons.Rounded.NotificationsOff, stringResource(R.string.silent), Red)
-                AudioManager.RINGER_MODE_VIBRATE -> Triple(Icons.Rounded.Vibration, stringResource(R.string.vibration), Orange)
-                else -> Triple(Icons.Rounded.Notifications, stringResource(R.string.ringing), Color.White)
+            val (icon, color) = when (alert.mode) {
+                AudioManager.RINGER_MODE_SILENT -> Icons.Rounded.NotificationsOff to Red
+                AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration to Orange
+                else -> Icons.Rounded.Notifications to Color.White
             }
-            CompactRow(m, width,
-                leading = {
-                    Box(Modifier.size(26.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                        SwingIcon(icon, color, 17.dp)
-                    }
-                },
-                trailing = { Text(label, style = Label, color = color) },
-            )
+            Slim(alert, m, width, color) { SwingIcon(icon, color, 20.dp) }
         }
-        is FocusAlert -> WideRow(m,
-            leading = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.DarkMode, null, tint = if (alert.on) Indigo else IslandSecondary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.dnd), style = Label, color = Color.White)
-                }
-            },
-            trailing = { Text(if (alert.on) stringResource(R.string.on) else stringResource(R.string.off), style = Label, color = if (alert.on) Indigo else IslandSecondary) },
-        )
-        is BluetoothAlert -> WideRow(m,
-            leading = {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.widthIn(max = (width / 2f - 30f).coerceAtLeast(60f).dp)) {
-                    Icon(btIcon(alert.device), null, tint = Color.White, modifier = Modifier.size(21.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(alert.name, style = Label, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            },
-            trailing = {
-                if (alert.battery != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.percent, alert.battery), style = num(15.sp), color = Green)
-                        Spacer(Modifier.width(7.dp))
-                        RingProgress(alert.battery / 100f, Green, Modifier.size(20.dp), stroke = 3.dp)
-                    }
-                } else {
-                    Text(stringResource(R.string.connected), style = Label, color = Green)
-                }
-            },
-        )
-        is AirplaneAlert -> WideRow(m,
-            leading = { SlimLabel(Icons.Rounded.AirplanemodeActive, stringResource(R.string.airplane_mode), if (alert.on) Orange else IslandSecondary) },
-            trailing = { Text(if (alert.on) stringResource(R.string.on) else stringResource(R.string.off), style = Label, color = if (alert.on) Orange else IslandSecondary) },
-        )
-        is NetworkAlert -> WideRow(m,
-            leading = { SlimLabel(if (alert.online) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, stringResource(R.string.internet), if (alert.online) Color(IslandColors.Sky) else Red) },
-            trailing = { Text(if (alert.online) stringResource(R.string.connected) else stringResource(R.string.disconnected), style = Label, color = if (alert.online) Color(IslandColors.Sky) else Red) },
-        )
-        is PaymentAlert -> WideRow(m,
-            leading = { SlimLabel(Icons.Rounded.CreditCard, alert.amount, Green) },
-            trailing = { Icon(Icons.Rounded.CheckCircle, null, tint = Green, modifier = Modifier.size(21.dp)) },
-        )
-        is TransferDoneAlert -> WideRow(m,
-            leading = { SlimLabel(Icons.Rounded.SwapVert, if (alert.incoming) stringResource(R.string.received) else stringResource(R.string.sent), Color(IslandColors.Sky)) },
-            trailing = { Icon(Icons.Rounded.CheckCircle, null, tint = Color(IslandColors.Sky), modifier = Modifier.size(21.dp)) },
-        )
+        is FocusAlert -> (if (alert.on) Indigo else IslandSecondary).let { Slim(alert, m, width, it) { Icon(Icons.Rounded.DarkMode, stringResource(R.string.dnd), tint = it, modifier = Modifier.size(20.dp)) } }
+        is BluetoothAlert -> Slim(alert, m, width, Green, Icons.Rounded.Check) { Icon(btIcon(alert.device), alert.name, tint = Color.White, modifier = Modifier.size(21.dp)) }
+        is AirplaneAlert -> (if (alert.on) Orange else IslandSecondary).let { Slim(alert, m, width, it) { Icon(Icons.Rounded.AirplanemodeActive, stringResource(R.string.airplane_mode), tint = it, modifier = Modifier.size(20.dp)) } }
+        is NetworkAlert -> (if (alert.online) Color(IslandColors.Sky) else Red).let {
+            Slim(alert, m, width, it, if (alert.online) Icons.Rounded.Check else Icons.Rounded.Close) { Icon(if (alert.online) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, stringResource(R.string.internet), tint = it, modifier = Modifier.size(20.dp)) }
+        }
+        is PaymentAlert -> Slim(alert, m, width, Green) { Icon(Icons.Rounded.CreditCard, stringResource(R.string.payment), tint = Green, modifier = Modifier.size(20.dp)) }
+        is TransferDoneAlert -> Slim(alert, m, width, Color(IslandColors.Sky), Icons.Rounded.Check) { Icon(Icons.Rounded.SwapVert, stringResource(if (alert.incoming) R.string.received else R.string.sent), tint = Color(IslandColors.Sky), modifier = Modifier.size(20.dp)) }
         is UnlockAlert -> m.clearance(IslandLayout.contentTop(alert, m)).let { inset ->
             if (m.unlockLook == UnlockLook.Hologram && Build.VERSION.SDK_INT >= 33) UnlockHologram(alert, inset) else UnlockContent(alert, inset)
         }
@@ -516,9 +479,8 @@ private fun AlertContent(alert: IslandAlert, m: IslandMetrics, width: Float) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).rise(1)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(alert.title.ifBlank { alert.appName }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Spacer(Modifier.weight(1f))
-                    Text(stringResource(R.string.now), color = IslandSecondary, fontSize = 12.sp)
+                    Text(alert.title.ifBlank { alert.appName }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.now), color = IslandSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
                 }
                 if (alert.text.isNotBlank()) {
                     Text(alert.text, color = IslandSecondary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
@@ -592,9 +554,15 @@ internal fun Avatar(bitmap: ImageBitmap?, name: String, size: Dp) {
     }
 }
 
+/** How bright the flashlight shines. */
 @Composable
-private fun LevelPill(fraction: Float, color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.clip(CircleShape).background(color.copy(alpha = 0.25f))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0.08f, 1f)).clip(CircleShape).background(color))
+private fun LevelPill(fraction: Float, modifier: Modifier = Modifier) {
+    val f by animateFloatAsState(fraction.coerceIn(0.10f, 1f), spring(0.85f, 260f), label = "level")
+    Canvas(modifier) {
+        val y = size.height / 2f
+        val r = size.height / 2f
+        drawLine(Color(0xFFC9C3FF).copy(alpha = 0.24f), Offset(r, y), Offset(size.width - r, y), size.height, StrokeCap.Round)
+        val end = r + (size.width - 2f * r) * f
+        drawLine(Brush.horizontalGradient(listOf(Color(0xFFA99CFF), Color.White), 0f, end), Offset(r, y), Offset(end, y), size.height, StrokeCap.Round)
     }
 }

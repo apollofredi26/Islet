@@ -12,7 +12,7 @@ The only thing Islet can use the internet for is the search for updates. It is *
 | Notification access | Music, calls, timers, navigation, live updates and notifications come from here. | Yes |
 | Bluetooth | Name and battery level of headphones that connect | Optional |
 | Location | Your speed while a navigation is running, only if you turn it on. Nothing but the current speed is kept, in memory. | Optional |
-| Network and Wi-Fi state | Notices that the internet or the hotspot goes on or off. This does not allow a connection. | Automatic |
+| Network and Wi-Fi state | Notices that the internet or the hotspot goes on or off. Also shows the internet in the empty island, if you turn that on. This does not allow a connection. | Automatic |
 | Screen recording detection | Shows the red indicator while the screen is recorded | Automatic |
 | Internet | Only for the search for updates, see below | Off until you turn it on |
 | Installing apps | Only to hand its own updates to Android, which asks you every time | Off until you turn it on |
@@ -30,7 +30,7 @@ All of this is in [one short file](app/src/main/java/app/islet/update/Github.kt)
 
 ## What is stored
 
-Only your settings, the day you last looked for updates and the version you skipped, on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
+Only your settings, the day you last looked for updates, the version you skipped, and which apps have been in the island, so that you find them at the top of the list where you turn them off. Only the names of these apps, not what they showed. All of it stays on the phone. They are excluded from the cloud backup of Android. When you set up a new phone directly from the old one, they move along.
 
 Notifications, calls, music and location are never saved. They are held in memory for as long as the island shows them.
 

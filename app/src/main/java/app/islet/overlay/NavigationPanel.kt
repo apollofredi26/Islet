@@ -161,7 +161,7 @@ private fun RoadPanel(a: NavigationActivity, mode: TravelMode) {
     LaunchedEffect(Unit) { show.animateTo(1f, tween(520)) }
     val arrive = rememberArrival(0.72f, 34f)
     val clock = rememberRide { pace / LAMP_METERS * (1f + 0.8f * (1f - arrive.value).coerceIn(0f, 1f)) }
-    val road = remember { ShaderScene.create(RoadShader.SOURCE) }
+    val road = rememberScene(RoadShader.SOURCE)
     val accent = Color(a.accent)
 
     Box(Modifier.fillMaxSize()) {
@@ -182,7 +182,7 @@ private fun RoadPanel(a: NavigationActivity, mode: TravelMode) {
             if (road == null) {
                 val far = Offset(size.width * ROAD_X, HORIZON.dp.toPx())
                 val low = size.height
-                for (side in listOf(-1f, 1f)) drawLine(Color.White.copy(alpha = 0.34f * show.value), far + Offset(side * 5.dp.toPx(), 0f), Offset(far.x + side * 74.dp.toPx(), low), 2.dp.toPx())
+                for (side in listOf(-1f, 1f)) drawLine(Color.White.copy(alpha = 0.34f * show.value), far + Offset(side * 5.dp.toPx(), 0f), Offset(far.x + side * 48.dp.toPx(), low), 2.dp.toPx())
                 for (k in 0 until 5) {
                     val p = ((k + clock.travel.floatValue * 1.6f) % 5f) / 5f
                     fun y(v: Float) = far.y + (low - far.y) * v * v
@@ -399,7 +399,7 @@ private fun TransitPanel(a: NavigationActivity) {
     val arrive = rememberArrival(0.80f, 22f)
     val clock = rememberRide { 0.95f * pace + 1.3f * (1f - arrive.value).coerceIn(0f, 1f) }
     val bus = trip.kind == LineKind.Bus
-    val rails = remember(bus) { ShaderScene.create(if (bus) RoadShader.SOURCE else RailShader.SOURCE) }
+    val rails = rememberScene(if (bus) RoadShader.SOURCE else RailShader.SOURCE)
 
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {

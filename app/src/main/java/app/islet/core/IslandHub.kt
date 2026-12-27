@@ -49,6 +49,9 @@ object IslandHub {
 
     val privacy = MutableStateFlow(PrivacyState())
 
+    /** Time, battery and internet for the empty island, see StatusMonitor. */
+    val phone = MutableStateFlow(PhoneStatus())
+
     /** Current speed in m/s while navigating, null = unknown or not allowed. */
     val speed = MutableStateFlow<Float?>(null)
 
@@ -83,7 +86,7 @@ object IslandHub {
             when {
                 asleep -> enqueue(alert)
                 current == null -> show(alert)
-                current.alert.type == alert.type -> show(alert)
+                current.alert.type == alert.type || stays(current.alert) -> show(alert)
                 else -> enqueue(alert)
             }
         }
@@ -136,7 +139,7 @@ object IslandHub {
                         )
                     )
                     // A busy chat must not keep the island open for ever.
-                    if (now - notificationSince < BURST_MS) restartTimer(alert.copy(quiet = true).durationMs)
+                    if (now - notificationSince < BURST_MS && !stays(alert)) restartTimer(lasts(alert.copy(quiet = true)))
                 }
             }
         }
@@ -190,8 +193,9 @@ object IslandHub {
 
     private fun show(alert: IslandAlert) {
         _alert.value = AlertEntry(alert, ++seq)
-        val entrance = if (alert.isStage && SettingsStore.current.bigAlerts && (alert as? NotificationAlert)?.quiet != true) ENTRANCE_MS else 0L
-        restartTimer(alert.durationMs + entrance)
+        val s = SettingsStore.current
+        val entrance = if (alert.isStage && s.big(alert.topic) && (alert as? NotificationAlert)?.quiet != true) ENTRANCE_MS else 0L
+        restartTimer(if (stays(alert)) null else lasts(alert) + entrance)
     }
 
     private const val BURST_MS = 10_000L
@@ -202,8 +206,18 @@ object IslandHub {
     /** The flight of the 3D object must not shorten the time to read. */
     private const val ENTRANCE_MS = 750L
 
-    private fun restartTimer(ms: Long) {
+    /** A notification someone wants to swipe away themself. Everything else comes before it. */
+    private fun stays(alert: IslandAlert) = alert is NotificationAlert && SettingsStore.current.noteSeconds == 0
+
+    private fun lasts(alert: IslandAlert): Long {
+        val wanted = SettingsStore.current.noteSeconds
+        return if (alert is NotificationAlert && wanted != app.islet.data.IslandSettings.NOTE_SECONDS && wanted > 0) wanted * 1_000L else alert.durationMs
+    }
+
+    /** null = stays. */
+    private fun restartTimer(ms: Long?) {
         alertJob?.cancel()
+        if (ms == null) return
         alertJob = main.launch {
             delay(ms)
             next()

@@ -4,6 +4,8 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.islet.core.AppChoice
+import app.islet.core.Choices
 import app.islet.core.IslandScene
 import app.islet.core.LiveActivity
 import kotlin.math.PI
@@ -18,7 +20,7 @@ internal fun mix(a: Float, b: Float, t: Float): Float = a + (b - a) * t
  */
 data class IslandMotion(val speed: Float = 1f, val bounce: Float = 0.5f) {
     val expandDamping: Float get() = mix(0.92f, 0.6f, bounce)
-    val collapseDamping: Float get() = mix(1f, 0.76f, bounce)
+    val collapseDamping: Float get() = mix(1f, 0.64f, bounce)
 
     fun stiffness(response: Float): Float {
         val r = (response / speed).coerceAtLeast(0.05f)
@@ -60,6 +62,8 @@ interface IslandCallbacks {
     fun onAlertHandled() {}
     /** A button opened something of the system – the island makes room for it. */
     fun onOpenedElsewhere() {}
+    /** The answer to whether an app should stay out of the island, null = no. */
+    fun onTurnOff(app: AppChoice?) {}
     /** Any button inside the island was used – keeps an expanded island open. */
     fun onInteraction() {}
 
@@ -67,6 +71,12 @@ interface IslandCallbacks {
         val None: IslandCallbacks = object : IslandCallbacks {}
     }
 }
+
+/** No 3D for what is inside: plain symbols, still pictures, black instead of a painted road. */
+val LocalPlain = staticCompositionLocalOf { false }
+
+/** What someone has turned off, for the parts that ask themselves. */
+val LocalChoices = compositionLocalOf<Choices> { object : Choices { override val off = emptySet<String>() } }
 
 val LocalIslandCallbacks = staticCompositionLocalOf { IslandCallbacks.None }
 val LocalIslandMotion = compositionLocalOf { IslandMotion() }

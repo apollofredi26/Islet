@@ -194,7 +194,7 @@
     <string name="effect_big_text_flat">Alerts open wide. The 3D objects need Android 13. Off: alerts stay slim.</string>
     <string name="unlock_look_flat">The hologram needs Android 13.</string>
     <string name="effect_big">Big 3D alerts</string>
-    <string name="effect_big_text">Objects leap out of the island. Off: alerts stay slim.</string>
+    <string name="effect_big_text">Objects leap out of the island. Off: small alerts and plain symbols everywhere.</string>
     <string name="outline">Outline</string>
     <string name="outline_gray">Gray outline</string>
     <string name="outline_footer">A fine line sets the island apart from a black background. On a light background you won’t notice it.</string>
@@ -414,9 +414,6 @@
     <string name="christmas_objects_text">Santa’s sleigh, candle, snow globe, presents and hats. Until January 3, then everything is back to normal.</string>
     <string name="christmas_decor">Snow and lights</string>
     <string name="christmas_decor_text">On the island, and snowfall with every alert</string>
-    <string name="christmas_title">Merry Christmas!</string>
-    <string name="christmas_intro">Islet %1$s decorates your island. Everything is optional.</string>
-    <string name="demo_gift">Holiday photos</string>
     <string name="news_french">Now in French too</string>
     <string name="news_french_text">Islet follows the language of your phone, and now understands notifications in French.</string>
     <string name="fix_sleep">Fixed a bug where alerts from the time the display was off all came up at once after waking the phone, such as Do Not Disturb and the ringer</string>
@@ -426,4 +423,90 @@
     <string name="fix_stopwatch">Fixed a bug where a running stopwatch from some clock apps didn’t show up in the island</string>
     <string name="fix_arrival">Fixed a bug where trips sometimes showed the departure time as the arrival time</string>
     <string name="fix_online">Fixed a bug where Islet said the internet was back, although it had never said that it was gone</string>
+
+    <!-- Version 0.7: empty island, apps, flashlight -->
+    <string name="rest_section">Empty island</string>
+    <string name="rest_size">Size</string>
+    <string name="rest_size_value">%1$d × %2$d dp</string>
+    <string name="rest_left">Left of the camera</string>
+    <string name="rest_right">Right of the camera</string>
+    <string name="info_none">Nothing</string>
+    <string name="info_time">Time</string>
+    <string name="info_battery">Battery</string>
+    <string name="info_internet">Internet</string>
+    <string name="rest_footer">All the way to the left, it is only as big as your camera, and grows as soon as something happens. With the time, battery or internet in it, it needs its full size.</string>
+    <string name="rest_hidden">The empty island is turned off under Activities, Behavior.</string>
+    <string name="media_away">Make room in the music app</string>
+    <string name="media_away_text">No music in the island while its own app is on the screen</string>
+    <string name="apps">Apps in the island</string>
+    <string name="apps_text">Turn single apps off</string>
+    <string name="apps_count" formatted="false">%d turned off</string>
+    <string name="apps_choose">Choose</string>
+    <string name="apps_intro">What you turn off here never shows up in the island: no music, no progress, no notifications. Or just hold the open island.</string>
+    <string name="apps_search">Search</string>
+    <string name="apps_seen">Already in the island</string>
+    <string name="apps_all">All apps</string>
+    <string name="apps_nothing">No app found</string>
+    <string name="turn_off_ask">No longer in the island?</string>
+    <string name="turn_off_yes" formatted="false">Turn off %s</string>
+    <string name="turn_off_no">Keep</string>
+    <string name="torch_off">Turn off flashlight</string>
+    <string name="torch_off_short">Turn off</string>
+    <string name="news_apps_text">Hold the open island to turn off the app that is in it</string>
+    <string name="news_torch">A button for the flashlight</string>
+    <string name="news_torch_text">It stands in the button now, and there is a new symbol in the small island</string>
+    <string name="news_close">Back into the camera</string>
+    <string name="news_close_text">Without the empty island, everything now springs out of the camera and back into it</string>
+    <string name="fix_long_timer">Fixed a bug where timers of more than an hour lost their last digit in the open island</string>
+    <string name="fix_missed">Fixed a bug where a missed timer stayed in the island with 0:00</string>
+    <string name="fix_downloads">Fixed a bug where downloads from some apps, such as download managers, didn’t show up</string>
+    <string name="fix_bold">Fixed a bug where text looked uneven when bold text is turned on in the system, for example on Samsung phones</string>
+
+    <!-- Version 0.7: details of every activity -->
+    <string name="pay_done">Paid</string>
+    <string name="page_shows">What it shows</string>
+    <string name="page_looks">How it looks</string>
+    <string name="back">Back</string>
+    <string name="style_3d">3D objects</string>
+    <string name="style_3d_alert">Off: a small alert, no wider than the music</string>
+    <string name="style_3d_call">Off: a small card with the picture, the name and the buttons</string>
+    <string name="style_3d_panel">Off: plain symbols</string>
+    <string name="style_buzz">Vibration</string>
+    <string name="style_off_everywhere">Turned off for everything under Design</string>
+    <string name="d_music_wave">Moving bars</string>
+    <string name="d_music_colors">Colors of the cover</string>
+    <string name="d_call_running">Ongoing calls</string>
+    <string name="d_call_opens">Open large when it rings</string>
+    <string name="d_call_opens_text">Off: the call stays small until you tap the island</string>
+    <string name="d_nav_drive">Car</string>
+    <string name="d_nav_transit">Bus and train</string>
+    <string name="d_nav_ride">Taxi</string>
+    <string name="d_nav_walk">On foot and by bike</string>
+    <string name="d_live_progress">Downloads and progress</string>
+    <string name="d_live_other">Everything else that is running</string>
+    <string name="d_live_other_text">Deliveries, scores, workouts</string>
+    <string name="d_torch_opens">Open large when switched on</string>
+    <string name="d_charge_cable">With a cable</string>
+    <string name="d_charge_wireless">Wireless</string>
+    <string name="d_charge_time">Remaining time</string>
+    <string name="d_low" formatted="false">At %d%%</string>
+    <string name="d_speaker">Speakers</string>
+    <string name="d_watch">Watches</string>
+    <string name="d_car">Cars</string>
+    <string name="d_net_lost">Connection lost</string>
+    <string name="d_net_back">Connection back</string>
+    <string name="d_pay_amount">Amount</string>
+    <string name="d_pay_amount_text">Off: the island only says “Paid”</string>
+    <string name="d_note_picture">Picture of the sender</string>
+    <string name="d_note_text">Text</string>
+    <string name="d_note_text_text">Off: only who it is from</string>
+    <string name="d_note_buttons">Buttons, such as “Mark as read”</string>
+    <string name="d_note_locked">On the lock screen</string>
+    <string name="d_note_swipe">Swipe</string>
+    <string name="d_note_swipe_text">Swipe: it stays until you swipe it away</string>
+    <string name="style_3d_note">Off: smaller and without buttons</string>
+    <string name="news_pages">A page for everything big</string>
+    <string name="news_pages_text">Tap calls, music or charging under Activities and choose what you want to see, and how calm it should be</string>
+    <string name="fix_3d">Fixed a bug where 3D objects still showed up in the open island although they were turned off</string>
+    <string name="fix_wide">Fixed a bug where slim alerts covered almost the whole status bar</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.islet.overlay
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
@@ -112,7 +114,33 @@ private fun colors(a: CallActivity): FloatArray {
 
 @Composable
 internal fun CallExpanded(a: CallActivity) {
-    if (a.incoming) IncomingCall(a) else RunningCall(a)
+    if (LocalPlain.current) CalmCall(a) else if (a.incoming) IncomingCall(a) else RunningCall(a)
+}
+
+/** Only what is needed: the picture, who it is, and the buttons. No higher than a timer. */
+@Composable
+private fun CalmCall(a: CallActivity) {
+    val cb = LocalIslandCallbacks.current
+    val now = rememberNow()
+    fun action(vararg roles: ActionRole) = a.actions.firstOrNull { it.role in roles }
+    val end = action(ActionRole.Decline, ActionRole.HangUp)
+    Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(rememberFace(a.avatar, a.caller), null, contentScale = ContentScale.Crop, modifier = Modifier.size(50.dp).clip(CircleShape).rise(0))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f).rise(1)) {
+            Text(a.caller, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val time = a.startedAt?.takeIf { !a.incoming }?.let { formatElapsed(now - it) }
+            if (time != null) RollingText(time, num(15.sp, FontWeight.SemiBold), Green, down = false)
+            else Text(a.subtitle, color = Color.White.copy(alpha = 0.66f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(10.dp))
+        Row(Modifier.rise(2), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (!a.incoming) for ((it, icon) in listOf(action(ActionRole.Mute) to Icons.Rounded.MicOff, action(ActionRole.Speaker) to Icons.AutoMirrored.Rounded.VolumeUp))
+                if (it != null) CircleAction(icon, IslandFill, Color.White, size = 42.dp, label = it.label) { it.run(); cb.onInteraction() }
+            if (end != null) CircleAction(Icons.Rounded.CallEnd, Red, Color.White, size = if (a.incoming) 48.dp else 42.dp, label = end.label) { end.run(); cb.onInteraction() }
+            if (a.incoming) action(ActionRole.Answer)?.let { CircleAction(Icons.Rounded.Call, Green, Color.White, size = 48.dp, label = it.label) { it.run(); cb.onInteraction() } }
+        }
+    }
 }
 
 /** Light of a call. Lies under the picture of the caller, which is drawn in front of the island's black. */

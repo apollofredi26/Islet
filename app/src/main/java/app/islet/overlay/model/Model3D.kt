@@ -29,11 +29,12 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.islet.overlay.LocalPlain
 import app.islet.overlay.rememberSeconds
 import kotlinx.coroutines.delay
 
 enum class Model(internal val source: String, internal val festive: Boolean = false) {
-    Torch(ModelShader.TORCH), Headphones(ModelShader.HEADPHONES), Buds(ModelShader.BUDS), Speaker(ModelShader.SPEAKER),
+    Torch(ModelShader.TORCH), TorchSmall(ModelShader.TORCH_SMALL), Headphones(ModelShader.HEADPHONES), Buds(ModelShader.BUDS), Speaker(ModelShader.SPEAKER),
     Watch(ModelShader.WATCH), Car(ModelShader.CAR), Bell(ModelShader.BELL), Phone(ModelShader.PHONE), Moon(ModelShader.MOON),
     Plane(ModelShader.PLANE), Cell(ModelShader.CELL), Card(ModelShader.CARD), Links(ModelShader.LINKS), Waves(ModelShader.WAVES),
     Alarm(ModelShader.ALARM), Bolt(ModelShader.BOLT), Orb(ModelShader.ORB),
@@ -149,9 +150,9 @@ fun Model3D(
     still: Boolean = false,
     pose: Pose.(time: Float) -> Unit,
 ) {
-    val program = remember(model) { ModelPrograms.get(model) }
+    val program = if (LocalPlain.current) null else remember(model) { ModelPrograms.get(model) }
     if (program == null) {
-        // Older Android: a flat symbol in the same place.
+        // Older Android, or someone who doesn't want any 3D: a flat symbol in the same place.
         val flat = remember { Pose() }
         Box(modifier, contentAlignment = Alignment.Center) {
             Icon(fallback, null, tint = tint, modifier = Modifier.fillMaxSize(0.6f).graphicsLayer {

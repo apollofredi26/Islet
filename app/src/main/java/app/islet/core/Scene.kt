@@ -1,8 +1,11 @@
 package app.islet.core
 
+import androidx.compose.ui.graphics.ImageBitmap
+import app.islet.R
 import app.islet.data.IslandSettings
 import app.islet.data.UnlockLook
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 
 sealed interface IslandScene {
@@ -12,7 +15,13 @@ sealed interface IslandScene {
     data class Expanded(val primary: LiveActivity) : IslandScene
     data class Alert(val entry: AlertEntry) : IslandScene
     data class Gemini(val listening: Boolean) : IslandScene
+
+    /** The question whether an app should stay out of the island from now on. */
+    data class TurnOff(val app: AppChoice) : IslandScene
 }
+
+/** An app that is about to be turned off. */
+data class AppChoice(val packageName: String, val label: String, val icon: ImageBitmap?)
 
 /** Content with the same key morphs in place, a new key cross-blurs to new content. */
 fun IslandScene.contentKey(): String = when (this) {
@@ -22,6 +31,7 @@ fun IslandScene.contentKey(): String = when (this) {
     is IslandScene.Expanded -> "e:" + primary.key + ((primary as? CallActivity)?.let { if (it.incoming) ":in" else ":on" } ?: "")
     is IslandScene.Alert -> "a:" + entry.id
     is IslandScene.Gemini -> "gemini"
+    is IslandScene.TurnOff -> "off:" + app.packageName
 }
 
 data class UiFlags(
@@ -32,10 +42,14 @@ data class UiFlags(
     val fullscreen: Boolean = false,
     val locked: Boolean = false,
     val gemini: GeminiState? = null,
+    /** The app on screen, as far as its name was seen. */
+    val front: String? = null,
+    val turnOff: AppChoice? = null,
 )
 
 fun LiveActivity.enabledIn(s: IslandSettings): Boolean {
     if (key.startsWith("demo:")) return true
+    if (s.isOff(packageName) || !wantedIn(s)) return false
     return when (this) {
         is MediaActivity -> s.media
         is TimerActivity, is AlarmActivity -> s.timers
@@ -64,21 +78,28 @@ object SceneBuilder {
             !(flags.fullscreen && s.hideInFullscreen)
         if (!visible) return IslandScene.Hidden
         val lockHidden = flags.locked && !s.showOnLockscreen
+        // A question can wait, a call can't.
+        if (flags.turnOff != null && !flags.locked && activities.none { (it.kind == ActivityKind.IncomingCall || it.kind == ActivityKind.Alarm) && it.enabledIn(s) })
+            return IslandScene.TurnOff(flags.turnOff)
         // The unlock animation belongs to the lock screen, so it shows even when the island
         // is otherwise hidden there.
-        if (alert != null && (!lockHidden || alert.alert is UnlockAlert)) return IslandScene.Alert(alert)
+        val shown = alert?.takeUnless { flags.locked && it.alert is NotificationAlert && !s.on(Detail.NoteLocked) }
+        if (shown != null && (!lockHidden || shown.alert is UnlockAlert)) return IslandScene.Alert(shown.copy(alert = shown.alert.trimmed(s)))
         if (lockHidden) return IslandScene.Hidden
 
         val list = activities
             .filter { it.enabledIn(s) && it.key !in flags.snoozed }
+            // Who has the player on screen doesn't need it twice.
+            .filterNot { s.mediaAway && it is MediaActivity && !flags.locked && it.packageName != null && it.packageName == flags.front }
             .sortedWith(compareByDescending<LiveActivity> { it.kind.rank }.thenBy { since(it.key) })
             .distinctBy { if (it is ScreenRecordingActivity) "screenrec" else it.key }
+            .map { it.trimmed(s) }
         val gemini = flags.gemini?.let { IslandScene.Gemini(it.listening) }
         if (list.isEmpty()) return gemini ?: if (s.showIdle) IslandScene.Idle else IslandScene.Hidden
 
         flags.expandedKey?.let { k -> list.firstOrNull { it.key == k }?.let { return IslandScene.Expanded(it) } }
         val top = list.first()
-        if ((top.kind == ActivityKind.IncomingCall || top.kind == ActivityKind.Alarm) && top.key !in flags.minimized) {
+        if ((top.kind == ActivityKind.IncomingCall && s.on(Detail.CallOpens) || top.kind == ActivityKind.Alarm) && top.key !in flags.minimized) {
             return IslandScene.Expanded(top)
         }
         if (gemini != null) return gemini
@@ -86,16 +107,21 @@ object SceneBuilder {
     }
 }
 
-data class ShapeSpec(val w: Float, val h: Float, val r: Float)
+/** [drop] = how far below its usual place the shape begins. Only the empty island ever does. */
+data class ShapeSpec(val w: Float, val h: Float, val r: Float, val drop: Float = 0f)
 
 /** Target shapes (dp) for every presentation. Proportions follow the original island. */
 object IslandLayout {
     fun main(scene: IslandScene, m: IslandMetrics): ShapeSpec = when (scene) {
-        IslandScene.Hidden, IslandScene.Idle -> pill(m.baseWidth, m)
-        is IslandScene.Compact -> pill(m.baseWidth + 2f * compactSide(scene.primary, m), m)
-        is IslandScene.Expanded -> expanded(scene.primary, m)
-        is IslandScene.Alert -> alert(scene.entry.alert, m)
+        // Nothing to show: it goes back into the camera it came from.
+        IslandScene.Hidden -> m.dot
+        IslandScene.Idle -> m.rest
+        // However narrow someone makes it: what stands on the sides never reaches the camera.
+        is IslandScene.Compact -> compactSide(scene.primary, m).let { side -> pill(max(m.baseWidth + 2f * side, 2f * (m.cameraReach + side)), m) }
+        is IslandScene.Expanded -> expanded(scene.primary, m.of(scene))
+        is IslandScene.Alert -> alert(scene.entry.alert, m.of(scene))
         is IslandScene.Gemini -> pill(m.baseWidth + 2f * m.baseHeight * 1.0f, m)
+        is IslandScene.TurnOff -> box(TURN_OFF_HEIGHT + m.clearance(TURN_OFF_TOP), m)
     }
 
     fun compactSide(a: LiveActivity, m: IslandMetrics): Float {
@@ -104,7 +130,10 @@ object IslandLayout {
             is MediaActivity, is FlashlightActivity, is AlarmActivity, is HotspotActivity -> h * 0.98f
             is TransferActivity -> h * 1.45f
             is ChargingActivity -> h * 1.36f
-            is TimerActivity, is CallActivity, is ScreenRecordingActivity -> h * 1.55f
+            // From one hour on there are two digits more.
+            is TimerActivity -> h * if (a.display().length > 5) 2f else 1.55f
+            is CallActivity -> h * if (a.startedAt != null && System.currentTimeMillis() - a.startedAt >= 3_600_000) 2f else 1.55f
+            is ScreenRecordingActivity -> h * 1.55f
             is NavigationActivity -> if (a.mode == TravelMode.Transit) h * 1.6f else h * 1.75f
             is LiveUpdateActivity -> if (a.shortText != null || a.chronoBase != null || a.progress != null) h * 1.6f else h * 0.98f
         }
@@ -118,11 +147,11 @@ object IslandLayout {
      * Where the first visible content of a tall layout begins, measured from the island's top
      * edge. Used to push exactly that layout below the camera hole – no more, no less.
      */
-    fun contentTop(a: LiveActivity): Float = when (a) {
+    fun contentTop(a: LiveActivity, m: IslandMetrics): Float = when (a) {
         is MediaActivity -> 20f
         is TimerActivity, is AlarmActivity, is ScreenRecordingActivity -> 19f
-        // Leaves the room around the camera free by itself.
-        is CallActivity -> 60f
+        // Leaves the room around the camera free by itself, unless it is only a row.
+        is CallActivity -> if (m.bigAlerts) 60f else 19f
         // The street fills the panel, its upper part stays black for the camera.
         is NavigationActivity -> 60f
         is LiveUpdateActivity, is TransferActivity -> 20f
@@ -139,7 +168,8 @@ object IslandLayout {
 
     /** Top inset for the content of [scene] (0 for compact and pill-shaped presentations). */
     fun clearance(scene: IslandScene, m: IslandMetrics): Float = when (scene) {
-        is IslandScene.Expanded -> m.clearance(contentTop(scene.primary))
+        is IslandScene.Expanded -> m.clearance(contentTop(scene.primary, m.of(scene)))
+        is IslandScene.TurnOff -> m.clearance(TURN_OFF_TOP)
         is IslandScene.Alert -> when (val a = scene.entry.alert) {
             is UnlockAlert, is NotificationAlert -> m.clearance(contentTop(a, m))
             else -> if (m.bigAlerts) m.clearance(contentTop(a, m)) else 0f
@@ -149,10 +179,10 @@ object IslandLayout {
 
     /** Every tall layout grows by exactly its own clearance so its content clears the camera. */
     private fun expanded(a: LiveActivity, m: IslandMetrics): ShapeSpec {
-        val s = m.clearance(contentTop(a))
+        val s = m.clearance(contentTop(a, m))
         return when (a) {
             is MediaActivity -> box(178f + s, m)
-            is CallActivity -> box(if (a.incoming) CALL_HEIGHT else CALL_RUNNING_HEIGHT, m, 52f)
+            is CallActivity -> if (!m.bigAlerts) box(84f + s, m) else box(if (a.incoming) CALL_HEIGHT else CALL_RUNNING_HEIGHT, m, 52f)
             is TimerActivity, is AlarmActivity, is ScreenRecordingActivity, is HotspotActivity -> box(84f + s, m)
             is TransferActivity -> box(104f + s, m)
             is ChargingActivity -> box(168f + s, m)
@@ -167,6 +197,8 @@ object IslandLayout {
     const val CALL_RUNNING_HEIGHT = 190f
     const val CALL_FACE_Y = 96f
 
+    private const val TURN_OFF_HEIGHT = 88f
+    private const val TURN_OFF_TOP = 21f
     private const val STAGE_HEIGHT = 92f
     private const val STAGE_TOP = 25f
     private const val POWER_SIZE = 166f
@@ -180,10 +212,13 @@ object IslandLayout {
 
     private fun power(m: IslandMetrics) = ShapeSpec(POWER_SIZE, POWER_SIZE + m.clearance(POWER_TOP), 56f)
 
+    /** Room for the button below the torch. */
+    private const val FLASHLIGHT_FOOT = 52f
+
     /** Tall rounded panel with the light beam. */
     fun flashlight(m: IslandMetrics): ShapeSpec {
         val w = min(m.screenWidth * 0.62f, 270f)
-        return ShapeSpec(w, w * 1.36f + m.clearance(20f), w * 0.22f)
+        return ShapeSpec(w, w * 1.36f + FLASHLIGHT_FOOT + m.clearance(20f), w * 0.22f)
     }
 
     /** Ring diameter as a share of the unlock square (measured from the reference: 48 / 98). */
@@ -212,10 +247,28 @@ object IslandLayout {
     fun contentSize(scene: IslandScene, m: IslandMetrics): ShapeSpec =
         if (scene is IslandScene.Alert && scene.entry.alert is UnlockAlert) unlockSquare(m) else main(scene, m)
 
+    /** What a slim alert says on the right, if it says anything. */
+    fun slimLabel(a: IslandAlert): String? = when (a) {
+        is ChargingAlert -> Texts.get(R.string.percent, a.level)
+        is RingerAlert -> Texts.get(if (a.mode == 0) R.string.silent else if (a.mode == 1) R.string.vibration else R.string.ringing)
+        is FocusAlert -> Texts.get(if (a.on) R.string.on else R.string.off)
+        is AirplaneAlert -> Texts.get(if (a.on) R.string.on else R.string.off)
+        is BluetoothAlert -> a.battery?.let { Texts.get(R.string.percent, it) }
+        is PaymentAlert -> a.amount
+        else -> null
+    }
+
+    /** No wider than the music, unless a word needs more room. Then the time next to it stays free. */
+    private fun slim(a: IslandAlert, m: IslandMetrics): ShapeSpec {
+        val word = slimLabel(a)?.let { t -> 12f + t.sumOf { c -> if (c.code > 0x2E80) 15.5 else if (c.isDigit() || c == '€' || c == '%') 11.4 else if (c.isWhitespace() || c in ".,:'") 5.0 else 9.2 }.toFloat() } ?: 0f
+        val side = max(m.baseHeight * 0.98f, word - m.baseWidth * 0.14f)
+        return pill(max(m.baseWidth + 2f * side, 2f * (m.cameraReach + side)), m)
+    }
+
     private fun alert(a: IslandAlert, m: IslandMetrics): ShapeSpec = when (a) {
         is ChargingAlert, is FocusAlert, is BluetoothAlert, is AirplaneAlert, is NetworkAlert, is PaymentAlert, is TransferDoneAlert ->
-            if (isPower(a, m)) power(m) else if (m.bigAlerts) stage(m) else pill(m.expandedWidth * 0.86f, m)
-        is RingerAlert -> if (m.bigAlerts) stage(m) else pill(m.baseWidth + 2f * m.baseHeight * 1.55f, m)
+            if (isPower(a, m)) power(m) else if (m.bigAlerts) stage(m) else slim(a, m)
+        is RingerAlert -> if (m.bigAlerts) stage(m) else slim(a, m)
         is UnlockAlert -> {
             val square = unlockSquare(m)
             // Closing: the height drops back first (full width kept), the width follows after.
@@ -239,13 +292,18 @@ object IslandLayout {
      * so pulling the shade down from the screen edge keeps working there.
      */
     fun windowTop(scene: IslandScene, m: IslandMetrics): Float =
-        if (scene is IslandScene.Idle) (m.top - 3f).coerceAtLeast(0f) else 0f
+        if (scene is IslandScene.Idle) (m.top + m.rest.let { it.drop - touchSlack(it.h) }).coerceAtLeast(0f) else 0f
+
+    /** An island as small as the camera would be hard to hit, so it takes a bit more around it. */
+    private const val TOUCH_LEAST = 44f
+
+    private fun touchSlack(height: Float) = max(3f, (TOUCH_LEAST - 6f - height) / 2f)
 
     /** Size (dp) of the touch area for [scene], including a little slack for spring overshoot. */
     fun windowSize(scene: IslandScene, m: IslandMetrics): Pair<Float, Float> {
         val s = main(scene, m)
         // The empty island is there all the time, so it only claims its own footprint.
-        if (scene is IslandScene.Idle) return s.w + 6f to s.h + 6f
+        if (scene is IslandScene.Idle) return max(s.w + 6f, TOUCH_LEAST) to s.h + 2f * touchSlack(s.h)
         var half = s.w / 2f
         if (scene is IslandScene.Compact && scene.secondary.isNotEmpty()) half += m.gap + m.bubble
         val w = min((half * 1.06f + 16f) * 2f, m.screenWidth + 2f * abs(m.offsetX))

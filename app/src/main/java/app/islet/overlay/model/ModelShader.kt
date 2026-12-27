@@ -147,13 +147,13 @@ float2 map(float3 p) {
     float a = atan(p.z, p.x);
     // Handle with a fine diamond knurl between two smooth rings.
     float grip = smoothstep(-0.98, -0.93, p.y) * smoothstep(-0.16, -0.21, p.y);
-    float knurl = 0.009 * grip * smoothstep(-0.2, 0.9, sin(a * 13.0 + p.y * 34.0) * sin(a * 13.0 - p.y * 34.0));
+    float knurl = 0.009 * grip * smoothstep(-0.5, 1.0, sin(a * 13.0 + p.y * 34.0) * sin(a * 13.0 - p.y * 34.0));
     float body = cyl(p + float3(0, 0.52, 0), 0.62, 0.215, 0.035) - knurl;
     body = max(body, -(torus(p + float3(0, 1.02, 0), 0.222, 0.018)));
     float neck = max(max(r - mix(0.20, 0.385, smoothstep(0.05, 0.30, p.y)), p.y - 0.34), -(p.y - 0.02)) * 0.75;
     body = smin(body, neck, 0.05);
     // Head with cooling fins and a crenellated bezel.
-    float fins = 0.020 * smoothstep(0.35, 0.40, p.y) * smoothstep(0.62, 0.57, p.y) * smoothstep(-0.2, 0.5, sin(p.y * 92.0));
+    float fins = 0.018 * smoothstep(0.35, 0.40, p.y) * smoothstep(0.62, 0.57, p.y) * smoothstep(-0.7, 0.8, sin(p.y * 92.0));
     float head = cyl(p - float3(0, 0.56, 0), 0.26, 0.405, 0.03) + fins;
     float crown = 0.035 * smoothstep(-0.1, 0.25, cos(a * 8.0));
     head = max(head, p.y - 0.79 - crown);
@@ -167,7 +167,10 @@ float2 map(float3 p) {
     float button = ell(p - float3(0, -0.02, 0.265 - 0.025 * uP.y), float3(0.085, 0.125, 0.05));
     res = pick(res, float2(button, 5.0));
     float ring = torus(p - float3(0, -0.175, 0), 0.219, 0.013);
-    return pick(res, float2(ring, 6.0));
+    res = pick(res, float2(ring, 6.0));
+    // The fine grooves are steeper than a distance field may be. Smaller steps don't jump over them.
+    // Only close to the surface: further away the distance also shapes the glow around the torch.
+    return float2(res.x - 0.38 * clamp(res.x, 0.0, 0.10), res.y);
 }
 void surface(float id, float3 p, float3 n, inout Surf s) {
     float on = uP.x;
@@ -198,6 +201,47 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
         s.metal = 0.6;
         s.rough = 0.25;
         s.emit = uTint * (0.15 + 0.85 * on);
+    }
+}
+""")
+
+    /** The same flashlight for a few millimetres: few, big, smooth shapes. uP.x = light 0..1 */
+    val TORCH_SMALL = model("""
+float2 map(float3 p) {
+    float r = length(p.xz);
+    float body = cyl(p + float3(0, 0.50, 0), 0.50, 0.290, 0.12);
+    body = max(body, -(torus(p + float3(0, 0.80, 0), 0.312, 0.034)));
+    float head = cyl(p - float3(0, 0.40, 0), 0.30, 0.50, 0.10);
+    float neck = max(max(r - mix(0.275, 0.47, smoothstep(-0.10, 0.24, p.y)), p.y - 0.30), -(p.y + 0.12)) * 0.8;
+    float2 res = pick(float2(body, 1.0), float2(smin(head, neck, 0.08), 2.0));
+    res = pick(res, float2(torus(p - float3(0, 0.70, 0), 0.445, 0.062), 3.0));
+    res = pick(res, float2(ell(p - float3(0, 0.68, 0), float3(0.41, 0.15, 0.41)), 4.0));
+    return pick(res, float2(ell(p - float3(0, -0.38, 0.275), float3(0.115, 0.190, 0.065)), 5.0));
+}
+void surface(float id, float3 p, float3 n, inout Surf s) {
+    float on = uP.x;
+    float3 warm = float3(1.0, 0.94, 0.80);
+    if (id < 1.5) {
+        s.albedo = float3(0.50, 0.45, 0.92);
+        s.rough = 0.32;
+    } else if (id < 2.5) {
+        s.albedo = float3(0.90, 0.90, 0.98);
+        s.metal = 0.85;
+        s.rough = 0.30;
+        s.emit = warm * on * 0.35 * smoothstep(0.30, 0.72, p.y);
+    } else if (id < 3.5) {
+        s.albedo = float3(0.97, 0.96, 1.0);
+        s.metal = 1.0;
+        s.rough = 0.12;
+        s.emit = warm * on * 0.8;
+    } else if (id < 4.5) {
+        s.albedo = float3(1.0, 0.96, 0.86);
+        s.rough = 0.05;
+        s.emit = warm * (0.25 + (2.2 + 2.6 * exp(-length(p.xz) * 5.0)) * on);
+    } else {
+        s.albedo = float3(0.97, 0.96, 1.0);
+        s.rough = 0.25;
+        s.emit = warm * 0.30 * on;
     }
 }
 """)
@@ -970,7 +1014,7 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
 """)
 
     val ALL = mapOf(
-        "TORCH" to TORCH, "HEADPHONES" to HEADPHONES, "BUDS" to BUDS, "SPEAKER" to SPEAKER, "WATCH" to WATCH, "CAR" to CAR,
+        "TORCH" to TORCH, "TORCH_SMALL" to TORCH_SMALL, "HEADPHONES" to HEADPHONES, "BUDS" to BUDS, "SPEAKER" to SPEAKER, "WATCH" to WATCH, "CAR" to CAR,
         "BELL" to BELL, "PHONE" to PHONE, "MOON" to MOON, "PLANE" to PLANE, "CELL" to CELL, "CARD" to CARD,
         "LINKS" to LINKS, "WAVES" to WAVES, "ALARM" to ALARM, "BOLT" to BOLT, "ORB" to ORB, "LOCK" to LOCK, "HEAD_SCAN" to HEAD_SCAN, "TAXI" to TAXI, "TRAIN" to TRAIN, "BUS" to BUS, "PUCK" to PUCK,
     )

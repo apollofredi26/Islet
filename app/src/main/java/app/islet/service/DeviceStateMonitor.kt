@@ -19,6 +19,7 @@ import app.islet.core.HotspotActivity
 import app.islet.core.IslandHub
 import app.islet.core.NetworkAlert
 import app.islet.core.PrivacyState
+import app.islet.core.Detail
 import app.islet.data.SettingsStore
 
 /** Aeroplane mode, internet, hotspot and the microphone / camera indicator. */
@@ -37,7 +38,7 @@ class DeviceStateMonitor(private val context: Context) {
         if (airplaneOn()) return@Runnable
         offline = true
         told = !IslandHub.asleep && SettingsStore.current.network
-        if (told) IslandHub.showAlert(NetworkAlert(online = false))
+        if (told && SettingsStore.current.on(Detail.NetLost)) IslandHub.showAlert(NetworkAlert(online = false))
     }
 
     private val camerasInUse = HashSet<String>()
@@ -66,7 +67,7 @@ class DeviceStateMonitor(private val context: Context) {
             handler.removeCallbacks(reportOffline)
             if (offline) {
                 offline = false
-                if (told && SettingsStore.current.network) IslandHub.showAlert(NetworkAlert(online = true))
+                if (told && SettingsStore.current.network && SettingsStore.current.on(Detail.NetBack)) IslandHub.showAlert(NetworkAlert(online = true))
             }
         }
 

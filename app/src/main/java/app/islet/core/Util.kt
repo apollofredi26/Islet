@@ -117,6 +117,7 @@ object Haptics {
 
     /** Every alert has its own touch, timed to what the 3D object does. */
     fun alert(context: Context, alert: IslandAlert) {
+        if (!SettingsStore.current.on(alert.topic, Style.Buzz)) return
         val tick = VibrationEffect.Composition.PRIMITIVE_LOW_TICK
         val click = VibrationEffect.Composition.PRIMITIVE_CLICK
         when (alert) {

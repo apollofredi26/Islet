@@ -2,6 +2,30 @@
 
 [What the version numbers mean](docs/versions.md)
 
+## 0.7
+
+You asked for it: you decide what the island looks like and who gets in. Most of it is optional.
+
+### New
+- **A page for everything big:** calls, music, the clock, navigation, live updates, charging, notifications and more now have a page of their own under *Activities*. Tap the row to choose what is shown, such as the amount of a payment or the text of a message, and how it looks: light, light along the screen edge, 3D objects and vibration, for each one on its own. The switch next to it still turns the whole thing on or off
+- **Any size you like:** the empty island can be as small as your camera. The sliders for width and height go further down too
+- **Smaller without 3D:** alerts such as internet or charging are about as wide as the music, and calls are a small card with the picture, the name and the buttons
+- **Apps you don't want:** turn single apps off in a list, or hold the open island and do it there
+- **Time, battery and internet** left and right of the camera while nothing is going on. You choose what stands where, and nothing stands there until you do
+- **Notifications that wait:** they stay for 3, 5 or 8 seconds, or until you swipe them away
+- **Room for your music app:** if you like, the island hides the music while its own app is on the screen
+- **Calls that stay small:** if you like, an incoming call only opens when you tap the island
+- **Flashlight:** it stands in its off button now, and has a new symbol in the small island
+- **Back into the camera:** if the empty island is hidden, everything springs out of the camera and back into it
+
+### Fixed
+- Fixed a bug where timers of more than an hour lost their last digit in the open island
+- Fixed a bug where a missed timer stayed in the island with 0:00
+- Fixed a bug where downloads from some apps, such as download managers, didn't show up. They write their progress in the heading of a group, in a view of their own or only as text
+- Fixed a bug where text looked uneven when bold text is turned on in the system, for example on Samsung phones. Some letters were much thicker than others
+- Fixed a bug where 3D objects still showed up in the open island although they were turned off
+- Fixed a bug where slim alerts covered almost the whole status bar
+
 ## 0.6.Christmas
 
 A special for the holidays, from December 1 to January 3. After that everything looks as usual, all by itself.

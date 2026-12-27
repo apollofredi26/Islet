@@ -6,7 +6,26 @@ import android.graphics.RuntimeShader
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -50,6 +69,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -111,7 +131,7 @@ private fun widthName(focus: Float) = when {
 /**
  * Expanded flashlight: a 3D torch that throws a real cone of light through dusty air.
  * Swipe up/down = brightness (real torch strength levels), left/right = beam width,
- * tap the torch = off. The direction is locked per swipe, and the panel claims touches before
+ * tap the button or the torch = off. The direction is locked per swipe, and the panel claims touches before
  * the island's own swipe handling sees them.
  */
 @Composable
@@ -138,10 +158,13 @@ fun FlashlightPanel(a: FlashlightActivity) {
         lit.animateTo(0.25f, tween(70))
         lit.animateTo(1f, spring(0.6f, 190f))
     }
+    var powerPressed by remember { mutableStateOf(false) }
     // The torch leans into a sideways swipe.
-    val lean by animateFloatAsState(if (axis == AXIS_HORIZONTAL) (0.5f - focus) * 0.30f else 0f, spring(0.45f, 130f), label = "lean")
+    val lean by animateFloatAsState(if (axis == AXIS_HORIZONTAL) (0.5f - focus) * 0.10f else 0f, spring(0.45f, 130f), label = "lean")
     val seconds = rememberSeconds()
-    val beam = remember { TorchBeam.create() }
+    // The plain symbol is shorter than the torch, so it stands a little deeper in its socket.
+    val drop = if (LocalPlain.current || Build.VERSION.SDK_INT < 33) FLAT_DROP else 0f
+    val beam = if (LocalPlain.current) null else remember { TorchBeam.create() }
 
     val b by animateFloatAsState(brightness, spring(0.85f, 260f), label = "beam-b")
     val f by animateFloatAsState(focus, spring(0.78f, 260f), label = "beam-f")
@@ -162,6 +185,7 @@ fun FlashlightPanel(a: FlashlightActivity) {
                     // Initial pass = before the island underneath (swipe to dismiss, tap) sees it.
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     down.consume()
+                    powerPressed = size.height - down.position.y < (POWER_INSET + POWER_HEIGHT + 4f).dp.toPx()
                     var total = Offset.Zero
                     var locked = AXIS_NONE
                     try {
@@ -170,7 +194,8 @@ fun FlashlightPanel(a: FlashlightActivity) {
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                             if (!change.pressed) {
                                 change.consume()
-                                if (locked == AXIS_NONE && change.position.y > size.height * 0.66f) {
+                                val torch = change.position.y > size.height * 0.62f && abs(change.position.x - size.width / 2f) < size.width * 0.24f
+                                if (locked == AXIS_NONE && (powerPressed || torch)) {
                                     Haptics.click(context)
                                     current.turnOff()
                                 }
@@ -180,6 +205,8 @@ fun FlashlightPanel(a: FlashlightActivity) {
                             change.consume()
                             total += delta
                             if (locked == AXIS_NONE && total.getDistance() > viewConfiguration.touchSlop) {
+                                // Whoever starts to swipe on the button wants more or less light, not none.
+                                powerPressed = false
                                 locked = if (abs(total.y) > abs(total.x)) AXIS_VERTICAL else AXIS_HORIZONTAL
                                 axis = locked
                             }
@@ -204,12 +231,13 @@ fun FlashlightPanel(a: FlashlightActivity) {
                         }
                     } finally {
                         axis = AXIS_NONE
+                        powerPressed = false
                     }
                 }
             }
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val g = geometry(b, f, appear.value)
+            val g = geometry(b, f, appear.value, drop)
             val light = (0.30f + 0.70f * b) * lit.value
             if (beam != null) {
                 beam.draw(this, g.apex, seconds.floatValue, rad(g.halfDeg), light, g.reach / density * 1.30f)
@@ -217,31 +245,140 @@ fun FlashlightPanel(a: FlashlightActivity) {
                 drawCone(g, light)
             }
         }
+        Canvas(Modifier.fillMaxSize()) { drawSocket() }
         Model3D(
             Model.Torch, Color(IslandColors.Lavender), Icons.Rounded.FlashlightOn,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = TORCH_BOTTOM.dp).size((TORCH_UNIT * 2.3f).dp),
+            // Whatever is below the opening is inside of the button.
+            Modifier.fillMaxSize().drawWithContent { clipRect(bottom = opening().y + SOCKET_RY.dp.toPx()) { this@drawWithContent.drawContent() } }
+                .wrapContentSize(Alignment.BottomCenter).padding(bottom = (TORCH_BOTTOM - drop).dp).size((TORCH_UNIT * 2.3f).dp),
             unit = 1f / 2.3f,
         ) { t ->
             val v = appear.value
             // The head turns like a focus ring while the beam gets narrower.
             yaw = 0.35f + f * 2.4f + (1f - v) * 3f
             pitch = TORCH_PITCH
-            roll = lean + 0.012f * sin(t * 1.1f)
+            roll = lean + 0.008f * sin(t * 1.1f)
+            // It turns in its socket and not around its middle.
+            x = -0.95f * cos(TORCH_PITCH) * sin(roll)
             y = TORCH_CENTER - (1f - v) * 1.5f
             p0 = ((0.25f + 0.75f * b) * lit.value).coerceIn(0f, 1f)
             p1 = press.value
             glow = 0.18f + 0.25f * p0
         }
         Canvas(Modifier.fillMaxSize()) {
-            drawIndicators(geometry(b, f, appear.value), b, appear.value, brightLabel, brightAlpha, widthLabel, widthAlpha)
+            drawIndicators(geometry(b, f, appear.value, drop), b, appear.value, brightLabel, brightAlpha, widthLabel, widthAlpha)
         }
+        PowerButton(powerPressed, { lit.value * (0.30f + 0.70f * b) }) { current.turnOff() }
+    }
+}
+
+/**
+ * The button below the torch (dp). Its lower corners follow the corners of the panel. In the middle its upper edge
+ * rises into a socket, and the torch runs into it.
+ */
+private const val POWER_INSET = 10f
+private const val POWER_HEIGHT = 58f
+private const val POWER_CORNER = 20f
+private const val SOCKET_RISE = 12f
+private const val SOCKET_RX = 19f
+
+/** As flat as the end of the torch, seen from the same height. */
+private const val SOCKET_RY = 8.6f
+
+/** How far the edge takes to rise to the socket. */
+private const val SOCKET_SLOPE = 42f
+
+/** Middle of the opening. */
+private fun DrawScope.opening() = Offset(size.width / 2f, size.height - (POWER_INSET + POWER_HEIGHT + SOCKET_RISE).dp.toPx())
+
+/** The inside of the socket and the rim behind the torch. */
+private fun DrawScope.drawSocket() {
+    val c = opening()
+    val rx = SOCKET_RX.dp.toPx()
+    val ry = SOCKET_RY.dp.toPx()
+    val at = Offset(c.x - rx, c.y - ry)
+    val box = Size(2f * rx, 2f * ry)
+    drawOval(Brush.verticalGradient(listOf(Color(0xFF2B2748), Color(0xFF050409)), at.y, at.y + box.height), at, box)
+    drawArc(Color(0xFFCFC7FF).copy(alpha = 0.55f), 180f, 180f, false, at, box, style = Stroke(1.2.dp.toPx()))
+}
+
+/** Outline of the button in front of the torch. */
+private fun DrawScope.powerShape(path: Path): Path {
+    val c = opening()
+    val left = POWER_INSET.dp.toPx()
+    val right = size.width - left
+    val bottom = size.height - left
+    val top = bottom - POWER_HEIGHT.dp.toPx()
+    val corner = POWER_CORNER.dp.toPx()
+    // The same centre as the corner of the panel.
+    val low = min(size.width * 0.22f - left, bottom - top - corner)
+    val rx = SOCKET_RX.dp.toPx()
+    val ry = SOCKET_RY.dp.toPx()
+    val slope = SOCKET_SLOPE.dp.toPx()
+    path.reset()
+    path.moveTo(left, top + corner)
+    path.arcTo(Rect(left, top, left + 2f * corner, top + 2f * corner), 180f, 90f, false)
+    path.lineTo(c.x - rx - slope, top)
+    path.cubicTo(c.x - rx - slope * 0.42f, top, c.x - rx, top - (top - c.y) * 0.15f, c.x - rx, c.y)
+    // The front of the rim, below the torch.
+    path.arcTo(Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry), 180f, -180f, false)
+    path.cubicTo(c.x + rx, top - (top - c.y) * 0.15f, c.x + rx + slope * 0.42f, top, c.x + rx + slope, top)
+    path.lineTo(right - corner, top)
+    path.arcTo(Rect(right - 2f * corner, top, right, top + 2f * corner), 270f, 90f, false)
+    path.lineTo(right, bottom - low)
+    path.arcTo(Rect(right - 2f * low, bottom - 2f * low, right, bottom), 0f, 90f, false)
+    path.lineTo(left + low, bottom)
+    path.arcTo(Rect(left, bottom - 2f * low, left + 2f * low, bottom), 90f, 90f, false)
+    path.close()
+    return path
+}
+
+/** Only the look of a button: the touches of the panel are all handled in one place. [light] = how bright the torch shines. */
+@Composable
+private fun BoxScope.PowerButton(pressed: Boolean, light: () -> Float, turnOff: () -> Unit) {
+    val said = stringResource(R.string.torch_off)
+    val push by animateFloatAsState(if (pressed) 1f else 0f, spring(0.5f, 700f), label = "power")
+    val path = remember { Path() }
+    Canvas(Modifier.fillMaxSize()) {
+        val shape = powerShape(path)
+        val c = opening()
+        val top = c.y + SOCKET_RISE.dp.toPx()
+        val bottom = size.height - POWER_INSET.dp.toPx()
+        val l = light().coerceIn(0f, 1f)
+        val dark = 0.45f * push
+        drawPath(shape, Brush.verticalGradient(listOf(lerp(Color(0xFF4A4378), Color.Black, dark), lerp(Color(0xFF332E57), Color.Black, dark), lerp(Color(0xFF1F1C35), Color.Black, dark)), c.y, bottom))
+        // The light runs down from the torch and spreads.
+        clipPath(shape) {
+            drawRect(Brush.radialGradient(listOf(Color(0xFFD9D1FF).copy(alpha = 0.50f * l), Color(0xFF9C8CFF).copy(alpha = 0.20f * l), Color.Transparent), Offset(c.x, c.y + SOCKET_RY.dp.toPx()), size.width * 0.44f), Offset(0f, c.y - 20.dp.toPx()), Size(size.width, bottom - c.y + 20.dp.toPx()))
+        }
+        val edge = Stroke(1.2.dp.toPx())
+        drawPath(shape, Brush.verticalGradient(0f to Color(0xFFE6E0FF).copy(alpha = 0.75f), 0.30f to Color(0xFFCFC7FF).copy(alpha = 0.28f), 1f to Color(0xFFCFC7FF).copy(alpha = 0.05f), startY = c.y, endY = top + (bottom - top) * 0.8f), style = edge)
+    }
+    Row(
+        Modifier.align(Alignment.BottomCenter).padding(bottom = POWER_INSET.dp).fillMaxWidth().height(POWER_HEIGHT.dp).rise(2)
+            .graphicsLayer { scaleX = 1f - 0.05f * push; scaleY = 1f - 0.05f * push; alpha = 1f - 0.25f * push }
+            .clearAndSetSemantics { contentDescription = said; role = Role.Button; onClick { turnOff(); true } },
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Drawn, so that its line is as strong as the letters next to it.
+        Canvas(Modifier.size(19.dp)) {
+            val stroke = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round)
+            val s = size.width / 2f - stroke.width
+            val y = size.height / 2f + s * 0.10f
+            drawArc(Color.White, -90f + 40f, 280f, false, Offset(size.width / 2f - s, y - s), Size(2f * s, 2f * s), style = stroke)
+            drawLine(Color.White, Offset(size.width / 2f, y - s * 1.24f), Offset(size.width / 2f, y - s * 0.14f), stroke.width, StrokeCap.Round)
+        }
+        Spacer(Modifier.width(9.dp))
+        Text(stringResource(R.string.torch_off_short), style = Label.copy(fontSize = 16.sp), color = Color.White, maxLines = 1)
     }
 }
 
 /** dp per model unit, distance from the lower edge and tilt towards the viewer. */
 private const val TORCH_UNIT = 63f
-private const val TORCH_BOTTOM = 8f
+private const val TORCH_BOTTOM = 52f
 private const val TORCH_PITCH = 0.50f
+
+private const val FLAT_DROP = 17f
 
 /** Moves the torch down inside its box so the lens stays clear of the upper edge. */
 private const val TORCH_CENTER = 0.02f
@@ -251,11 +388,11 @@ private const val LENS = 0.76f
 
 private class Geometry(val apex: Offset, val radius: Float, val reach: Float, val halfDeg: Float, val maxVisibleDeg: Float)
 
-private fun DrawScope.geometry(brightness: Float, focus: Float, appear: Float): Geometry {
+private fun DrawScope.geometry(brightness: Float, focus: Float, appear: Float, drop: Float): Geometry {
     val w = size.width
     val unit = TORCH_UNIT.dp.toPx()
     // While the torch rises into place, light and scale rise with it.
-    val centerY = size.height - TORCH_BOTTOM.dp.toPx() - unit * 1.15f - (TORCH_CENTER - (1f - appear) * 1.5f) * unit
+    val centerY = size.height - (TORCH_BOTTOM - drop).dp.toPx() - unit * 1.15f - (TORCH_CENTER - (1f - appear) * 1.5f) * unit
     val apex = Offset(w / 2f, centerY - LENS * cos(TORCH_PITCH) * unit)
     // The arc (and the sun next to it) must stay inside the panel at every width, otherwise a
     // wider beam would only grow outside the visible area.
@@ -305,7 +442,11 @@ private fun rad(deg: Float) = deg * PI.toFloat() / 180f
 /** Plain cone for Android versions without runtime shaders. */
 private fun DrawScope.drawCone(g: Geometry, light: Float) {
     val cone = Path().apply {
-        moveTo(g.apex.x, g.apex.y)
+        // It leaves the lens over its whole width.
+        val lens = min(19.dp.toPx(), g.reach * sin(rad(g.halfDeg)))
+        val top = g.apex.y + 4.dp.toPx()
+        moveTo(g.apex.x + lens, top)
+        lineTo(g.apex.x - lens, top)
         arcTo(Rect(g.apex, g.reach), -90f - g.halfDeg, 2f * g.halfDeg, false)
         close()
     }

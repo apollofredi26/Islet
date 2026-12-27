@@ -2,6 +2,9 @@ package app.islet.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.islet.core.Choices
+import app.islet.core.Style
+import app.islet.core.Topic
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,6 +13,14 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class IslandStyle { Classic, Slim }
 
 enum class TapAction { OpenApp, Expand }
+
+/** What stands left and right of the camera while the island is empty. */
+enum class RestInfo {
+    None, Time, Battery, Internet;
+
+    /** Width (dp) it needs: the time with four digits, the battery with the bolt next to it. */
+    val room: Float get() = when (this) { None -> 0f; Time -> 50f; Battery -> 46f; Internet -> 20f }
+}
 
 /** Hologram = scanned head and padlock, Rings = the rings with the check mark. */
 enum class UnlockLook { Hologram, Rings }
@@ -22,6 +33,10 @@ data class IslandSettings(
     val heightDelta: Float = 0f,
     val offsetX: Float = 0f,
     val offsetY: Float = 0f,
+    /** Size of the empty island: 0 = as small as the camera, 1 = like the others, 2 = as wide as with something in it. */
+    val restSize: Float = 1f,
+    val restLeft: RestInfo = RestInfo.None,
+    val restRight: RestInfo = RestInfo.None,
     /** Extra distance (dp) between the camera hole and the content of tall layouts. */
     val contentNudge: Float = 0f,
     /** Brightness of the grey hairline around the island (0 = off). Only noticeable on dark backgrounds. */
@@ -62,6 +77,8 @@ data class IslandSettings(
     val showOnLockscreen: Boolean = true,
     // Live activities
     val media: Boolean = true,
+    /** The music makes room while its own app is on screen. */
+    val mediaAway: Boolean = false,
     val timers: Boolean = true,
     val calls: Boolean = true,
     val navigation: Boolean = true,
@@ -104,7 +121,25 @@ data class IslandSettings(
     /** Show the scan animation as soon as the locked screen wakes up (face unlock). */
     val faceScan: Boolean = true,
     val notifications: Boolean = false,
-)
+    /** Apps that never show up in the island. */
+    val offApps: Set<String> = emptySet(),
+    /** Apps that have been in the island, the latest first. Only to find them again in the list of apps. */
+    val seenApps: List<String> = emptyList(),
+    /** Seconds a notification stays, 0 = until it is swiped away. */
+    val noteSeconds: Int = NOTE_SECONDS,
+    /** Every single part and look that was turned off, see [app.islet.core.Detail] and [app.islet.core.Style]. */
+    override val off: Set<String> = emptySet(),
+) : Choices {
+    /** Large with a 3D object, or slim and plain. */
+    fun big(topic: Topic?) = bigAlerts && on(topic, Style.Big)
+
+    fun isOff(packageName: String?) = packageName != null && packageName in offApps
+
+    companion object {
+        const val SEEN_MOST = 12
+        const val NOTE_SECONDS = 5
+    }
+}
 
 object SettingsStore {
     private var prefs: SharedPreferences? = null
@@ -126,14 +161,24 @@ object SettingsStore {
         prefs?.edit()?.let { write(it, next); it.apply() }
     }
 
+    /** Remembers an app that was in the island. [IslandSettings.seenApps] only changes for a new one, so this costs nothing. */
+    fun seen(packageName: String?) {
+        if (packageName == null || packageName in PHONE_ITSELF || packageName in current.seenApps) return
+        update { it.copy(seenApps = (listOf(packageName) + it.seenApps).take(IslandSettings.SEEN_MOST)) }
+    }
+
+    /** What they show belongs to the phone and has a switch of its own. */
+    private val PHONE_ITSELF = setOf("android", "app.islet", "com.android.systemui", "com.google.android.gms", "com.android.bluetooth", "com.google.android.bluetooth")
+
     fun resetGeometry() = update {
-        it.copy(widthDelta = 0f, heightDelta = 0f, offsetX = 0f, offsetY = 0f, contentNudge = 0f, autoAlign = true)
+        it.copy(widthDelta = 0f, heightDelta = 0f, restSize = 1f, offsetX = 0f, offsetY = 0f, contentNudge = 0f, autoAlign = true)
     }
 
     private fun read(p: SharedPreferences): IslandSettings {
         val d = IslandSettings()
         fun b(k: String, def: Boolean) = p.getBoolean(k, def)
         fun f(k: String, def: Float) = p.getFloat(k, def)
+        fun info(k: String) = runCatching { RestInfo.valueOf(p.getString(k, null) ?: "") }.getOrDefault(RestInfo.None)
         return IslandSettings(
             enabled = b("enabled", d.enabled),
             style = runCatching { IslandStyle.valueOf(p.getString("style", null) ?: d.style.name) }.getOrDefault(d.style),
@@ -142,6 +187,9 @@ object SettingsStore {
             heightDelta = f("heightDelta", d.heightDelta),
             offsetX = f("offsetX", d.offsetX),
             offsetY = f("offsetY", d.offsetY),
+            restSize = f("restSize", d.restSize),
+            restLeft = info("restLeft"),
+            restRight = info("restRight"),
             contentNudge = f("contentNudge", d.contentNudge),
             outline = f("outline", d.outline),
             animationSpeed = f("animationSpeed", d.animationSpeed),
@@ -167,6 +215,7 @@ object SettingsStore {
             hideInFullscreen = b("hideInFullscreen", d.hideInFullscreen),
             showOnLockscreen = b("showOnLockscreen", d.showOnLockscreen),
             media = b("media", d.media),
+            mediaAway = b("mediaAway", d.mediaAway),
             timers = b("timers", d.timers),
             calls = b("calls", d.calls),
             navigation = b("navigation", d.navigation),
@@ -197,6 +246,10 @@ object SettingsStore {
             unlockLook = runCatching { UnlockLook.valueOf(p.getString("unlockLook", null) ?: d.unlockLook.name) }.getOrDefault(d.unlockLook),
             faceScan = b("faceScan", d.faceScan),
             notifications = b("notifications", d.notifications),
+            offApps = p.getStringSet("offApps", null)?.toSet() ?: d.offApps,
+            noteSeconds = p.getInt("noteSeconds", d.noteSeconds),
+            off = p.getStringSet("off", null)?.toSet() ?: d.off,
+            seenApps = p.getString("seenApps", null)?.split('\n')?.filter(String::isNotEmpty) ?: d.seenApps,
         )
     }
 
@@ -208,6 +261,9 @@ object SettingsStore {
         e.putFloat("heightDelta", s.heightDelta)
         e.putFloat("offsetX", s.offsetX)
         e.putFloat("offsetY", s.offsetY)
+        e.putFloat("restSize", s.restSize)
+        e.putString("restLeft", s.restLeft.name)
+        e.putString("restRight", s.restRight.name)
         e.putFloat("contentNudge", s.contentNudge)
         e.putFloat("outline", s.outline)
         e.putFloat("animationSpeed", s.animationSpeed)
@@ -233,6 +289,7 @@ object SettingsStore {
         e.putBoolean("hideInFullscreen", s.hideInFullscreen)
         e.putBoolean("showOnLockscreen", s.showOnLockscreen)
         e.putBoolean("media", s.media)
+        e.putBoolean("mediaAway", s.mediaAway)
         e.putBoolean("timers", s.timers)
         e.putBoolean("calls", s.calls)
         e.putBoolean("navigation", s.navigation)
@@ -263,5 +320,9 @@ object SettingsStore {
         e.putString("unlockLook", s.unlockLook.name)
         e.putBoolean("faceScan", s.faceScan)
         e.putBoolean("notifications", s.notifications)
+        e.putStringSet("offApps", s.offApps)
+        e.putInt("noteSeconds", s.noteSeconds)
+        e.putStringSet("off", s.off)
+        e.putString("seenApps", s.seenApps.joinToString("\n"))
     }
 }

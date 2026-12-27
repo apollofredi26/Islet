@@ -191,7 +191,7 @@
     <string name="effect_big_text_flat">Les alertes s’ouvrent en grand. Les objets 3D nécessitent Android 13. Désactivé : les alertes restent fines.</string>
     <string name="unlock_look_flat">L’hologramme nécessite Android 13.</string>
     <string name="effect_big">Grandes alertes 3D</string>
-    <string name="effect_big_text">Des objets surgissent de l’île. Désactivé : les alertes restent fines.</string>
+    <string name="effect_big_text">Des objets jaillissent de l’île. Désactivé : petites alertes et symboles simples partout.</string>
     <string name="outline">Contour</string>
     <string name="outline_gray">Contour gris</string>
     <string name="outline_footer">Une ligne fine détache l’île d’un fond noir. Sur un fond clair, elle passe inaperçue.</string>
@@ -406,9 +406,6 @@
     <string name="christmas_objects_text">Traîneau du père Noël, bougie, boule à neige, cadeaux et bonnets. Jusqu’au 3 janvier, puis tout redevient normal.</string>
     <string name="christmas_decor">Neige et guirlande</string>
     <string name="christmas_decor_text">Sur l’île, avec de la neige à chaque alerte</string>
-    <string name="christmas_title">Joyeux Noël !</string>
-    <string name="christmas_intro">Islet %1$s décore votre île. Tout est facultatif.</string>
-    <string name="demo_gift">Photos de Noël</string>
     <string name="news_french">Désormais en français</string>
     <string name="news_french_text">Islet suit la langue de votre téléphone et comprend aussi les notifications en français.</string>
     <string name="fix_sleep">Correction d’un bug où les alertes survenues pendant que l’écran était éteint s’affichaient toutes d’un coup au réveil du téléphone, comme « Ne pas déranger » et la sonnerie</string>
@@ -418,4 +415,90 @@
     <string name="fix_stopwatch">Correction d’un bug où le chronomètre en cours de certaines applis d’horloge n’apparaissait pas dans l’île</string>
     <string name="fix_arrival">Correction d’un bug où l’heure de départ d’un trajet s’affichait parfois comme heure d’arrivée</string>
     <string name="fix_online">Correction d’un bug où Islet annonçait le retour d’Internet sans avoir signalé la coupure</string>
+
+    <!-- Version 0.7: empty island, apps, flashlight -->
+    <string name="rest_section">Île vide</string>
+    <string name="rest_size">Taille</string>
+    <string name="rest_size_value">%1$d × %2$d dp</string>
+    <string name="rest_left">À gauche de la caméra</string>
+    <string name="rest_right">À droite de la caméra</string>
+    <string name="info_none">Rien</string>
+    <string name="info_time">Heure</string>
+    <string name="info_battery">Batterie</string>
+    <string name="info_internet">Internet</string>
+    <string name="rest_footer">Tout à gauche, elle n’est pas plus grande que votre caméra et grandit dès qu’il se passe quelque chose. Avec l’heure, la batterie ou Internet, elle a besoin de toute sa taille.</string>
+    <string name="rest_hidden">L’île vide est désactivée dans Activités, Comportement.</string>
+    <string name="media_away">S’effacer dans l’appli de musique</string>
+    <string name="media_away_text">Pas de musique dans l’île tant que son appli est à l’écran</string>
+    <string name="apps">Applis dans l’île</string>
+    <string name="apps_text">Désactiver certaines applis</string>
+    <string name="apps_count" formatted="false">Désactivées : %d</string>
+    <string name="apps_choose">Choisir</string>
+    <string name="apps_intro">Ce que vous désactivez ici n’apparaît jamais dans l’île : ni musique, ni progression, ni notifications. Ou maintenez simplement l’île ouverte appuyée.</string>
+    <string name="apps_search">Rechercher</string>
+    <string name="apps_seen">Déjà apparues dans l’île</string>
+    <string name="apps_all">Toutes les applis</string>
+    <string name="apps_nothing">Aucune appli trouvée</string>
+    <string name="turn_off_ask">Ne plus afficher dans l’île ?</string>
+    <string name="turn_off_yes" formatted="false">Désactiver %s</string>
+    <string name="turn_off_no">Garder</string>
+    <string name="torch_off">Éteindre la lampe torche</string>
+    <string name="torch_off_short">Éteindre</string>
+    <string name="news_apps_text">Maintenez l’île ouverte appuyée pour désactiver l’appli qui s’y trouve</string>
+    <string name="news_torch">Un bouton pour la lampe torche</string>
+    <string name="news_torch_text">Elle tient maintenant dans son bouton, avec un nouveau symbole dans la petite île</string>
+    <string name="news_close">De retour dans la caméra</string>
+    <string name="news_close_text">Sans l’île vide, tout jaillit désormais de la caméra et y retourne</string>
+    <string name="fix_long_timer">Correction d’un bug où les minuteurs de plus d’une heure perdaient leur dernier chiffre dans l’île ouverte</string>
+    <string name="fix_missed">Correction d’un bug où un minuteur manqué restait dans l’île avec 0:00</string>
+    <string name="fix_downloads">Correction d’un bug où les téléchargements de certaines applis, comme les gestionnaires de téléchargement, ne s’affichaient pas</string>
+    <string name="fix_bold">Correction d’un bug où les textes semblaient irréguliers quand le texte en gras est activé dans le système, par exemple sur les téléphones Samsung</string>
+
+    <!-- Version 0.7: details of every activity -->
+    <string name="pay_done">Payé</string>
+    <string name="page_shows">Ce qui s’affiche</string>
+    <string name="page_looks">Apparence</string>
+    <string name="back">Retour</string>
+    <string name="style_3d">Objets 3D</string>
+    <string name="style_3d_alert">Désactivé : une petite alerte, pas plus large que la musique</string>
+    <string name="style_3d_call">Désactivé : une petite carte avec la photo, le nom et les boutons</string>
+    <string name="style_3d_panel">Désactivé : des symboles simples</string>
+    <string name="style_buzz">Vibration</string>
+    <string name="style_off_everywhere">Désactivé pour tout dans Design</string>
+    <string name="d_music_wave">Barres animées</string>
+    <string name="d_music_colors">Couleurs de la pochette</string>
+    <string name="d_call_running">Appels en cours</string>
+    <string name="d_call_opens">S’ouvrir en grand à la sonnerie</string>
+    <string name="d_call_opens_text">Désactivé : l’appel reste petit jusqu’à ce que vous touchiez l’île</string>
+    <string name="d_nav_drive">Voiture</string>
+    <string name="d_nav_transit">Bus et train</string>
+    <string name="d_nav_ride">Taxi</string>
+    <string name="d_nav_walk">À pied et à vélo</string>
+    <string name="d_live_progress">Téléchargements et progression</string>
+    <string name="d_live_other">Tout le reste en cours</string>
+    <string name="d_live_other_text">Livraisons, scores, entraînements</string>
+    <string name="d_torch_opens">S’ouvrir en grand à l’allumage</string>
+    <string name="d_charge_cable">Avec un câble</string>
+    <string name="d_charge_wireless">Sans fil</string>
+    <string name="d_charge_time">Temps restant</string>
+    <string name="d_low" formatted="false">À %d %%</string>
+    <string name="d_speaker">Enceintes</string>
+    <string name="d_watch">Montres</string>
+    <string name="d_car">Voitures</string>
+    <string name="d_net_lost">Connexion perdue</string>
+    <string name="d_net_back">Connexion rétablie</string>
+    <string name="d_pay_amount">Montant</string>
+    <string name="d_pay_amount_text">Désactivé : l’île indique seulement « Payé »</string>
+    <string name="d_note_picture">Photo de l’expéditeur</string>
+    <string name="d_note_text">Texte</string>
+    <string name="d_note_text_text">Désactivé : seulement l’expéditeur</string>
+    <string name="d_note_buttons">Boutons comme « Marquer comme lu »</string>
+    <string name="d_note_locked">Sur l’écran de verrouillage</string>
+    <string name="d_note_swipe">Balayer</string>
+    <string name="d_note_swipe_text">Balayer : elle reste jusqu’à ce que vous la balayiez</string>
+    <string name="style_3d_note">Désactivé : plus petite et sans boutons</string>
+    <string name="news_pages">Une page pour tout ce qui compte</string>
+    <string name="news_pages_text">Touchez les appels, la musique ou la recharge dans Activités et choisissez ce que vous voulez voir, et avec quel calme</string>
+    <string name="fix_3d">Correction d’un bug où des objets 3D apparaissaient encore dans l’île ouverte alors qu’ils étaient désactivés</string>
+    <string name="fix_wide">Correction d’un bug où les alertes fines couvraient presque toute la barre d’état</string>
 </resources>

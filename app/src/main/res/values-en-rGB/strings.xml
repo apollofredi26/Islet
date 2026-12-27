@@ -40,4 +40,8 @@
     <string name="demo_amount">£8.40</string>
     <string name="demo_file">Holiday.mp4</string>
     <string name="status_off_text">Turn on ‘Show island’ to see it and the examples.</string>
+    <string name="rest_hidden">The empty island is turned off under Activities, Behaviour.</string>
+    <string name="torch_off">Turn off torch</string>
+    <string name="news_torch">A button for the torch</string>
+    <string name="d_music_colors">Colours of the cover</string>
 </resources>

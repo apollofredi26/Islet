@@ -115,6 +115,10 @@ data class TimerActivity(
         else -> formatElapsed(now - baseWallTime)
     }
 
+    /** Counted down to the end, or paused there. */
+    fun over(now: Long = System.currentTimeMillis()): Boolean = countDown &&
+        if (running) baseWallTime <= now else staticText == null || staticText.startsWith("-") || clockMillis(staticText) == 0L
+
     /** What the island showed [before] fills in what the app leaves out. */
     fun after(before: LiveActivity?, now: Long = System.currentTimeMillis()): TimerActivity = when {
         before !is TimerActivity || before.key != key || before.countDown != countDown -> this
@@ -402,6 +406,11 @@ data class AlertEntry(val alert: IslandAlert, val id: Long)
 
 /** Some app is using the microphone or the camera right now. */
 data class PrivacyState(val microphone: Boolean = false, val camera: Boolean = false)
+
+enum class NetKind { None, Wifi, Mobile }
+
+/** What the empty island can tell. [minute] is the wall clock time of the last full minute, 0 = nobody asked yet. */
+data class PhoneStatus(val level: Int = 80, val charging: Boolean = false, val net: NetKind = NetKind.Wifi, val bars: Int = 4, val minute: Long = 0L)
 
 /** Gemini is on screen. [listening] = the microphone is in use for it. */
 data class GeminiState(val listening: Boolean = false)

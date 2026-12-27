@@ -37,6 +37,10 @@ The accessibility service draws the island in a window of its own type, so it li
 5. 3D objects, which may leave the island
 6. Text and buttons
 
+## What may be shown
+
+Every activity belongs to a topic such as calls or charging. A topic has parts, like the amount of a payment, and looks: light, light along the edge, 3D and vibration. Settings only remember what is turned **off**, so something new is always on at first. `core/Topic.kt` takes away what isn't wanted before a scene is picked, so no view has to ask by itself.
+
 ## 3D without models
 
 There isn't a single model file. Every object is a formula: a signed distance field that a shader walks through for each pixel, with light, reflections and shadow. Road, tunnel and torch beam work the same way. This needs Android 13. Older versions get icons and simple gradients.

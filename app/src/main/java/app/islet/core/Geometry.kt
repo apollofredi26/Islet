@@ -8,6 +8,7 @@ import android.view.Display
 import android.view.Surface
 import app.islet.data.IslandSettings
 import app.islet.data.IslandStyle
+import app.islet.data.RestInfo
 import app.islet.data.UnlockLook
 import kotlin.math.abs
 import kotlin.math.max
@@ -89,7 +90,49 @@ data class IslandMetrics(
     /** Alerts open into a stage with a 3D object instead of staying pill-shaped. */
     val bigAlerts: Boolean = true,
     val unlockLook: UnlockLook = UnlockLook.Hologram,
-) {
+    /** See [app.islet.data.IslandSettings.restSize]. */
+    val restSize: Float = 1f,
+    val restLeft: RestInfo = RestInfo.None,
+    val restRight: RestInfo = RestInfo.None,
+    override val off: Set<String> = emptySet(),
+) : Choices {
+    /** How [scene] looks if someone wants it calmer than the rest. */
+    fun of(scene: IslandScene): IslandMetrics = of(scene.topic)
+
+    fun of(topic: Topic?): IslandMetrics = if (!bigAlerts || on(topic, Style.Big)) this else copy(bigAlerts = false)
+
+    /** The smallest island there is: a round one that just covers the camera. It grows out of it and disappears into it. */
+    val dot: ShapeSpec
+        get() {
+            val c = camera
+            val size = (if (c == null) baseHeight * 0.62f else 2f * max(abs(c.x) + c.halfWidth, c.halfHeight) + 2f * DOT_RIM).coerceIn(12f, baseHeight)
+            return ShapeSpec(size, size, size / 2f, ((c?.y ?: (baseHeight / 2f)) - size / 2f).coerceIn(0f, baseHeight - size))
+        }
+
+    /** From the middle to where content may begin (dp): the real hole of this phone and a gap that grows with it. */
+    val cameraReach: Float get() = camera?.let { abs(it.x) + it.halfWidth + (it.halfWidth * 0.5f).coerceIn(6f, 12f) } ?: 4f
+
+    /** Black between the end of the empty island and what stands in it (dp). */
+    val restMargin: Float get() = max(9f, baseHeight * 0.30f)
+
+    /** The empty island. With the time or the battery in it, it needs room for them. */
+    val rest: ShapeSpec
+        get() {
+            val h = baseHeight
+            if (restLeft != RestInfo.None || restRight != RestInfo.None) {
+                // Margin, the widest of the two, a gap, the hole – and the same again on the other side.
+                val content = max(restLeft.room, restRight.room) * (h / SMALL_HEIGHT).coerceAtMost(1f)
+                val w = min(max(baseWidth, 2f * (restMargin + content + cameraReach)), expandedWidth)
+                return ShapeSpec(w, h, h / 2f)
+            }
+            if (restSize >= 1f) return ShapeSpec(min(baseWidth + 2f * 0.98f * h * (restSize - 1f).coerceAtMost(1f), expandedWidth), h, h / 2f)
+            val d = dot
+            val t = restSize.coerceAtLeast(0f)
+            val height = d.h + (h - d.h) * t
+            val middle = d.drop + d.h / 2f
+            return ShapeSpec(d.w + (baseWidth - d.w) * t, height, height / 2f, (middle + (h / 2f - middle) * t - height / 2f).coerceIn(0f, h - height))
+        }
+
     /**
      * How far a tall layout whose first content starts [contentTop] dp below the island edge
      * has to move down so it clears the camera hole by [CAMERA_GAP].
@@ -113,6 +156,12 @@ data class IslandMetrics(
         const val HEIGHT_MM = 6.2f
         const val TOP_MM = 1.8f
         const val CAMERA_GAP = 3f
+
+        /** Black around the camera when the island is as small as it gets (dp). */
+        const val DOT_RIM = 2.5f
+
+        /** Below this height (dp) the content of the small island shrinks along with it. */
+        const val SMALL_HEIGHT = 36f
 
         /** Further from the middle than this share of the screen, the camera counts as being in a corner. */
         const val CORNER = 0.12f
@@ -156,7 +205,7 @@ data class IslandMetrics(
                     halfHeight = info.cutoutHeightDp / 2f,
                 )
             } else null
-            return IslandMetrics(info.screenWidthDp, w, h, top, offsetX, s.style, camBottom, s.contentNudge, camera, s.bigAlerts, s.unlockLook)
+            return IslandMetrics(info.screenWidthDp, w, h, top, offsetX, s.style, camBottom, s.contentNudge, camera, s.bigAlerts, s.unlockLook, s.restSize, s.restLeft, s.restRight, s.off)
         }
     }
 }

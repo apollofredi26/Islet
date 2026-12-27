@@ -3,6 +3,9 @@ package app.islet.overlay
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import app.islet.core.CallActivity
+import app.islet.core.CameraHole
+import app.islet.core.Style
+import app.islet.core.topic
 import app.islet.core.TravelMode
 import app.islet.core.AlertEntry
 import app.islet.data.UnlockLook
@@ -66,7 +69,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -95,6 +97,7 @@ import app.islet.core.UnlockStage
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -147,7 +150,11 @@ fun IslandSurface(
         LocalDensity provides Density(LocalDensity.current.density, 1f),
         LocalLayoutDirection provides LayoutDirection.Ltr,
         LocalFestive provides (festive ?: rememberFestive(scene)),
-    ) { IslandDrawing(scene, metrics, motion, modifier, applyHorizontalOffset, interactive, outline, holdForGemini, lights, privacy, callbacks) }
+        LocalChoices provides metrics,
+    ) {
+        // Every topic can be calmer than the rest.
+        IslandDrawing(scene, metrics.of(scene), motion, modifier, applyHorizontalOffset, interactive, outline, holdForGemini, lights && metrics.on(scene.topic, Style.Light), privacy, callbacks, metrics)
+    }
 }
 
 @Composable
@@ -163,6 +170,8 @@ private fun IslandDrawing(
     lights: Boolean,
     privacy: PrivacyState,
     callbacks: IslandCallbacks,
+    /** Without what only counts for [scene]. */
+    general: IslandMetrics,
 ) {
     // ---- Unlock choreography ----------------------------------------------------------------------
     // pinch narrower → drop into the square → (scan / success) → height folds up → width returns.
@@ -203,7 +212,12 @@ private fun IslandDrawing(
         val w = metrics.baseWidth * if (thrown) 1f else HERO_PINCH
         ShapeSpec(w, metrics.baseHeight, metrics.baseHeight / 2f)
     } else {
-        IslandLayout.main(scene, metrics)
+        IslandLayout.main(scene, metrics).let { s ->
+            // The dots for microphone and camera stand next to the hole, so a very small island makes room for them.
+            val dots = if (scene is IslandScene.Idle) (if (privacy.microphone) 1 else 0) + (if (privacy.camera) 1 else 0) else 0
+            val hole = metrics.camera
+            if (dots == 0 || hole == null) s else s.copy(w = max(s.w, 2f * (abs(hole.x) + hole.halfWidth + 6f + 9f * dots)))
+        }
     }
     val lastArea = remember { FloatArray(1) { target.w * target.h } }
     val expanding = target.w * target.h >= lastArea[0] - 0.5f
@@ -239,9 +253,16 @@ private fun IslandDrawing(
         }
     }
 
-    val wState = animateFloatAsState(target.w, wSpec, label = "w")
+    val wSpring = animateFloatAsState(target.w, wSpec, label = "w")
+    // A spring that swings past the smallest island must not uncover the camera.
+    val wState = remember(wSpring, metrics) { derivedStateOf { max(wSpring.value, IslandStretch.minWidth(metrics.camera)) } }
     val hState = animateFloatAsState(target.h, hSpec, label = "h")
     val rState = animateFloatAsState(target.r, rSpec, label = "r")
+    // Moves together with the height, so a small island stays around the camera on its way.
+    val dropState = animateFloatAsState(target.drop, hSpec, label = "drop")
+    val top: () -> Float = { metrics.top + dropState.value.coerceAtLeast(0f) }
+    // The hole as seen from the upper edge of the island.
+    val hole: () -> CameraHole? = { metrics.camera?.let { c -> dropState.value.let { d -> if (d <= 0f) c else c.copy(y = c.y - d) } } }
 
     // ---- Morph blur ------------------------------------------------------------------------------
     // While the island grows or shrinks it blurs slightly, proportional to how fast its outline
@@ -270,8 +291,10 @@ private fun IslandDrawing(
     }
 
     val hidden = scene is IslandScene.Hidden
-    val alphaState = animateFloatAsState(if (hidden) 0f else 1f, tween(motion.ms(if (hidden) 180 else 280)), label = "alpha")
-    val hiddenScale = animateFloatAsState(if (hidden) 0.82f else 1f, motion.expand(), label = "hiddenScale")
+    // It closes like an eye: into the camera first, and only then it is gone. The way out is the same.
+    val alphaState = animateFloatAsState(
+        if (hidden) 0f else 1f, if (hidden) tween(motion.ms(130), delayMillis = motion.ms(HIDE_AFTER_MS)) else tween(motion.ms(90)), label = "alpha",
+    )
 
     val scope = rememberCoroutineScope()
     val press = remember { PressFeedback(scope) }
@@ -362,10 +385,11 @@ private fun IslandDrawing(
 
     // Pill and bubbles in one colour, every edge moved outwards by [grow] px.
     val drawShapes: DrawScope.(Color, Float) -> Unit = { color, grow ->
-        val top = metrics.top.dp.toPx()
+        val top = top().dp.toPx()
+        val hole = hole()
         val baseX = size.width / 2f + xOffsetDp.dp.toPx()
         val cx = baseX + shift()
-        val hDp = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, metrics.camera))
+        val hDp = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, hole))
         val w = wState.value.dp.toPx()
         val h = hDp.dp.toPx()
         val r = min(rState.value.dp.toPx(), min(w, h) / 2f) + grow
@@ -374,7 +398,7 @@ private fun IslandDrawing(
             if (p == Offset.Zero) {
                 drawRoundRect(color, Offset(cx - w / 2f - grow, top - grow), Size(w + 2f * grow, h + 2f * grow), CornerRadius(r, r))
             } else {
-                val s = IslandStretch.shape(wState.value, hDp, rState.value, p.x, p.y, metrics.camera)
+                val s = IslandStretch.shape(wState.value, hDp, rState.value, p.x, p.y, hole)
                 fun corner(c: StretchedShape.Radius) = CornerRadius(c.x.dp.toPx() + grow, c.y.dp.toPx() + grow)
                 pullPath.reset()
                 pullPath.addRoundRect(
@@ -411,9 +435,6 @@ private fun IslandDrawing(
         Box(
             modifier.graphicsLayer {
                 alpha = alphaState.value
-                scaleX = hiddenScale.value
-                scaleY = hiddenScale.value
-                transformOrigin = TransformOrigin(0.5f, 0f)
             }
         ) {
             if (festive.decor) SnowFall(scene, Modifier.fillMaxSize())
@@ -423,7 +444,7 @@ private fun IslandDrawing(
                 val scale = pressState.value
                 val centre = Offset(
                     size.width / 2f + xOffsetDp.dp.toPx() + shift(),
-                    (metrics.top + hState.value / 2f).dp.toPx(),
+                    (top() + hState.value / 2f).dp.toPx(),
                 )
                 val r = min(rState.value, min(wState.value, hState.value) / 2f)
                 halo.drawLight(this, centre, wState.value / 2f * scale, hState.value / 2f * scale, r * scale)
@@ -454,12 +475,13 @@ private fun IslandDrawing(
                         val placeable = measurable.measure(Constraints.fixed(w, h))
                         layout(constraints.maxWidth, constraints.maxHeight) {
                             val x = (constraints.maxWidth - w) / 2f + xOffsetDp.dp.toPx() + shift()
-                            placeable.place(x.roundToInt(), metrics.top.dp.roundToPx())
+                            placeable.place(x.roundToInt(), top().dp.roundToPx())
                         }
                     }
             // Drawn on the moving shape itself so it always reaches the edge.
             val misty = when (scene) {
                 is IslandScene.Expanded -> scene.primary.let { it !is FlashlightActivity && (it !is NavigationActivity || it.mode == TravelMode.Walk) }
+                is IslandScene.TurnOff -> true
                 is IslandScene.Alert -> scene.entry.alert.let { it is NotificationAlert || (metrics.bigAlerts && it !is UnlockAlert) }
                 else -> false
             }
@@ -473,18 +495,20 @@ private fun IslandDrawing(
                     }
                 ) {
                     val call = (scene as? IslandScene.Expanded)?.primary as? CallActivity
-                    if (call != null) CallBackdrop(call, Modifier.fillMaxSize()) else FlowBackground(Modifier.fillMaxSize())
+                    if (call != null && metrics.bigAlerts) CallBackdrop(call, Modifier.fillMaxSize()) else FlowBackground(Modifier.fillMaxSize())
                 }
             }
 
             // ---- Snow and lights of the season -----------------------------------------------------
-            if (festive.decor) IslandDecor(scene, Modifier.fillMaxSize()) {
-                val h = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, metrics.camera))
+            // Around a bare camera there is no room for it.
+            if (festive.decor && (scene !is IslandScene.Idle || target.w > DECOR_LEAST)) IslandDecor(scene, Modifier.fillMaxSize()) {
+                val hole = hole()
+                val h = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, hole))
                 val p = pull.value
                 val cx = size.width / 2f + xOffsetDp.dp.toPx() + shift()
-                val top = metrics.top.dp.toPx()
+                val top = top().dp.toPx()
                 val k = pressState.value
-                val s = IslandStretch.shape(wState.value, h, rState.value, p.x, p.y, metrics.camera)
+                val s = IslandStretch.shape(wState.value, h, rState.value, p.x, p.y, hole)
                 val mid = top + h.dp.toPx() / 2f
                 val rect = Rect(cx + s.left.dp.toPx() * k, mid + (top + s.top.dp.toPx() - mid) * k, cx + s.right.dp.toPx() * k, mid + (top + s.bottom.dp.toPx() - mid) * k)
                 fun corner(c: StretchedShape.Radius) = Size((c.x.dp.toPx() * k).coerceIn(1f, rect.width / 2f), (c.y.dp.toPx() * k).coerceIn(1f, max(rect.height, 1f)))
@@ -497,9 +521,9 @@ private fun IslandDrawing(
                 owner = scene.contentKey(),
                 modifier = Modifier.fillMaxSize(),
                 island = {
-                    val h = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, metrics.camera))
+                    val h = max(hState.value, IslandStretch.minHeight(metrics.baseHeight, hole()))
                     heroRect[0] = stageWidth[0] / 2f + xOffsetDp * density.density + density.shift()
-                    heroRect[1] = metrics.top * density.density
+                    heroRect[1] = top() * density.density
                     heroRect[2] = wState.value * density.density
                     heroRect[3] = h * density.density
                     heroRect[4] = openShape.w * density.density
@@ -627,7 +651,9 @@ private fun IslandDrawing(
                         transitionSpec = { tween(motion.ms(230)) },
                         label = "content-blur",
                     ) { state -> if (state == EnterExitState.Visible) 0f else 16f }
-                    val spec = IslandLayout.contentSize(s, metrics)
+                    // What leaves keeps its own look until it is gone.
+                    val own = general.of(s)
+                    val spec = IslandLayout.contentSize(s, own)
                     // Unlock content is anchored to the top edge: while the square folds up it is
                     // cut off from below instead of sliding along with the shrinking shape.
                     val anchorTop = s is IslandScene.Alert && s.entry.alert is UnlockAlert
@@ -644,7 +670,8 @@ private fun IslandDrawing(
                             LocalHeroStage provides heroes,
                             LocalHeroOwner provides s.contentKey(),
                             LocalEntranceDelay provides if (heroKey != null) HeroTiming.CONTENT else 0,
-                        ) { SceneContent(s, metrics, spec.w) }
+                            LocalPlain provides !own.bigAlerts,
+                        ) { SceneContent(s, own, spec.w) }
                     }
                 }
             }
@@ -685,7 +712,7 @@ private fun IslandDrawing(
                             layout(constraints.maxWidth, constraints.maxHeight) {
                                 placeable.place(
                                     (cx - bs / 2f).roundToInt(),
-                                    (metrics.top.dp.toPx() + h / 2f - bs / 2f).roundToInt(),
+                                    (top().dp.toPx() + h / 2f - bs / 2f).roundToInt(),
                                 )
                             }
                         }
@@ -705,7 +732,7 @@ private fun IslandDrawing(
                             )
                         }
                 ) {
-                    MinimalContent(shown)
+                    CompositionLocalProvider(LocalPlain provides !general.of(shown.topic).bigAlerts) { MinimalContent(shown) }
                 }
             }
         }
@@ -715,6 +742,12 @@ private fun IslandDrawing(
 /** Width the pill breathes in to before it throws an object, and how far it is pulled along (dp). */
 private const val HERO_PINCH = 0.84f
 private const val HERO_RECOIL = 24f
+
+/** The island has almost reached the camera when it starts to fade (ms). */
+private const val HIDE_AFTER_MS = 240
+
+/** Narrowest empty island (dp) that carries snow and lights. */
+private const val DECOR_LEAST = 64f
 
 /** How long a finger rests before the light starts to build up; Halo.CHARGE_SECONDS later it ignites. */
 private const val HOLD_BEFORE_CHARGE_MS = 230L

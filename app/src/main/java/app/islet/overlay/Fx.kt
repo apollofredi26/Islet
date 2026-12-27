@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import app.islet.overlay.halo.LocalHalo
 import kotlinx.coroutines.delay
@@ -106,6 +108,20 @@ fun RollingText(text: String, style: TextStyle, color: Color, modifier: Modifier
                 ) { Text(it.toString(), style = style, color = color, maxLines = 1, softWrap = false) }
             }
         }
+    }
+}
+
+/** The size of [style], or as much smaller as it takes for [text] to fit into [width]. Counting digits don't change it. */
+@Composable
+fun fittingStyle(text: String, style: TextStyle, width: Dp): TextStyle {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    // Every digit is measured by itself, just like RollingText shows them.
+    val shape = text.map { if (it.isDigit()) '0' else it }.joinToString("")
+    return remember(shape, style, width, density) {
+        val needed = shape.toSet().associateWith { c -> measurer.measure(c.toString(), style).size.width }.let { w -> shape.sumOf { w.getValue(it) } }
+        val room = with(density) { width.toPx() }
+        if (needed <= room || room <= 0f) style else (style.fontSize * (room / needed * 0.985f)).let { style.copy(fontSize = it, lineHeight = it * 1.08f) }
     }
 }
 

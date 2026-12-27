@@ -191,7 +191,7 @@
     <string name="effect_big_text_flat">提示会展开显示。3D 物体需要 Android 13。关闭后提示保持细长。</string>
     <string name="unlock_look_flat">全息效果需要 Android 13。</string>
     <string name="effect_big">大型 3D 提示</string>
-    <string name="effect_big_text">3D 物体会从小岛中跃出。关闭后，提示保持纤细。</string>
+    <string name="effect_big_text">3D 物体会从小岛中跃出。关闭后为小提示和简单图标。</string>
     <string name="outline">轮廓</string>
     <string name="outline_gray">灰色轮廓</string>
     <string name="outline_footer">一条细线让小岛在黑色背景上清晰可见，在浅色背景上则几乎看不出来。</string>
@@ -406,9 +406,6 @@
     <string name="christmas_objects_text">圣诞雪橇、蜡烛、雪景球、礼物和圣诞帽。1 月 3 日后自动恢复原样。</string>
     <string name="christmas_decor">积雪和彩灯</string>
     <string name="christmas_decor_text">装饰小岛，每次提示时飘雪</string>
-    <string name="christmas_title">圣诞快乐！</string>
-    <string name="christmas_intro">Islet %1$s 为您的小岛换上节日装扮，均可自由开关。</string>
-    <string name="demo_gift">节日照片</string>
     <string name="news_french">新增法语</string>
     <string name="news_french_text">Islet 会跟随手机的语言，现在也能读懂法语通知。</string>
     <string name="fix_sleep">修复了唤醒手机后熄屏期间的提示一次性全部弹出的问题，例如勿扰和铃声</string>
@@ -418,4 +415,90 @@
     <string name="fix_stopwatch">修复了部分时钟应用正在运行的秒表不在小岛中显示的问题</string>
     <string name="fix_arrival">修复了行程有时将出发时间显示为到达时间的问题</string>
     <string name="fix_online">修复了未提示断网却提示网络已恢复的问题</string>
+
+    <!-- Version 0.7: empty island, apps, flashlight -->
+    <string name="rest_section">空闲的小岛</string>
+    <string name="rest_size">大小</string>
+    <string name="rest_size_value">%1$d × %2$d dp</string>
+    <string name="rest_left">摄像头左侧</string>
+    <string name="rest_right">摄像头右侧</string>
+    <string name="info_none">无</string>
+    <string name="info_time">时间</string>
+    <string name="info_battery">电量</string>
+    <string name="info_internet">网络</string>
+    <string name="rest_footer">滑到最左侧时，小岛只有摄像头大小，有事情发生时才会变大。显示时间、电量或网络时需要完整大小。</string>
+    <string name="rest_hidden">空闲小岛已在“活动”的“行为”中关闭。</string>
+    <string name="media_away">在音乐应用中让位</string>
+    <string name="media_away_text">音乐应用显示在屏幕上时，小岛不显示音乐</string>
+    <string name="apps">小岛中的应用</string>
+    <string name="apps_text">关闭个别应用</string>
+    <string name="apps_count" formatted="false">已关闭 %d 个</string>
+    <string name="apps_choose">选择</string>
+    <string name="apps_intro">在此关闭的应用不会出现在小岛中：没有音乐、进度或通知。也可以直接长按展开的小岛。</string>
+    <string name="apps_search">搜索</string>
+    <string name="apps_seen">曾出现在小岛中</string>
+    <string name="apps_all">所有应用</string>
+    <string name="apps_nothing">未找到应用</string>
+    <string name="turn_off_ask">不再显示在小岛中？</string>
+    <string name="turn_off_yes" formatted="false">关闭 %s</string>
+    <string name="turn_off_no">保留</string>
+    <string name="torch_off">关闭手电筒</string>
+    <string name="torch_off_short">关闭</string>
+    <string name="news_apps_text">长按展开的小岛即可关闭其中的应用</string>
+    <string name="news_torch">手电筒按钮</string>
+    <string name="news_torch_text">手电筒现在立在按钮上，小岛中还有新图标</string>
+    <string name="news_close">收回摄像头</string>
+    <string name="news_close_text">关闭空闲小岛后，一切都会从摄像头中弹出并收回</string>
+    <string name="fix_long_timer">修复了超过一小时的计时器在展开的小岛中缺少最后一位数字的问题</string>
+    <string name="fix_missed">修复了错过的计时器以 0:00 停留在小岛中的问题</string>
+    <string name="fix_downloads">修复了部分应用（例如下载管理器）的下载不显示的问题</string>
+    <string name="fix_bold">修复了系统开启粗体字时文字粗细不均的问题，例如在三星手机上</string>
+
+    <!-- Version 0.7: details of every activity -->
+    <string name="pay_done">已支付</string>
+    <string name="page_shows">显示内容</string>
+    <string name="page_looks">外观</string>
+    <string name="back">返回</string>
+    <string name="style_3d">3D 物体</string>
+    <string name="style_3d_alert">关闭后：小提示，不比音乐更宽</string>
+    <string name="style_3d_call">关闭后：只有头像、姓名和按钮的小卡片</string>
+    <string name="style_3d_panel">关闭后：简单图标</string>
+    <string name="style_buzz">振动</string>
+    <string name="style_off_everywhere">已在“设计”中全部关闭</string>
+    <string name="d_music_wave">跳动的音条</string>
+    <string name="d_music_colors">封面的颜色</string>
+    <string name="d_call_running">进行中的通话</string>
+    <string name="d_call_opens">来电时展开</string>
+    <string name="d_call_opens_text">关闭后：点按小岛前来电保持小巧</string>
+    <string name="d_nav_drive">驾车</string>
+    <string name="d_nav_transit">公交和地铁</string>
+    <string name="d_nav_ride">出租车</string>
+    <string name="d_nav_walk">步行和骑行</string>
+    <string name="d_live_progress">下载和进度</string>
+    <string name="d_live_other">其他正在进行的内容</string>
+    <string name="d_live_other_text">外卖、比分、锻炼</string>
+    <string name="d_torch_opens">打开时展开</string>
+    <string name="d_charge_cable">有线充电</string>
+    <string name="d_charge_wireless">无线充电</string>
+    <string name="d_charge_time">剩余时间</string>
+    <string name="d_low" formatted="false">%d%% 时</string>
+    <string name="d_speaker">扬声器</string>
+    <string name="d_watch">手表</string>
+    <string name="d_car">汽车</string>
+    <string name="d_net_lost">断开连接</string>
+    <string name="d_net_back">恢复连接</string>
+    <string name="d_pay_amount">金额</string>
+    <string name="d_pay_amount_text">关闭后：小岛只显示“已支付”</string>
+    <string name="d_note_picture">发送者头像</string>
+    <string name="d_note_text">内容</string>
+    <string name="d_note_text_text">关闭后：只显示发送者</string>
+    <string name="d_note_buttons">按钮，例如“标为已读”</string>
+    <string name="d_note_locked">在锁定屏幕上</string>
+    <string name="d_note_swipe">滑走</string>
+    <string name="d_note_swipe_text">滑走：一直显示，直到您将其滑走</string>
+    <string name="style_3d_note">关闭后：更小且没有按钮</string>
+    <string name="news_pages">主要项目都有专属页面</string>
+    <string name="news_pages_text">在“活动”中点按通话、音乐或充电，选择显示内容和安静程度</string>
+    <string name="fix_3d">修复了关闭 3D 后展开的小岛仍显示 3D 物体的问题</string>
+    <string name="fix_wide">修复了细长提示几乎遮住整个状态栏的问题</string>
 </resources>

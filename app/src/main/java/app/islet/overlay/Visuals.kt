@@ -80,10 +80,10 @@ fun rememberElapsed(periodMs: Long = 250L): Long {
 
 /** Animated level meter, tinted with the artwork colour. Bars settle into dots when paused. */
 @Composable
-fun Waveform(color: Color, playing: Boolean, modifier: Modifier = Modifier, bars: Int = 6, second: Color? = null) {
+fun Waveform(color: Color, playing: Boolean, modifier: Modifier = Modifier, bars: Int = 6, second: Color? = null, moving: Boolean = true) {
     val time = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(playing) {
-        if (!playing) return@LaunchedEffect
+    LaunchedEffect(playing, moving) {
+        if (!playing || !moving) return@LaunchedEffect
         val offset = time.floatValue
         val start = withFrameNanos { it }
         while (true) {
@@ -239,6 +239,7 @@ fun CircleAction(
     tint: Color,
     modifier: Modifier = Modifier,
     size: Dp = 46.dp,
+    label: String? = null,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -256,6 +257,6 @@ fun CircleAction(
             .clickable(interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.5f))
+        Icon(icon, label, tint = tint, modifier = Modifier.size(size * 0.5f))
     }
 }

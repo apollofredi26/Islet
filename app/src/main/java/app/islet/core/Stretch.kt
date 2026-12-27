@@ -142,6 +142,9 @@ object IslandStretch {
     fun minHeight(restHeight: Float, camera: CameraHole?): Float =
         if (camera == null) 0f else min(restHeight, camera.y + camera.halfHeight + CAMERA_MARGIN / 2f)
 
+    /** The same for its width. */
+    fun minWidth(camera: CameraHole?): Float = if (camera == null) 0f else 2f * (abs(camera.x) + camera.halfWidth) + CAMERA_MARGIN
+
     private fun smooth(t: Float): Float {
         val c = t.coerceIn(0f, 1f)
         return c * c * (3f - 2f * c)

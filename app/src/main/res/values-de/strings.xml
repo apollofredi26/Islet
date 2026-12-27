@@ -191,7 +191,7 @@
     <string name="effect_big_text_flat">Hinweise gehen groß auf. Die 3D-Objekte brauchen Android 13. Aus: Hinweise bleiben schmal.</string>
     <string name="unlock_look_flat">Das Hologramm braucht Android 13.</string>
     <string name="effect_big">Große 3D-Hinweise</string>
-    <string name="effect_big_text">Objekte springen aus der Insel heraus. Aus: Hinweise bleiben schmal.</string>
+    <string name="effect_big_text">Objekte springen aus der Insel heraus. Aus: kleine Hinweise und überall einfache Symbole.</string>
     <string name="outline">Kontur</string>
     <string name="outline_gray">Graue Kontur</string>
     <string name="outline_footer">Eine feine Linie hebt die Insel von schwarzem Hintergrund ab. Auf hellem Hintergrund fällt sie nicht auf.</string>
@@ -406,9 +406,6 @@
     <string name="christmas_objects_text">Schlitten, Kerze, Schneekugel, Geschenke und Mützen. Bis zum 3. Januar, danach ist alles wieder normal.</string>
     <string name="christmas_decor">Schnee und Lichterkette</string>
     <string name="christmas_decor_text">An der Insel, dazu Schneefall bei jedem Hinweis</string>
-    <string name="christmas_title">Frohe Weihnachten!</string>
-    <string name="christmas_intro">Islet %1$s schmückt deine Insel. Alles ist freiwillig.</string>
-    <string name="demo_gift">Weihnachtsfotos</string>
     <string name="news_french">Jetzt auch auf Französisch</string>
     <string name="news_french_text">Islet richtet sich nach der Sprache deines Handys und versteht jetzt auch französische Benachrichtigungen.</string>
     <string name="fix_sleep">Fehler behoben, bei dem nach dem Aufwecken alle Hinweise auf einmal kamen, zum Beispiel „Nicht stören“ und Lautlos</string>
@@ -418,4 +415,90 @@
     <string name="fix_stopwatch">Fehler behoben, bei dem die laufende Stoppuhr mancher Uhr-Apps nicht in der Insel aufgetaucht ist</string>
     <string name="fix_arrival">Fehler behoben, bei dem Fahrten manchmal die Abfahrtszeit als Ankunftszeit gezeigt haben</string>
     <string name="fix_online">Fehler behoben, bei dem „wieder online“ kam, obwohl der Ausfall nie zu sehen war</string>
+
+    <!-- Version 0.7: empty island, apps, flashlight -->
+    <string name="rest_section">Leere Insel</string>
+    <string name="rest_size">Größe</string>
+    <string name="rest_size_value">%1$d × %2$d dp</string>
+    <string name="rest_left">Links neben der Kamera</string>
+    <string name="rest_right">Rechts neben der Kamera</string>
+    <string name="info_none">Nichts</string>
+    <string name="info_time">Uhrzeit</string>
+    <string name="info_battery">Akku</string>
+    <string name="info_internet">Internet</string>
+    <string name="rest_footer">Ganz links ist sie nur so groß wie deine Kamera und wächst, sobald etwas passiert. Mit Uhrzeit, Akku oder Internet darin braucht sie ihre volle Größe.</string>
+    <string name="rest_hidden">Die leere Insel ist unter Aktivitäten, Verhalten ausgeschaltet.</string>
+    <string name="media_away">In der Musik-App Platz machen</string>
+    <string name="media_away_text">Keine Musik in der Insel, solange ihre App auf dem Bildschirm ist</string>
+    <string name="apps">Apps in der Insel</string>
+    <string name="apps_text">Einzelne Apps ausschalten</string>
+    <string name="apps_count" formatted="false">%d ausgeschaltet</string>
+    <string name="apps_choose">Auswählen</string>
+    <string name="apps_intro">Was du hier ausschaltest, erscheint nie in der Insel: keine Musik, kein Fortschritt, keine Benachrichtigungen. Oder halte einfach die offene Insel gedrückt.</string>
+    <string name="apps_search">Suchen</string>
+    <string name="apps_seen">Schon in der Insel gewesen</string>
+    <string name="apps_all">Alle Apps</string>
+    <string name="apps_nothing">Keine App gefunden</string>
+    <string name="turn_off_ask">Nicht mehr in der Insel zeigen?</string>
+    <string name="turn_off_yes" formatted="false">%s ausschalten</string>
+    <string name="turn_off_no">Behalten</string>
+    <string name="torch_off">Taschenlampe ausschalten</string>
+    <string name="torch_off_short">Ausschalten</string>
+    <string name="news_apps_text">Halte die offene Insel gedrückt, um die App darin auszuschalten</string>
+    <string name="news_torch">Ein Knopf für die Taschenlampe</string>
+    <string name="news_torch_text">Sie steht jetzt in ihrem Schalter, dazu gibt es ein neues Symbol in der kleinen Insel</string>
+    <string name="news_close">Zurück in die Kamera</string>
+    <string name="news_close_text">Ohne leere Insel springt jetzt alles aus der Kamera heraus und wieder hinein</string>
+    <string name="fix_long_timer">Fehler behoben, bei dem Timer über einer Stunde in der offenen Insel die letzte Ziffer verloren haben</string>
+    <string name="fix_missed">Fehler behoben, bei dem ein verpasster Timer mit 0:00 in der Insel stehen geblieben ist</string>
+    <string name="fix_downloads">Fehler behoben, bei dem Downloads mancher Apps nicht angezeigt wurden, zum Beispiel von Download-Managern</string>
+    <string name="fix_bold">Fehler behoben, bei dem Texte ungleichmäßig aussahen, wenn im System die fette Schrift eingeschaltet ist, zum Beispiel auf Samsung-Handys</string>
+
+    <!-- Version 0.7: details of every activity -->
+    <string name="pay_done">Bezahlt</string>
+    <string name="page_shows">Was gezeigt wird</string>
+    <string name="page_looks">Wie es aussieht</string>
+    <string name="back">Zurück</string>
+    <string name="style_3d">3D-Objekte</string>
+    <string name="style_3d_alert">Aus: ein kleiner Hinweis, nicht breiter als bei Musik</string>
+    <string name="style_3d_call">Aus: eine kleine Karte mit Bild, Namen und Knöpfen</string>
+    <string name="style_3d_panel">Aus: einfache Symbole</string>
+    <string name="style_buzz">Vibration</string>
+    <string name="style_off_everywhere">Unter Design für alles ausgeschaltet</string>
+    <string name="d_music_wave">Bewegte Balken</string>
+    <string name="d_music_colors">Farben des Covers</string>
+    <string name="d_call_running">Laufende Anrufe</string>
+    <string name="d_call_opens">Beim Klingeln groß öffnen</string>
+    <string name="d_call_opens_text">Aus: der Anruf bleibt klein, bis du die Insel antippst</string>
+    <string name="d_nav_drive">Auto</string>
+    <string name="d_nav_transit">Bus und Bahn</string>
+    <string name="d_nav_ride">Taxi</string>
+    <string name="d_nav_walk">Zu Fuß und mit dem Rad</string>
+    <string name="d_live_progress">Downloads und Fortschritt</string>
+    <string name="d_live_other">Alles andere, was läuft</string>
+    <string name="d_live_other_text">Lieferungen, Spielstände, Training</string>
+    <string name="d_torch_opens">Beim Einschalten groß öffnen</string>
+    <string name="d_charge_cable">Mit Kabel</string>
+    <string name="d_charge_wireless">Kabellos</string>
+    <string name="d_charge_time">Restzeit</string>
+    <string name="d_low" formatted="false">Bei %d %%</string>
+    <string name="d_speaker">Lautsprecher</string>
+    <string name="d_watch">Uhren</string>
+    <string name="d_car">Autos</string>
+    <string name="d_net_lost">Verbindung weg</string>
+    <string name="d_net_back">Verbindung wieder da</string>
+    <string name="d_pay_amount">Betrag</string>
+    <string name="d_pay_amount_text">Aus: die Insel sagt nur „Bezahlt“</string>
+    <string name="d_note_picture">Bild des Absenders</string>
+    <string name="d_note_text">Text</string>
+    <string name="d_note_text_text">Aus: nur, von wem sie ist</string>
+    <string name="d_note_buttons">Knöpfe wie „Als gelesen markieren“</string>
+    <string name="d_note_locked">Auf dem Sperrbildschirm</string>
+    <string name="d_note_swipe">Wischen</string>
+    <string name="d_note_swipe_text">Wischen: sie bleibt, bis du sie wegwischst</string>
+    <string name="style_3d_note">Aus: kleiner und ohne Knöpfe</string>
+    <string name="news_pages">Eine Seite für alles Große</string>
+    <string name="news_pages_text">Tippe unter Aktivitäten auf Anrufe, Musik oder Laden und wähle, was du sehen willst und wie ruhig es sein soll</string>
+    <string name="fix_3d">Fehler behoben, bei dem in der offenen Insel trotzdem 3D-Objekte zu sehen waren, obwohl sie ausgeschaltet sind</string>
+    <string name="fix_wide">Fehler behoben, bei dem schmale Hinweise fast die ganze Statusleiste verdeckt haben</string>
 </resources>

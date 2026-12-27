@@ -69,10 +69,13 @@ abstract class RenderHarness {
 
     protected val wanted = System.getProperty("islet.shots").orEmpty().split(",").filter { it.isNotBlank() }
     protected val out = File("build/shots").apply { mkdirs() }
+    /** Draws the camera where it really is. */
+    protected var lens = false
+    protected val pixel = DeviceInfo(1080f / 2.625f, 2424f / 2.625f, 2.625f, 422f / 25.4f, 1080f / 2.625f / 2f, 34.5f, 32f, 32f)
     protected var stage by mutableStateOf<IslandScene>(IslandScene.Idle)
-    protected var metrics = IslandMetrics.compute(
+    protected var metrics by mutableStateOf(IslandMetrics.compute(
         DeviceInfo(1080f / 2.625f, 2424f / 2.625f, 2.625f, 422f / 25.4f, 1080f / 2.625f / 2f, 30f, 24f, 24f), IslandSettings(),
-    )
+    ))
 
     /** From the empty island into [scene]; one picture at each of [times] (ms after the change). */
     protected fun play(name: String, scene: IslandScene, vararg times: Long, light: Boolean = false, heightDp: Int = 340, privacy: PrivacyState = PrivacyState(), edge: Boolean = false) {
@@ -88,6 +91,14 @@ abstract class RenderHarness {
             ) {
                 if (edge) EdgeLight(lightFor(stage, true, app.islet.core.Season.isChristmas())?.takeIf { it.edge > 0f }, 40f, Modifier.fillMaxSize())
                 IslandSurface(stage, metrics, IslandMotion(), Modifier.fillMaxSize(), interactive = false, outline = 0.5f, privacy = privacy)
+                // The camera is not part of a screenshot. On the phone it hides whatever comes too close.
+                metrics.camera?.takeIf { lens }?.let { c ->
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val o = Offset(size.width / 2f + (metrics.offsetX + c.x) * density, (metrics.top + c.y) * density)
+                        drawCircle(Color(0xFF10131C), c.halfWidth * density, o)
+                        drawCircle(Color(0xFF3A4260), c.halfWidth * 0.45f * density, o)
+                    }
+                }
             }
         }
         rule.mainClock.advanceTimeBy(200)

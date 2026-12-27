@@ -11,12 +11,12 @@ import app.islet.R
  * wght 1–1000, wdth 25–151, ROND 0–100, opsz 1–144.
  */
 object Fonts {
-    private fun cut(weight: Int, width: Float, round: Float, opticalSize: Float?) = Font(
+    private fun cut(weight: Int, drawn: Int, width: Float, round: Float, opticalSize: Float?) = Font(
         resId = R.font.google_sans_flex,
         weight = FontWeight(weight),
         variationSettings = FontVariation.Settings(
             *listOfNotNull(
-                FontVariation.weight(weight),
+                FontVariation.weight(drawn),
                 FontVariation.width(width),
                 FontVariation.Setting("ROND", round),
                 opticalSize?.let { FontVariation.Setting("opsz", it) },
@@ -24,8 +24,15 @@ object Fonts {
         ),
     )
 
-    private fun family(width: Float, round: Float, weights: List<Int>, opticalSize: Float? = null) =
-        FontFamily(weights.map { cut(it, width, round, opticalSize) })
+    /**
+     * Who turns on bold text in the system adds 300 to every weight. Without a cut for that, Android takes the
+     * heaviest one there is and thickens some of them by itself, which looks uneven. So there is one for each,
+     * a little lighter than asked for, because the island has no room for more.
+     */
+    private fun family(width: Float, round: Float, weights: List<Int>, opticalSize: Float? = null): FontFamily {
+        val heaviest = weights.last()
+        return FontFamily(weights.map { cut(it, it, width, round, opticalSize) } + (heaviest + 100..1000 step 100).map { cut(it, it - 100, width, round, opticalSize) })
+    }
 
     /** Body copy: normal width, crisp terminals. */
     val Text = family(width = 100f, round = 0f, weights = listOf(400, 500, 600))

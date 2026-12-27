@@ -5,37 +5,31 @@
 **A living island around the front camera – for Android.**
 Built and tuned for the Pixel 10, in Material 3 Expressive.
 
-![Islet 0.6.Christmas: Santa's sleigh for airplane mode, a snow globe, a candle and presents, snow and lights on the island](docs/images/v0.6.Christmas/banner.png)
+![Islet 0.7, your island, your rules: the island as small as the camera, with the time and battery, as a small notification and as a large call](docs/images/v0.7/banner.png)
 
-[Download v0.6.Christmas](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.7](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.6.Christmas), not the finished app.** Expect rough edges.
+> **This is a preview (v0.7), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
 
-## 🎄 Merry Christmas
+## ✨ New in 0.7
 
-Turn on airplane mode and Santa takes off. The battery is a candle that burns down, wireless charging is a snow globe, received files are presents, and the island wears snow and a string of lights. From December 1 to January 3, after that everything looks as usual. Two switches under *Design* turn it off.
-
-<p align="center"><img src="docs/images/v0.6.Christmas/objects.png" alt="Snow globe with a string of lights, candle in a wreath, present, bell with a bow, moon with a hat"></p>
-
-Also new: **search for updates automatically**, [off until you turn it on](#updates), and Islet speaks **French**.
-
-## ✨ New in 0.6
-
-Built from your wishes on Reddit. The first two are off until you turn them on.
+Built from your wishes on Reddit and GitHub. This time you decide what the island looks like and who gets in.
 
 <p align="center">
-<img src="docs/images/v0.6/song.png" width="49%" alt="Opens on a new song: the island grows for a moment and shows what's playing">
-<img src="docs/images/v0.6/battery.png" width="49%" alt="Battery while charging: a small island with the percentage, and a large one with the time left, power and temperature">
-<img src="docs/images/v0.6/timing.png" width="49%" alt="Your own timing: the large view closes after 5, 9 or 15 seconds or never, a new song stays for 3, 4, 6 or 10 seconds">
-<img src="docs/images/v0.6/updates.png" width="49%" alt="Check for updates: a button opens the download page in the browser, with an optional reminder every three weeks">
+<img src="docs/images/v0.7/size.png" width="49%" alt="As small as your camera: three islands, from the size of the camera to one with the time and the battery">
+<img src="docs/images/v0.7/pages.png" width="49%" alt="A page for everything big: calls, music, navigation, charging and notifications, each with an arrow and a switch">
+<img src="docs/images/v0.7/calm.png" width="49%" alt="As calm as you like: the same call with 3D and light, and as a small card without">
+<img src="docs/images/v0.7/flashlight.png" width="49%" alt="Flashlight with an off button">
 </p>
 
-8 bugs are gone too, and **0.6.5** fixes play and pause in more music apps and hanging up from the island. Everything in detail: [changelog](CHANGELOG.md).
+You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too. Everything in detail: [changelog](CHANGELOG.md).
+
+🎄 Santa's sleigh, snow and lights stay until January 3, then everything looks as usual. Two switches under *Design* turn them off earlier.
 
 ## 🔒 Your data stays on your phone
 
@@ -44,7 +38,7 @@ Built from your wishes on Reddit. The first two are off until you turn them on.
 - **The internet stays off until you turn it on.** Only the search for updates uses it, only to ask GitHub for new versions. [One file](app/src/main/java/app/islet/update/Github.kt) does that, and a test makes sure that no other one can
 - No account, no analytics, no ads, no cloud
 - Notifications, calls, music and location are only used to draw the island and are never saved
-- Only your settings are stored – on the phone, and not in the cloud backup
+- Only your settings are stored, and which apps have been in the island – on the phone, and not in the cloud backup
 
 What each permission is for: [PRIVACY.md](PRIVACY.md)
 
@@ -61,10 +55,11 @@ What each permission is for: [PRIVACY.md](PRIVACY.md)
 | **Live updates** | Deliveries, rides, recordings – any ongoing notification with progress |
 | **Brief alerts** | Charging, wireless charging, low battery, headphones, silent, Do Not Disturb, airplane mode, internet, payments, unlock, notifications |
 | **Charging** | If you like, a small island with the battery level. Press it for time, power and temperature |
-| **Tools** | Flashlight with brightness and beam width, Quick Share, hotspot, screen recording |
+| **Empty island** | As small as your camera, or with the time, battery and internet in it. Or hidden until something happens |
+| **Tools** | Flashlight with brightness, beam width and off button, Quick Share, hotspot, screen recording |
 | **Gemini** | The island glows when the assistant opens – and calls it when you hold the empty island |
 
-Shape, size, position, speed, bounce and every effect can be adjusted in the app.
+Shape, size, position, speed, bounce and every effect can be adjusted in the app, and every big activity has a page of its own.
 None of the 3D objects and lights are images: they are computed live on the GPU with AGSL shaders.
 
 ![Six views of the island](docs/images/overview.png)

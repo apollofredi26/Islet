@@ -35,6 +35,7 @@ import app.islet.core.SoundNews
 import app.islet.core.UnlockAlert
 import app.islet.core.UnlockStage
 import app.islet.core.parcelableCompat
+import app.islet.core.Detail
 import app.islet.data.SettingsStore
 import java.util.function.Consumer
 
@@ -60,13 +61,16 @@ class SystemEventsMonitor(
         val state = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val plug = state?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
         val now = SystemClock.elapsedRealtime()
-        if (chargingShownAt == 0L || now - chargingShownAt > CHARGING_AGAIN_MS)
-            IslandHub.showAlert(ChargingAlert(batteryLevel(), wireless = plug == BatteryManager.BATTERY_PLUGGED_WIRELESS))
+        val wireless = plug == BatteryManager.BATTERY_PLUGGED_WIRELESS
+        if ((chargingShownAt == 0L || now - chargingShownAt > CHARGING_AGAIN_MS) && SettingsStore.current.on(if (wireless) Detail.ChargeWireless else Detail.ChargeCable))
+            IslandHub.showAlert(ChargingAlert(batteryLevel(), wireless = wireless))
         chargingShownAt = now
     }
 
     private val reportRinger = Runnable {
-        if (sound.ringerAlone(focusOn(), SystemClock.elapsedRealtime())) IslandHub.showAlert(RingerAlert(audio.ringerMode))
+        val mode = audio.ringerMode
+        val wanted = SettingsStore.current.on(when (mode) { AudioManager.RINGER_MODE_SILENT -> Detail.RingSilent; AudioManager.RINGER_MODE_VIBRATE -> Detail.RingVibrate; else -> Detail.RingLoud })
+        if (sound.ringerAlone(focusOn(), SystemClock.elapsedRealtime()) && wanted) IslandHub.showAlert(RingerAlert(mode))
     }
 
     private fun focusOn(): Boolean = notifications.currentInterruptionFilter.let {
@@ -263,7 +267,8 @@ class SystemEventsMonitor(
         val prev = lastLevel
         lastLevel = pct
         if (prev < 0 || plugged || !SettingsStore.current.lowBattery) return
-        if ((prev > 20 && pct <= 20) || (prev > 10 && pct <= 10)) {
+        val s = SettingsStore.current
+        if ((prev > 20 && pct <= 20 && s.on(Detail.Low20)) || (prev > 10 && pct <= 10 && s.on(Detail.Low10))) {
             IslandHub.showAlert(ChargingAlert(pct, low = true))
         }
     }
@@ -284,6 +289,14 @@ class SystemEventsMonitor(
                     else -> return // phones, laptops, keyboards… the original doesn't announce those either
                 }
             }
+            val wanted = when (type) {
+                BtDeviceType.Headphones -> Detail.SoundHeadphones
+                BtDeviceType.Speaker -> Detail.SoundSpeaker
+                BtDeviceType.Watch -> Detail.SoundWatch
+                BtDeviceType.Car -> Detail.SoundCar
+                BtDeviceType.Other -> null
+            }
+            if (wanted != null && !SettingsStore.current.on(wanted)) return
             val name = device.alias ?: device.name ?: Texts.get(R.string.bluetooth_device)
             IslandHub.showAlert(BluetoothAlert(device.address, name, type, readBatteryLevel(device)))
         } catch (_: SecurityException) {

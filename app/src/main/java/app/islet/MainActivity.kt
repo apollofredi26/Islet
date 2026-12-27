@@ -126,7 +126,7 @@ private fun IsletRoot() {
                 when (t) {
                     0 -> HomeScreen(status, running, metrics, motion, padding) { bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT) }
                     1 -> DesignScreen(device, metrics, motion, running, padding)
-                    else -> ActivitiesScreen(padding, locationAllowed = status.location) {
+                    else -> ActivitiesScreen(padding, metrics, motion, locationAllowed = status.location) {
                         locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     }
                 }

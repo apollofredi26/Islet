@@ -1,5 +1,12 @@
 package app.islet.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.alpha
 import android.os.Build
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,7 +90,7 @@ class GroupBuilder {
 }
 
 /** Expressive "connected" list: big outer corners, small inner corners, 2 dp gaps. */
-private fun groupShape(index: Int, count: Int): Shape {
+fun groupShape(index: Int, count: Int): Shape {
     val big = 24.dp
     val small = 5.dp
     return when {
@@ -140,26 +147,56 @@ fun SwitchRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.45f))
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.50f))
             }
         }
         Spacer(Modifier.width(12.dp))
-        val green = if (isSystemInDarkTheme()) SwitchGreenDark else SwitchGreenLight
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            thumbContent = if (checked) {
-                { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
-            } else null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = green,
-                checkedThumbColor = Color.White,
-                checkedIconColor = green,
-                checkedBorderColor = green,
-            ),
-        )
+        IsletSwitch(checked, enabled)
     }
+}
+
+/** Two things in one row: the switch turns it on, the rest opens a page with everything about it. */
+@Composable
+fun DetailSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, onOpen: () -> Unit, subtitle: String? = null, icon: ImageVector, iconColor: Color) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = title, role = Role.Button, onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(icon, iconColor)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp).size(22.dp))
+        }
+        VerticalDivider(Modifier.height(30.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Box(
+            Modifier.fillMaxHeight().toggleable(checked, role = Role.Switch, onValueChange = onChange).semantics { contentDescription = title }.padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) { IsletSwitch(checked) }
+    }
+}
+
+/** Only shows the state, the row around it takes the touches. */
+@Composable
+fun IsletSwitch(checked: Boolean, enabled: Boolean = true) {
+    val green = if (isSystemInDarkTheme()) SwitchGreenDark else SwitchGreenLight
+    Switch(
+        checked = checked,
+        onCheckedChange = null,
+        enabled = enabled,
+        thumbContent = if (checked) {
+            { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+        } else null,
+        colors = SwitchDefaults.colors(
+            checkedTrackColor = green,
+            checkedThumbColor = Color.White,
+            checkedIconColor = green,
+            checkedBorderColor = green,
+        ),
+    )
 }
 
 @Composable

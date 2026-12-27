@@ -57,6 +57,7 @@ import app.islet.BuildConfig
 import app.islet.R
 import app.islet.core.AlertEntry
 import app.islet.core.AppInfo
+import app.islet.data.RestInfo
 import app.islet.core.IslandColors
 import app.islet.core.IslandMetrics
 import app.islet.core.IslandScene
@@ -147,7 +148,7 @@ fun UpdateContent(
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
         FadingColumn(Modifier.weight(1f, fill = false)) {
             SheetTitle(stringResource(R.string.update_found, update.version), stringResource(R.string.update_found_text, BuildConfig.VERSION_NAME))
-            PlayedPreview(scenes, metrics, motion)
+            PlayedPreview(scenes.map { Triple(it.first, it.second, RestLook.Own) }, metrics, motion)
             if (update.features.isNotEmpty()) {
                 SectionLabel(stringResource(R.string.update_new))
                 SettingsGroup { row { NoteList(update.features, Icons.Rounded.AutoAwesome, MaterialTheme.colorScheme.primary) } }
@@ -214,7 +215,7 @@ internal fun FadingColumn(modifier: Modifier, content: @Composable ColumnScope.(
 }
 
 @Composable
-internal fun PlayedPreview(scenes: List<Pair<IslandScene, Long>>, metrics: IslandMetrics, motion: IslandMotion) {
+internal fun PlayedPreview(scenes: List<Triple<IslandScene, Long, RestLook>>, metrics: IslandMetrics, motion: IslandMotion, height: androidx.compose.ui.unit.Dp = 262.dp) {
     var index by remember(scenes) { mutableIntStateOf(0) }
     LaunchedEffect(scenes) {
         while (true) {
@@ -222,7 +223,12 @@ internal fun PlayedPreview(scenes: List<Pair<IslandScene, Long>>, metrics: Islan
             index = (index + 1) % scenes.size
         }
     }
-    PhonePreview(scenes[index].first, metrics, motion, virtualHeight = 262.dp)
+    val look = when (scenes[index].third) {
+        RestLook.Own -> metrics
+        RestLook.Dot -> metrics.copy(restSize = 0f, restLeft = RestInfo.None, restRight = RestInfo.None)
+        RestLook.Told -> metrics.copy(restLeft = RestInfo.Time, restRight = RestInfo.Battery)
+    }
+    PhonePreview(scenes[index].first, look, motion, virtualHeight = height)
 }
 
 @Composable

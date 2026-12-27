@@ -42,6 +42,10 @@ installs it on a phone connected by USB.
 | `SleepTest` | Nothing that happened while the display was off comes up afterwards, and one change gives one alert |
 | `TimerKeeperTest` | A running timer stays in the island, even if its notification disappears in the dark |
 | `TimerReadTest` | Timers and stopwatches of clock apps that write them down in their own way, such as Samsung's |
+| `ScenesTest` | Every single thing that can be turned off really stays away, apps included, and nothing else does |
+| `SmallIslandTest` | The empty island covers the camera in every size, and the time never touches it |
+| `DownloadsTest` | Progress of apps that write it down in their own way, such as download managers |
+| `BoldTextTest` | Even letters when bold text is turned on in the system |
 | `ChristmasTest` | Every Christmas object, and that they come and go with the calendar |
 | `CameraPlaceTest` | The island stays on the screen, wherever the phone has its camera |
 | `StretchTest` | The camera stays covered while the island stretches |

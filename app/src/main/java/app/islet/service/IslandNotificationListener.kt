@@ -50,7 +50,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import app.islet.core.LiveUpdateActivity
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 
@@ -66,6 +70,7 @@ class IslandNotificationListener : NotificationListenerService() {
     private val alertSignatures = HashMap<String, Int>()
 
     private var mediaJob: Job? = null
+    private var offJob: Job? = null
     private class Art(val key: String, val image: ImageBitmap?, val accent: Int, val palette: List<Int>)
 
     private var artCache: Art? = null
@@ -114,6 +119,9 @@ class IslandNotificationListener : NotificationListenerService() {
         // One that can't be read must not keep the others away.
         runCatching { activeNotifications }.getOrNull()?.forEach { sbn -> runCatching { handle(sbn, initial = true) } }
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(outputCallback, handler)
+        offJob?.cancel()
+        // Another player may be next in line when the music app is turned off, or on again.
+        offJob = scope.launch { SettingsStore.state.map { it.offApps }.distinctUntilChanged().drop(1).collect { refreshMedia() } }
     }
 
     override fun onListenerDisconnected() {
@@ -124,6 +132,7 @@ class IslandNotificationListener : NotificationListenerService() {
         sessions.clear()
         handler.removeCallbacks(hidePausedMedia)
         mediaJob?.cancel()
+        offJob?.cancel()
         getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(outputCallback)
         IslandHub.removeWhere { it.startsWith("n:") || it == MEDIA_KEY }
         requestRebind(component())
@@ -184,7 +193,10 @@ class IslandNotificationListener : NotificationListenerService() {
         player.remember(sbn)
         val activity = runCatching { NotificationParser.parse(this, sbn) }.getOrNull()
             .let { if (it is TimerActivity) it.after(IslandHub[it.key]) else it }
+            // The heading of a group with a bar of its own only counts if nothing in the group has one.
+            ?.takeUnless { it is LiveUpdateActivity && sbn.isHeading && hasMembers(sbn) }
         if (activity != null) {
+            SettingsStore.seen(activity.packageName)
             endTimers(timers.posted(activity))
             if (activity is TransferActivity) transfers[sbn.key] = activity
             if (activity is NavigationActivity) {
@@ -207,6 +219,7 @@ class IslandNotificationListener : NotificationListenerService() {
             announceTransfer(finished)
             return
         }
+        if (SettingsStore.current.isOff(sbn.packageName)) return
         if (!initial && SettingsStore.current.payments) {
             val open: (() -> Unit)? = sbn.notification?.contentIntent?.let { pi -> { Launch.pendingIntent(this, pi) } }
             val payment = Payments.parse(sbn.packageName, title, text, open)
@@ -219,8 +232,12 @@ class IslandNotificationListener : NotificationListenerService() {
         maybeAlert(sbn, initial)
     }
 
+    private val StatusBarNotification.isHeading: Boolean get() = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+
+    private fun hasMembers(heading: StatusBarNotification) = runCatching { activeNotifications }.getOrNull().orEmpty().any { it.groupKey == heading.groupKey && !it.isHeading }
+
     private fun announceTransfer(t: TransferActivity) {
-        if (SettingsStore.current.transfers) IslandHub.showAlert(TransferDoneAlert(t.text.ifEmpty { t.title }, t.incoming, t.open))
+        if (SettingsStore.current.transfers && !SettingsStore.current.isOff(t.packageName)) IslandHub.showAlert(TransferDoneAlert(t.text.ifEmpty { t.title }, t.incoming, t.open))
     }
 
     private fun maybeAlert(sbn: StatusBarNotification, initial: Boolean) {
@@ -246,6 +263,7 @@ class IslandNotificationListener : NotificationListenerService() {
         if (previous != null && n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0) return
         val pkg = sbn.packageName
         val appIcon = AppInfo.icon(this, pkg)
+        SettingsStore.seen(pkg)
         IslandHub.showNotification(
             NotificationAlert(
                 key = sbn.key,
@@ -300,7 +318,7 @@ class IslandNotificationListener : NotificationListenerService() {
         state?.state == PlaybackState.STATE_PLAYING || state?.state == PlaybackState.STATE_BUFFERING
 
     private fun refreshMedia() {
-        val controllers = sessions.values.map { it.first }
+        val controllers = sessions.values.map { it.first }.filterNot { SettingsStore.current.isOff(it.packageName) }
         val playing = controllers.firstOrNull { it.metadata != null && isPlaying(it.playbackState) }
         val candidate = playing ?: controllers
             .filter { it.metadata != null && it.playbackState?.state == PlaybackState.STATE_PAUSED }
@@ -354,6 +372,7 @@ class IslandNotificationListener : NotificationListenerService() {
             override fun seekTo(positionMs: Long) = c.transportControls.seekTo(positionMs)
         }
         val pkg = c.packageName
+        SettingsStore.seen(pkg)
         val build = { a: Art ->
             MediaActivity(
                 key = MEDIA_KEY,

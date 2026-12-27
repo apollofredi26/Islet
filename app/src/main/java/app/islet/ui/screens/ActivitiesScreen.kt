@@ -1,5 +1,19 @@
 package app.islet.ui.screens
 
+import app.islet.overlay.IslandMotion
+import app.islet.core.Topic
+import app.islet.core.IslandMetrics
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
+import androidx.activity.compose.BackHandler
 import app.islet.ui.components.FullEffects
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -7,13 +21,6 @@ import androidx.compose.material.icons.rounded.HourglassBottom
 import app.islet.R
 import androidx.compose.ui.res.stringResource
 import app.islet.data.UnlockLook
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material.icons.rounded.AirplanemodeActive
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.Mic
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -42,28 +49,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Face
-import androidx.compose.material.icons.rounded.FiberManualRecord
-import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.MusicOff
+import androidx.compose.material.icons.rounded.AppBlocking
+import androidx.compose.runtime.saveable.rememberSaveable
+import app.islet.ui.AppsSheet
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,13 +81,32 @@ import app.islet.ui.components.SettingsGroup
 import app.islet.ui.components.SwitchRow
 
 @Composable
-fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = false, onRequestLocation: () -> Unit = {}) {
+fun ActivitiesScreen(contentPadding: PaddingValues, metrics: IslandMetrics, motion: IslandMotion, locationAllowed: Boolean = false, page: Topic? = null, onRequestLocation: () -> Unit = {}) {
+    var open by rememberSaveable { mutableStateOf(page) }
+    // The list stays where it was while a page is open.
+    val list = rememberLazyListState()
+    BackHandler(open != null) { open = null }
+    AnimatedContent(
+        open,
+        transitionSpec = {
+            val side = if (targetState != null) 1 else -1
+            (slideInHorizontally(spring(0.9f, 420f)) { it * side / 5 } + fadeIn(tween(200, 50))) togetherWith (slideOutHorizontally(tween(200)) { -it * side / 8 } + fadeOut(tween(110)))
+        },
+        label = "topic",
+    ) { topic ->
+        if (topic == null) ActivityList(contentPadding, list) { open = it } else TopicPage(topic, metrics, motion, contentPadding, locationAllowed, onRequestLocation) { open = null }
+    }
+}
+
+@Composable
+private fun ActivityList(contentPadding: PaddingValues, state: LazyListState, onOpen: (Topic) -> Unit) {
     val s by SettingsStore.state.collectAsState()
     fun set(block: (IslandSettings) -> IslandSettings) = SettingsStore.update(block)
     var report by remember { mutableStateOf<String?>(null) }
     report?.let { text -> DiagnosticsDialog(text) { report = null } }
 
     LazyColumn(
+        state = state,
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
             top = contentPadding.calculateTopPadding(),
@@ -100,65 +115,19 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
     ) {
         item { LargeTitle(stringResource(R.string.tab_activities), stringResource(R.string.activities_subtitle)) }
 
+        item { SettingsGroup { row { AppsButtonRow(s) } } }
+
         item { SectionLabel(stringResource(R.string.live_activities)) }
         item {
             SettingsGroup {
-                row { SwitchRow(stringResource(R.string.gemini_glow), s.gemini, { v -> set { it.copy(gemini = v) } }, stringResource(R.string.gemini_glow_text), Icons.Rounded.AutoAwesome, Color(0xFF4B63FF)) }
-                row { SwitchRow(stringResource(R.string.music_podcasts), s.media, { v -> set { it.copy(media = v) } }, stringResource(R.string.music_podcasts_text), Icons.Rounded.MusicNote, Color(0xFFFF2D55)) }
-                row { SongPopupRow(s, ::set, enabled = s.media) }
-                row { SwitchRow(stringResource(R.string.clock_activities), s.timers, { v -> set { it.copy(timers = v) } }, stringResource(R.string.clock_activities_text), Icons.Rounded.Timer, Color(0xFFFF9500)) }
-                row { SwitchRow(stringResource(R.string.calls), s.calls, { v -> set { it.copy(calls = v) } }, stringResource(R.string.calls_text), Icons.Rounded.Call, Color(0xFF34C759)) }
-                row { SwitchRow(stringResource(R.string.navigation), s.navigation, { v -> set { it.copy(navigation = v) } }, stringResource(R.string.navigation_text), Icons.Rounded.Navigation, Color(0xFF0A84FF)) }
-                row {
-                    SwitchRow(
-                        stringResource(R.string.nav_speed), s.speed && locationAllowed,
-                        { v -> if (v && !locationAllowed) onRequestLocation() else set { it.copy(speed = v) } },
-                        stringResource(R.string.nav_speed_text), Icons.Rounded.Speed, Color(0xFF34C759), enabled = s.navigation,
-                    )
-                }
-                row { SwitchRow(stringResource(R.string.nav_popup), s.navigationPopup, { v -> set { it.copy(navigationPopup = v) } }, stringResource(R.string.nav_popup_text), Icons.Rounded.DirectionsCar, Color(0xFF5AC8FA), enabled = s.navigation) }
-                row { SwitchRow(stringResource(R.string.live_updates), s.liveUpdates, { v -> set { it.copy(liveUpdates = v) } }, stringResource(R.string.live_updates_text), Icons.Rounded.Update, Color(0xFF5856D6)) }
-                row { SwitchRow(stringResource(R.string.quick_share), s.transfers, { v -> set { it.copy(transfers = v) } }, stringResource(R.string.quick_share_text), Icons.Rounded.SwapVert, Color(0xFF3D9BFF)) }
-                row { SwitchRow(stringResource(R.string.hotspot), s.hotspot, { v -> set { it.copy(hotspot = v) } }, stringResource(R.string.hotspot_text), Icons.Rounded.WifiTethering, Color(0xFF2FB98D)) }
+                LiveTopics.forEach { topic -> row { TopicSwitch(topic, s, onOpen) } }
                 row { ChargingIslandRow(s, ::set) }
-                row { SwitchRow(stringResource(R.string.flashlight), s.flashlight, { v -> set { it.copy(flashlight = v) } }, stringResource(R.string.flashlight_text), Icons.Rounded.FlashlightOn, Color(0xFF8E8E93)) }
-                row { SwitchRow(stringResource(R.string.screen_recording), s.screenRecording, { v -> set { it.copy(screenRecording = v) } }, stringResource(R.string.screen_recording_text), Icons.Rounded.FiberManualRecord, Color(0xFFFF3B30)) }
             }
         }
 
         item { SectionLabel(stringResource(R.string.short_alerts)) }
         item {
-            SettingsGroup {
-                row { SwitchRow(stringResource(R.string.charging), s.charging, { v -> set { it.copy(charging = v) } }, stringResource(R.string.charging_text), Icons.Rounded.BatteryChargingFull, Color(0xFF34C759)) }
-                row { SwitchRow(stringResource(R.string.battery_low), s.lowBattery, { v -> set { it.copy(lowBattery = v) } }, stringResource(R.string.battery_low_text), Icons.Rounded.BatteryAlert, Color(0xFFFF3B30)) }
-                row { SwitchRow(stringResource(R.string.ringer), s.ringer, { v -> set { it.copy(ringer = v) } }, stringResource(R.string.ringer_text), Icons.Rounded.NotificationsOff, Color(0xFFFF3B30)) }
-                row { SwitchRow(stringResource(R.string.dnd), s.focus, { v -> set { it.copy(focus = v) } }, null, Icons.Rounded.DarkMode, Color(0xFF5856D6)) }
-                row { SwitchRow(stringResource(R.string.bluetooth_audio), s.bluetooth, { v -> set { it.copy(bluetooth = v) } }, stringResource(R.string.bluetooth_audio_text), Icons.Rounded.Bluetooth, Color(0xFF0A84FF)) }
-                row { SwitchRow(stringResource(R.string.airplane_mode), s.airplane, { v -> set { it.copy(airplane = v) } }, null, Icons.Rounded.AirplanemodeActive, Color(0xFFFF9500)) }
-                row { SwitchRow(stringResource(R.string.internet), s.network, { v -> set { it.copy(network = v) } }, stringResource(R.string.internet_text), Icons.Rounded.Wifi, Color(0xFF0A84FF)) }
-                row { SwitchRow(stringResource(R.string.payment), s.payments, { v -> set { it.copy(payments = v) } }, stringResource(R.string.payment_text), Icons.Rounded.CreditCard, Color(0xFF5C5CE6)) }
-                row { SwitchRow(stringResource(R.string.unlock), s.unlock, { v -> set { it.copy(unlock = v) } }, stringResource(R.string.unlock_text), Icons.Rounded.LockOpen, Color(0xFF636366)) }
-                if (s.unlock) row {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        ActionRowHeader(stringResource(R.string.unlock_look), Icons.Rounded.LockOpen, Color(0xFF4CC97A))
-                        ConnectedChoice(
-                            options = listOf(UnlockLook.Hologram to stringResource(R.string.unlock_hologram), UnlockLook.Rings to stringResource(R.string.unlock_rings)),
-                            selected = if (FullEffects) s.unlockLook else UnlockLook.Rings,
-                            onSelect = { v -> if (FullEffects) set { it.copy(unlockLook = v) } },
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                        if (!FullEffects) Text(stringResource(R.string.unlock_look_flat), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
-                    }
-                }
-                row {
-                    SwitchRow(
-                        stringResource(R.string.face_scan), s.faceScan, { v -> set { it.copy(faceScan = v) } },
-                        stringResource(R.string.face_scan_text), Icons.Rounded.Face, Color(0xFF34C759),
-                        enabled = s.unlock,
-                    )
-                }
-                row { SwitchRow(stringResource(R.string.notifications), s.notifications, { v -> set { it.copy(notifications = v) } }, stringResource(R.string.notifications_text), Icons.Rounded.Notifications, Color(0xFFFF3B30)) }
-            }
+            SettingsGroup { AlertTopics.forEach { topic -> row { TopicSwitch(topic, s, onOpen) } } }
         }
         item { SectionFooter(stringResource(R.string.notifications_footer)) }
 
@@ -177,19 +146,7 @@ fun ActivitiesScreen(contentPadding: PaddingValues, locationAllowed: Boolean = f
                     }
                 }
                 row { OpenTimeRow(s, ::set) }
-                row {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        ActionRowHeader(stringResource(R.string.hide_paused), Icons.Rounded.PauseCircle, Color(0xFFFF2D55))
-                        ConnectedChoice(
-                            options = listOf(10 to stringResource(R.string.seconds_short, 10), 30 to stringResource(R.string.seconds_short, 30), 120 to stringResource(R.string.minutes_short, 2), 0 to stringResource(R.string.never)),
-                            selected = s.pausedMediaTimeout,
-                            onSelect = { v -> set { it.copy(pausedMediaTimeout = v) } },
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                    }
-                }
                 row { SwitchRow(stringResource(R.string.privacy_dots), s.privacyDots, { v -> set { it.copy(privacyDots = v) } }, stringResource(R.string.privacy_dots_text), Icons.Rounded.Mic, Color(0xFFFF9F0A)) }
-                row { SwitchRow(stringResource(R.string.hold_gemini), s.holdForGemini, { v -> set { it.copy(holdForGemini = v) } }, stringResource(R.string.hold_gemini_text), Icons.Rounded.AutoAwesome, Color(0xFF7B5CFF)) }
                 row { SwitchRow(stringResource(R.string.show_idle), s.showIdle, { v -> set { it.copy(showIdle = v) } }, stringResource(R.string.show_idle_text), Icons.Rounded.RadioButtonUnchecked, Color(0xFF1C1C1E)) }
                 row { SwitchRow(stringResource(R.string.on_lockscreen), s.showOnLockscreen, { v -> set { it.copy(showOnLockscreen = v) } }, null, Icons.Rounded.ScreenLockPortrait, Color(0xFF636366)) }
                 row { SwitchRow(stringResource(R.string.hide_landscape), s.hideInLandscape, { v -> set { it.copy(hideInLandscape = v) } }, null, Icons.Rounded.ScreenRotation, Color(0xFFFF9500)) }
@@ -260,6 +217,45 @@ internal fun SongPopupRow(s: IslandSettings, set: ((IslandSettings) -> IslandSet
 }
 
 @Composable
+internal fun MediaAwayRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit, enabled: Boolean = true) =
+    SwitchRow(stringResource(R.string.media_away), s.mediaAway, { v -> set { it.copy(mediaAway = v) } }, stringResource(R.string.media_away_text), Icons.Rounded.MusicOff, Color(0xFFFF2D55), enabled = enabled)
+
+@Composable
+internal fun HidePausedRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit) = Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    ActionRowHeader(stringResource(R.string.hide_paused), Icons.Rounded.PauseCircle, Color(0xFFFF2D55))
+    ConnectedChoice(
+        options = listOf(10 to stringResource(R.string.seconds_short, 10), 30 to stringResource(R.string.seconds_short, 30), 120 to stringResource(R.string.minutes_short, 2), 0 to stringResource(R.string.never)),
+        selected = s.pausedMediaTimeout,
+        onSelect = { v -> set { it.copy(pausedMediaTimeout = v) } },
+        modifier = Modifier.padding(top = 12.dp),
+    )
+}
+
+@Composable
+internal fun UnlockLookRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit, enabled: Boolean) = Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    ActionRowHeader(stringResource(R.string.unlock_look), Icons.Rounded.LockOpen, Color(0xFF4CC97A))
+    ConnectedChoice(
+        options = listOf(UnlockLook.Hologram to stringResource(R.string.unlock_hologram), UnlockLook.Rings to stringResource(R.string.unlock_rings)),
+        selected = if (FullEffects) s.unlockLook else UnlockLook.Rings,
+        onSelect = { v -> if (FullEffects && enabled) set { it.copy(unlockLook = v) } },
+        modifier = Modifier.padding(top = 12.dp),
+    )
+    if (!FullEffects) Text(stringResource(R.string.unlock_look_flat), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+}
+
+/** Opens the list of apps. */
+@Composable
+internal fun AppsButtonRow(s: IslandSettings, text: String? = null) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    ActionRow(
+        title = stringResource(R.string.apps),
+        subtitle = text ?: if (s.offApps.isEmpty()) stringResource(R.string.apps_text) else stringResource(R.string.apps_count, s.offApps.size),
+        icon = Icons.Rounded.AppBlocking, iconColor = Color(0xFF5856D6),
+    ) { FilledTonalButton(onClick = { open = true }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.apps_choose)) } }
+    if (open) AppsSheet { open = false }
+}
+
+@Composable
 internal fun ChargingIslandRow(s: IslandSettings, set: ((IslandSettings) -> IslandSettings) -> Unit) =
     SwitchRow(stringResource(R.string.charging_island), s.chargingIsland, { v -> set { it.copy(chargingIsland = v) } }, stringResource(R.string.charging_island_text), Icons.Rounded.BatteryChargingFull, Color(0xFF34C759))
 
@@ -312,7 +308,7 @@ private fun DiagnosticsDialog(text: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ActionRowHeader(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
+internal fun ActionRowHeader(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
     androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         IconBadge(icon, color)
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 14.dp))

@@ -1,7 +1,15 @@
 package app.islet.overlay
 
 import android.os.SystemClock
+import app.islet.core.AppChoice
+import app.islet.core.Detail
+import app.islet.core.Style
+import app.islet.core.topic
+import app.islet.core.AppInfo
 import app.islet.core.CallActivity
+import app.islet.core.LiveUpdateActivity
+import app.islet.core.TimerActivity
+import app.islet.core.TransferActivity
 import app.islet.core.ChargingActivity
 import app.islet.core.MediaActivity
 import app.islet.core.TrackSense
@@ -105,7 +113,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
     private val owner = OverlayLifecycleOwner()
     private val visualRoot = FrameLayout(service)
     private val touchView = TouchProxyView(service, visualRoot)
-    private val ui = MutableStateFlow(UiFlags())
+    private val ui = MutableStateFlow(UiFlags(front = IslandHub.frontPackage))
     private val device = MutableStateFlow(DeviceInfo.from(service))
     private var statusBarSeen = false
     private var autoCollapseJob: Job? = null
@@ -114,7 +122,9 @@ class IslandOverlayController(private val service: AccessibilityService) {
     private var lastStops: Int? = null
 
     /** App whose window is in front, as far as its name was seen. */
-    var frontPackage: String? = null
+    var frontPackage: String?
+        get() = ui.value.front
+        set(value) = ui.update { it.copy(front = value) }
     private val tracks = TrackSense()
 
     /** The player is open because a new song started, not because someone opened it. */
@@ -210,7 +220,26 @@ class IslandOverlayController(private val service: AccessibilityService) {
         private fun opensApp(a: LiveActivity) = SettingsStore.current.tapAction == TapAction.OpenApp && a.open != null && a !is CallActivity
 
         override fun onLongPress(scene: IslandScene) {
-            if (scene is IslandScene.Compact) expand(scene.primary)
+            when (scene) {
+                is IslandScene.Compact -> expand(scene.primary)
+                is IslandScene.Expanded -> askTurnOff(scene.primary)
+                is IslandScene.Alert -> (scene.entry.alert as? NotificationAlert)?.packageName?.let {
+                    IslandHub.dismissAlert()
+                    askTurnOff(it)
+                }
+                else -> Unit
+            }
+        }
+
+        override fun onTurnOff(app: AppChoice?) {
+            Haptics.press(service)
+            if (app != null) {
+                SettingsStore.update { it.copy(offApps = it.offApps + app.packageName) }
+                collapse()
+            } else {
+                ui.update { it.copy(turnOff = null) }
+                scheduleAutoCollapse()
+            }
         }
 
         override fun onBubbleTap(activity: LiveActivity) {
@@ -247,6 +276,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
                 }
                 is IslandScene.Alert -> IslandHub.dismissAlert()
                 is IslandScene.Gemini -> onGeminiDismissed()
+                is IslandScene.TurnOff -> collapse()
                 IslandScene.Idle -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
                 else -> Unit
             }
@@ -286,7 +316,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
             onInsets(insets)
             insets
         }
-        touchView.onOutsideTouch = { if (ui.value.expandedKey != null) collapse() }
+        touchView.onOutsideTouch = { if (ui.value.expandedKey != null || ui.value.turnOff != null) collapse() }
 
         visualParams.height = visualHeightPx(metrics.value)
         wm.addView(visualRoot, visualParams)
@@ -338,7 +368,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
                 // The street opens when the drive begins and again shortly before every turn.
                 val nav = acts.values.firstNotNullOfOrNull { it as? NavigationActivity }
                 val meters = nav?.meters
-                if (nav != null && SettingsStore.current.navigationPopup && (SettingsStore.current.navigation || nav.key.startsWith("demo:"))) {
+                if (nav != null && SettingsStore.current.navigationPopup && nav.enabledIn(SettingsStore.current)) {
                     // On foot – or while that is still open – nothing opens by itself.
                     val shows = nav.mode == TravelMode.Drive || nav.mode == TravelMode.Transit || nav.mode == TravelMode.Ride
                     val before = lastMeters
@@ -360,7 +390,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
                 // Turning the flashlight on opens the beam panel for a moment, then it settles.
                 val torch = acts.values.firstOrNull { it is FlashlightActivity && it.key !in known }
                 known = acts.keys
-                if (torch != null && (SettingsStore.current.flashlight || torch.key.startsWith("demo:"))) {
+                if (torch != null && torch.enabledIn(SettingsStore.current) && SettingsStore.current.on(Detail.TorchOpens)) {
                     expand(torch, autoCollapseMs = 4_500)
                 }
             }
@@ -376,12 +406,12 @@ class IslandOverlayController(private val service: AccessibilityService) {
     private suspend fun runEdgeLight() {
         if (Build.VERSION.SDK_INT < 33) return
         combine(scene, SettingsStore.state) { sc, s ->
-            val style = if (s.edgeLight) lightFor(sc, s.lights, s.christmas && Season.isChristmas())?.takeIf { it.edge > 0f } else null
+            val style = if (s.edgeLight && s.on(sc.topic, Style.Edge)) lightFor(sc, s.lights && s.on(sc.topic, Style.Light), s.christmas && Season.isChristmas())?.takeIf { it.edge > 0f } else null
             val unlock = (sc as? IslandScene.Alert)?.entry?.alert as? UnlockAlert
             style to when {
                 // The run around the display starts when the padlock springs open.
                 unlock != null -> if (s.unlockLook == UnlockLook.Rings) 0L else if (unlock.direct) UNLOCK_PINCH_MS + 310L else 530L
-                s.bigAlerts && (sc is IslandScene.Alert || sc is IslandScene.Expanded) -> HeroTiming.LAUNCH.toLong()
+                s.big(sc.topic) && (sc is IslandScene.Alert || sc is IslandScene.Expanded) -> HeroTiming.LAUNCH.toLong()
                 else -> 0L
             }
         }.distinctUntilChangedBy { it.first?.key }.collectLatest { (style, wait) ->
@@ -444,7 +474,7 @@ class IslandOverlayController(private val service: AccessibilityService) {
 
     fun onConfigurationChanged(config: Configuration) {
         device.value = DeviceInfo.from(service)
-        ui.update { it.copy(landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE) }
+        ui.update { it.copy(turnOff = null, landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE) }
         if (attached) {
             layoutTouchWindow(scene.value, metrics.value)
             runCatching { wm.updateViewLayout(touchView, touchParams) }
@@ -489,7 +519,19 @@ class IslandOverlayController(private val service: AccessibilityService) {
     fun collapse() {
         autoCollapseJob?.cancel()
         openForSong = false
-        ui.update { it.copy(expandedKey = null) }
+        ui.update { it.copy(expandedKey = null, turnOff = null) }
+    }
+
+    /** Calls and alarms can't be turned off by accident, and what belongs to the phone itself has a switch of its own. */
+    private fun askTurnOff(a: LiveActivity) {
+        if (a is MediaActivity || a is NavigationActivity || a is LiveUpdateActivity || a is TimerActivity || a is TransferActivity) a.packageName?.let(::askTurnOff)
+    }
+
+    private fun askTurnOff(packageName: String) {
+        if (packageName == service.packageName) return
+        Haptics.heavy(service)
+        ui.update { it.copy(turnOff = AppChoice(packageName, AppInfo.label(service, packageName), AppInfo.icon(service, packageName))) }
+        scheduleAutoCollapse()
     }
 
     /** 0 = stays open until it is closed by hand. */

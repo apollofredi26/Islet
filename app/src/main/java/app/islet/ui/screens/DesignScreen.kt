@@ -67,7 +67,13 @@ import app.islet.core.IslandScene
 import app.islet.core.Season
 import app.islet.ui.ChristmasDecorRow
 import app.islet.ui.ChristmasRow
+import app.islet.data.IslandSettings
 import app.islet.data.IslandStyle
+import app.islet.data.RestInfo
+import app.islet.ui.components.IconBadge
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.AlignHorizontalLeft
+import androidx.compose.material.icons.rounded.AlignHorizontalRight
 import app.islet.data.SettingsStore
 import app.islet.demo.Demo
 import app.islet.overlay.IslandMotion
@@ -198,17 +204,27 @@ fun DesignScreen(
         item {
             SettingsGroup {
                 row {
-                    SliderRow(stringResource(R.string.width), "${metrics.baseWidth.roundToInt()} dp", s.widthDelta, -40f..60f,
+                    SliderRow(stringResource(R.string.width), "${metrics.baseWidth.roundToInt()} dp", s.widthDelta, -90f..60f,
                         { v -> SettingsStore.update { it.copy(widthDelta = v.roundToInt().toFloat()) } },
                         icon = Icons.Rounded.WidthNormal, iconColor = Color(0xFF007AFF))
                 }
                 row {
-                    SliderRow(stringResource(R.string.height), "${metrics.baseHeight.roundToInt()} dp", s.heightDelta, -10f..16f,
+                    SliderRow(stringResource(R.string.height), "${metrics.baseHeight.roundToInt()} dp", s.heightDelta, -18f..16f,
                         { v -> SettingsStore.update { it.copy(heightDelta = v.roundToInt().toFloat()) } },
                         icon = Icons.Rounded.Height, iconColor = Color(0xFF5856D6))
                 }
             }
         }
+
+        item { SectionLabel(stringResource(R.string.rest_section)) }
+        item {
+            SettingsGroup {
+                row { RestSizeRow(s, metrics) { previewMode = 0 } }
+                row { RestInfoRow(s, left = true) { previewMode = 0 } }
+                row { RestInfoRow(s, left = false) { previewMode = 0 } }
+            }
+        }
+        item { SectionFooter(stringResource(if (s.showIdle) R.string.rest_footer else R.string.rest_hidden)) }
 
         item { SectionLabel(stringResource(R.string.position)) }
         item {
@@ -288,6 +304,42 @@ fun DesignScreen(
                 }
             }
         }
+    }
+}
+
+/** From a ring around the camera up to the width of an island with something in it. Also part of the "What's new" page. */
+@Composable
+internal fun RestSizeRow(s: IslandSettings, metrics: IslandMetrics, onTouch: () -> Unit = {}) {
+    val plain = s.restLeft == RestInfo.None && s.restRight == RestInfo.None
+    val rest = metrics.rest
+    SliderRow(
+        stringResource(R.string.rest_size), stringResource(R.string.rest_size_value, rest.w.roundToInt(), rest.h.roundToInt()), if (plain) s.restSize else 1f, 0f..2f,
+        { v ->
+            onTouch()
+            SettingsStore.update { it.copy(restSize = (v * 20).roundToInt() / 20f) }
+        },
+        icon = Icons.Rounded.RadioButtonUnchecked, iconColor = Color(0xFF1C1C1E), enabled = s.showIdle && plain,
+    )
+}
+
+@Composable
+internal fun RestInfoRow(s: IslandSettings, left: Boolean, onTouch: () -> Unit = {}) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(if (left) Icons.Rounded.AlignHorizontalLeft else Icons.Rounded.AlignHorizontalRight, Color(0xFF0A84FF))
+            Spacer(Modifier.width(14.dp))
+            Text(stringResource(if (left) R.string.rest_left else R.string.rest_right), style = MaterialTheme.typography.bodyLarge)
+        }
+        ConnectedChoice(
+            options = listOf(RestInfo.None to R.string.info_none, RestInfo.Time to R.string.info_time, RestInfo.Battery to R.string.info_battery, RestInfo.Internet to R.string.info_internet)
+                .map { (info, name) -> info to stringResource(name) },
+            selected = if (left) s.restLeft else s.restRight,
+            onSelect = { v ->
+                onTouch()
+                SettingsStore.update { if (left) it.copy(restLeft = v) else it.copy(restRight = v) }
+            },
+            modifier = Modifier.padding(top = 12.dp),
+        )
     }
 }
 

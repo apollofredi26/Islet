@@ -147,8 +147,8 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
         app.islet.data.SettingsStore.update { it.copy(updateVersion = BuildConfig.VERSION_CODE, updateLookedAt = System.currentTimeMillis() - app.islet.ui.Updates.EVERY_MS - 1_000) }
         page("page5-reminder", 760) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     }
-    @Test fun news() = page("page4-news", 800) { WhatsNewContent(metrics, IslandMotion(), seen = 2) {} }
-    @Test fun newsSinceFirstVersion() = page("page4-news-all", 1900) { WhatsNewContent(metrics, IslandMotion(), seen = 0) {} }
+    @Test fun news() = page("page4-news", 1650) { WhatsNewContent(metrics, IslandMotion(), seen = 4) {} }
+    @Test fun newsSinceFirstVersion() = page("page4-news-all", 3000) { WhatsNewContent(metrics, IslandMotion(), seen = 0) {} }
     private val update = app.islet.update.Update(
         "0.8", listOf("**Song title** in the small island", "**Flashlight button** in the large view"),
         listOf("Fixed a bug where the island stayed open", "Fixed a bug where the timer jumped"), "", 1, null,
@@ -156,12 +156,20 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
     @Test fun updatePage() = page("page6-update", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Ready, metrics, IslandMotion(), {}, {}, {}, {}) }
     @Test fun updateLoading() = page("page6-update-loading", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Loading(0.43f), metrics, IslandMotion(), {}, {}, {}, {}) }
     @Test fun updateAsking() = page("page6-update-asking", 900) { app.islet.ui.UpdateContent(update, app.islet.update.Step.Asking, metrics, IslandMotion(), {}, {}, {}, {}) }
-    @Test fun christmasNews() { app.islet.core.Season.today = { java.time.LocalDate.of(2026, 12, 24) }; page("page4-news-christmas", 1100) { WhatsNewContent(metrics, IslandMotion(), seen = 2) {} } }
+    @Test fun newsSinceTheLastFixes() = page("page4-news-065", 2100) { WhatsNewContent(metrics, IslandMotion(), seen = 2) {} }
+    private fun topic(topic: app.islet.core.Topic, height: Int) = page("page8-${topic.name}", height) { ActivitiesScreen(PaddingValues(), metrics, IslandMotion(), page = topic) }
+    @Test fun topicCalls() = topic(app.islet.core.Topic.Calls, 1050)
+    @Test fun topicMessages() = topic(app.islet.core.Topic.Messages, 1400)
+    @Test fun topicCharging() = topic(app.islet.core.Topic.Charging, 1450)
+    @Test fun apps() = page("page7-apps", 900) {
+        val names = listOf("Spotify", "Google Maps", "1DM", "Calendar", "Camera", "Chrome", "Gmail", "Photos", "WhatsApp")
+        app.islet.ui.AppsContent(names.map { app.islet.ui.InstalledApp("x.$it", it) }, listOf("x.Spotify", "x.1DM"), app.islet.data.IslandSettings(offApps = setOf("x.1DM", "x.Chrome")))
+    }
     @Test fun home() = page("page1-home", 2700) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
-    @Test fun design() = page("page2-design", 2700) {
+    @Test fun design() = page("page2-design", 3300) {
         DesignScreen(DeviceInfo(411f, 923f, 2.625f, 16f, 205.7f, 30f, 24f, 24f), metrics, IslandMotion(), true, PaddingValues())
     }
-    @Test fun activities() = page("page3-activities", 3700) { ActivitiesScreen(PaddingValues(), locationAllowed = true) {} }
+    @Test fun activities() = page("page3-activities", 4000) { ActivitiesScreen(PaddingValues(), metrics, IslandMotion(), locationAllowed = true) {} }
 }
 
 @Config(sdk = [36], qualifiers = "en-rUS-$SCREEN") class EnglishUsRenderTest : LanguageRenderTest("en-US")

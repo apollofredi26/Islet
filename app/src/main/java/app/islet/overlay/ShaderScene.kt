@@ -2,6 +2,8 @@ package app.islet.overlay
 
 import android.graphics.RuntimeShader
 import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Offset
@@ -9,6 +11,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
+
+/** The scene of [source], or null where nobody wants to see it. */
+@Composable
+fun rememberScene(source: String): ShaderScene? = if (LocalPlain.current) null else remember(source) { ShaderScene.create(source) }
 
 /** A full-panel scene drawn by one shader. Null where runtime shaders don't exist – panels then stay black. */
 class ShaderScene private constructor(private val program: Any) {

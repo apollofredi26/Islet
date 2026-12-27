@@ -131,7 +131,7 @@ internal fun Hero(
     pose: Pose.(time: Float) -> Unit,
 ) {
     val stage = LocalHeroStage.current
-    if (stage == null || ModelPrograms.get(model) == null) {
+    if (stage == null || LocalPlain.current || ModelPrograms.get(model) == null) {
         if (face == null) Model3D(model, tint, fallback, modifier, pose = pose) else Box(modifier, contentAlignment = Alignment.Center) {
             // Older Android: the picture without depth, as round as the tile would be.
             val round = remember { Pose().apply { pose(0f) }.p0.coerceIn(0f, 1f) }
@@ -232,7 +232,12 @@ internal fun HeroLayer(stage: HeroStage, owner: String, modifier: Modifier, isla
         x += (i[0] - x) * g * 0.55f
         y += (i[1] + i[3] / 2f - y) * g
         unit *= 1f - g
-        if (g > 0f) unit = min(unit, i[3] / density * 0.50f)
+        if (g > 0f) {
+            unit = min(unit, i[3] / density * 0.50f)
+            // The island may close down to the camera. What sticks to its side has to come along.
+            val room = (i[2] / 2f - unit * density).coerceAtLeast(0f)
+            x = x.coerceIn(i[0] - room, i[0] + room)
+        }
         return floatArrayOf(x, y, unit.coerceAtLeast(0f), o)
     }
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -80,6 +81,7 @@ import app.islet.core.HotspotActivity
 import app.islet.core.IslandColors
 import app.islet.core.LiveActivity
 import app.islet.core.LiveUpdateActivity
+import app.islet.core.Detail
 import app.islet.core.MediaActivity
 import app.islet.core.NavigationActivity
 import app.islet.core.OutputType
@@ -136,7 +138,7 @@ private fun MediaExpanded(a: MediaActivity) {
                 Text(a.artist, color = Color.White.copy(alpha = 0.66f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
-            Waveform(Color(a.accent), a.playing, Modifier.size(34.dp, 26.dp).rise(2), bars = 7, second = halo?.color(2))
+            Waveform(Color(a.accent), a.playing, Modifier.size(34.dp, 26.dp).rise(2), bars = 7, second = halo?.color(2)?.takeIf { a.palette.isNotEmpty() }, moving = LocalChoices.current.on(Detail.MusicWave))
         }
         Spacer(Modifier.height(13.dp))
         MediaProgress(a, a.positionNow(now), Modifier.rise(3)) {
@@ -175,6 +177,7 @@ private fun outputIcon(type: OutputType): ImageVector = when (type) {
 private fun Cover(a: MediaActivity, modifier: Modifier) {
     val motion = LocalIslandMotion.current
     val t = rememberSeconds(a.playing)
+    val float = if (LocalPlain.current) 0f else 1f
     val flip = remember { Animatable(0f) }
     var shown by remember { mutableStateOf(a.art) }
     LaunchedEffect(a.title, a.art) {
@@ -196,8 +199,8 @@ private fun Cover(a: MediaActivity, modifier: Modifier) {
             Modifier.graphicsLayer {
                 val s = t.floatValue
                 cameraDistance = 9f * density
-                rotationY = flip.value + 7f * sin(s * 0.9f)
-                rotationX = 5f * cos(s * 0.7f)
+                rotationY = flip.value + float * 7f * sin(s * 0.9f)
+                rotationX = float * 5f * cos(s * 0.7f)
                 scaleX = size
                 scaleY = size
             },
@@ -298,10 +301,14 @@ private fun TimerExpanded(a: TimerActivity) {
                 second.run(); cb.onInteraction()
             }
         }
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.rise(2)) {
-            Text(a.label, color = Orange.copy(alpha = 0.85f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            RollingText(a.display(now), num(40.sp, FontWeight.Medium, Fonts.Stretched), Orange, down = a.countDown)
+        BoxWithConstraints(Modifier.weight(1f).padding(start = 12.dp), Alignment.CenterEnd) {
+            val room = maxWidth
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.rise(2)) {
+                Text(a.label, color = Orange.copy(alpha = 0.85f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val time = a.display(now)
+                // From one hour on the time gets longer than the room next to the buttons.
+                RollingText(time, fittingStyle(time, num(40.sp, FontWeight.Medium, Fonts.Stretched), room), Orange, down = a.countDown)
+            }
         }
     }
 }
