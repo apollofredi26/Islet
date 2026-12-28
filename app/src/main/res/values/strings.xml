@@ -509,4 +509,6 @@
     <string name="news_pages_text">Tap calls, music or charging under Activities and choose what you want to see, and how calm it should be</string>
     <string name="fix_3d">Fixed a bug where 3D objects still showed up in the open island although they were turned off</string>
     <string name="fix_wide">Fixed a bug where slim alerts covered almost the whole status bar</string>
+    <string name="news_intro_fix">A small update in between that only fixes a bug.</string>
+    <string name="fix_letters">Fixed a bug where letters were missing or had white lines on some phones, for example on Samsung phones</string>
 </resources>

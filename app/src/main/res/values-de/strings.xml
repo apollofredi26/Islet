@@ -501,4 +501,6 @@
     <string name="news_pages_text">Tippe unter Aktivitäten auf Anrufe, Musik oder Laden und wähle, was du sehen willst und wie ruhig es sein soll</string>
     <string name="fix_3d">Fehler behoben, bei dem in der offenen Insel trotzdem 3D-Objekte zu sehen waren, obwohl sie ausgeschaltet sind</string>
     <string name="fix_wide">Fehler behoben, bei dem schmale Hinweise fast die ganze Statusleiste verdeckt haben</string>
+    <string name="news_intro_fix">Ein kleines Update zwischendurch, das nur einen Fehler behebt.</string>
+    <string name="fix_letters">Fehler behoben, bei dem auf manchen Handys Buchstaben gefehlt oder weiße Striche gezogen haben, zum Beispiel auf Samsung-Handys</string>
 </resources>

@@ -501,4 +501,6 @@
     <string name="news_pages_text">Touchez les appels, la musique ou la recharge dans Activités et choisissez ce que vous voulez voir, et avec quel calme</string>
     <string name="fix_3d">Correction d’un bug où des objets 3D apparaissaient encore dans l’île ouverte alors qu’ils étaient désactivés</string>
     <string name="fix_wide">Correction d’un bug où les alertes fines couvraient presque toute la barre d’état</string>
+    <string name="news_intro_fix">Une petite mise à jour qui corrige seulement un bug.</string>
+    <string name="fix_letters">Correction d’un bug où des lettres manquaient ou laissaient des traits blancs sur certains téléphones, par exemple les Samsung</string>
 </resources>

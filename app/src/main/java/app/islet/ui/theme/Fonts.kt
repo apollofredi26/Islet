@@ -7,48 +7,38 @@ import androidx.compose.ui.text.font.FontWeight
 import app.islet.R
 
 /**
- * Google Sans Flex (SIL OFL 1.1) – one variable file, several "cuts" built from its axes:
- * wght 1–1000, wdth 25–151, ROND 0–100, opsz 1–144.
+ * Google Sans Flex (SIL OFL 1.1) – one fixed file for every cut. They are made from the variable font by
+ * tools/fonts/make_cuts.py, because some phones draw that one with missing and broken letters.
  */
 object Fonts {
-    private fun cut(weight: Int, drawn: Int, width: Float, round: Float, opticalSize: Float?) = Font(
-        resId = R.font.google_sans_flex,
-        weight = FontWeight(weight),
-        variationSettings = FontVariation.Settings(
-            *listOfNotNull(
-                FontVariation.weight(drawn),
-                FontVariation.width(width),
-                FontVariation.Setting("ROND", round),
-                opticalSize?.let { FontVariation.Setting("opsz", it) },
-            ).toTypedArray()
-        ),
-    )
+    private fun cut(weight: Int, file: Int) = Font(resId = file, weight = FontWeight(weight), variationSettings = FontVariation.Settings())
 
     /**
+     * [files] go up in steps of 100 from [lightest] to 900, and [heaviest] is the last weight the design uses.
      * Who turns on bold text in the system adds 300 to every weight. Without a cut for that, Android takes the
      * heaviest one there is and thickens some of them by itself, which looks uneven. So there is one for each,
      * a little lighter than asked for, because the island has no room for more.
      */
-    private fun family(width: Float, round: Float, weights: List<Int>, opticalSize: Float? = null): FontFamily {
-        val heaviest = weights.last()
-        return FontFamily(weights.map { cut(it, it, width, round, opticalSize) } + (heaviest + 100..1000 step 100).map { cut(it, it - 100, width, round, opticalSize) })
+    private fun family(lightest: Int, heaviest: Int, vararg files: Int): FontFamily {
+        fun drawn(weight: Int) = files[(weight - lightest) / 100]
+        return FontFamily((lightest..heaviest step 100).map { cut(it, drawn(it)) } + (heaviest + 100..1000 step 100).map { cut(it, drawn(it - 100)) })
     }
 
     /** Body copy: normal width, crisp terminals. */
-    val Text = family(width = 100f, round = 0f, weights = listOf(400, 500, 600))
+    val Text = family(400, 600, R.font.text_400, R.font.text_500, R.font.text_600, R.font.text_700, R.font.text_800, R.font.text_900)
 
     /** Titles, buttons, tabs: soft, fully rounded terminals. */
-    val Rounded = family(width = 100f, round = 100f, weights = listOf(500, 600, 700))
+    val Rounded = family(500, 700, R.font.rounded_500, R.font.rounded_600, R.font.rounded_700, R.font.rounded_800, R.font.rounded_900)
 
     /** Large titles: stretched wide and rounded. */
-    val Display = family(width = 125f, round = 100f, weights = listOf(600, 700, 800), opticalSize = 40f)
+    val Display = family(600, 800, R.font.display_600, R.font.display_700, R.font.display_800, R.font.display_900)
 
     /** Text inside the island: a touch wider, slightly rounded. */
-    val Island = family(width = 104f, round = 45f, weights = listOf(400, 500, 600, 700))
+    val Island = family(400, 700, R.font.island_400, R.font.island_500, R.font.island_600, R.font.island_700, R.font.island_800, R.font.island_900)
 
     /** Compact numbers in the island (timers, call duration, battery). */
-    val IslandNumbers = family(width = 110f, round = 100f, weights = listOf(500, 600, 700))
+    val IslandNumbers = family(500, 700, R.font.numbers_500, R.font.numbers_600, R.font.numbers_700, R.font.numbers_800, R.font.numbers_900)
 
     /** Big expanded numbers (timer, distance): stretched and rounded. */
-    val Stretched = family(width = 130f, round = 100f, weights = listOf(400, 500, 600), opticalSize = 48f)
+    val Stretched = family(400, 600, R.font.stretched_400, R.font.stretched_500, R.font.stretched_600, R.font.stretched_700, R.font.stretched_800, R.font.stretched_900)
 }

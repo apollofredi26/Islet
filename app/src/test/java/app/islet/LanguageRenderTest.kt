@@ -148,6 +148,7 @@ abstract class LanguageRenderTest(private val tag: String) : RenderHarness() {
         page("page5-reminder", 760) { HomeScreen(SetupStatus(true, true, true, true, true), true, metrics, IslandMotion(), PaddingValues()) {} }
     }
     @Test fun news() = page("page4-news", 1650) { WhatsNewContent(metrics, IslandMotion(), seen = 4) {} }
+    @Test fun newsSinceTheLastVersion() = page("page4-news-07", 900) { WhatsNewContent(metrics, IslandMotion(), seen = 5) {} }
     @Test fun newsSinceFirstVersion() = page("page4-news-all", 3000) { WhatsNewContent(metrics, IslandMotion(), seen = 0) {} }
     private val update = app.islet.update.Update(
         "0.8", listOf("**Song title** in the small island", "**Flashlight button** in the large view"),

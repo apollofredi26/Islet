@@ -2,6 +2,13 @@
 
 [What the version numbers mean](docs/versions.md)
 
+## 0.7.1
+
+A small update in between.
+
+### Fixed
+- Fixed a bug where letters were missing or had white lines on some phones, reported on a Samsung Galaxy S24+. The font was one variable file, and the phone had to work out every weight by itself. Now each weight has a fixed file of its own
+
 ## 0.7
 
 You asked for it: you decide what the island looks like and who gets in. Most of it is optional.

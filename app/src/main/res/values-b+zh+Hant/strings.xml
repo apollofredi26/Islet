@@ -501,4 +501,6 @@
     <string name="news_pages_text">在「活動」中點按通話、音樂或充電，選擇顯示內容和安靜程度</string>
     <string name="fix_3d">修正了關閉 3D 後展開的小島仍顯示 3D 物體的問題</string>
     <string name="fix_wide">修正了細長提示幾乎遮住整個狀態列的問題</string>
+    <string name="news_intro_fix">這是一次小更新，僅修正了一個問題。</string>
+    <string name="fix_letters">修正了在部分手機（例如三星手機）上文字缺失或出現白色線條的問題</string>
 </resources>

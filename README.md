@@ -7,12 +7,12 @@ Built and tuned for the Pixel 10, in Material 3 Expressive.
 
 ![Islet 0.7, your island, your rules: the island as small as the camera, with the time and battery, as a small notification and as a large call](docs/images/v0.7/banner.png)
 
-[Download v0.7](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.7.1](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.7), not the finished app.** Expect rough edges.
+> **This is a preview (v0.7.1), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
 
@@ -27,7 +27,7 @@ Built from your wishes on Reddit and GitHub. This time you decide what the islan
 <img src="docs/images/v0.7/flashlight.png" width="49%" alt="Flashlight with an off button">
 </p>
 
-You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too. Everything in detail: [changelog](CHANGELOG.md).
+You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too, and 0.7.1 fixes broken letters on some phones. Everything in detail: [changelog](CHANGELOG.md).
 
 🎄 Santa's sleigh, snow and lights stay until January 3, then everything looks as usual. Two switches under *Design* turn them off earlier.
 
@@ -147,7 +147,7 @@ You need a free GitHub account. Everything you write there is **public**, so ple
 
 ## Credits
 
-- Typeface: Google Sans Flex, [SIL Open Font License 1.1](app/src/main/assets/licenses/GoogleSansFlex-OFL.txt)
+- Typeface: Google Sans Flex, [SIL Open Font License 1.1](app/src/main/assets/licenses/GoogleSansFlex-OFL.txt). The fixed files in the app are made from the variable font with [make_cuts.py](tools/fonts/make_cuts.py)
 - Icons: Material Icons, Apache License 2.0
 
 Islet is a private project and not affiliated with Apple or Google. Trademarks belong to their owners. People, places and companies in the pictures are examples.

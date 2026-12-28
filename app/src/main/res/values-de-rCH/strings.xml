@@ -46,4 +46,5 @@
     <string name="d_pay_amount_text">Aus: die Insel sagt nur «Bezahlt»</string>
     <string name="d_note_buttons">Knöpfe wie «Als gelesen markieren»</string>
     <string name="news_pages">Eine Seite für alles Grosse</string>
+    <string name="fix_letters">Fehler behoben, bei dem auf manchen Handys Buchstaben gefehlt oder weisse Striche gezogen haben, zum Beispiel auf Samsung-Handys</string>
 </resources>

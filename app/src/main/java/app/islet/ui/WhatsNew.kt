@@ -60,15 +60,16 @@ import kotlinx.coroutines.launch
 
 object WhatsNew {
     /** Goes up with every version. The number that was read last is kept in the settings. */
-    const val PAGE = 5
+    const val PAGE = 6
 
     /** The version the page is about. A test makes sure that no version comes out without its page. */
-    const val VERSION = "0.7"
+    const val VERSION = "0.7.1"
 
-    /** The pages of 0.6, 0.6.5 and 0.6.Christmas. Who hasn't seen them yet gets their news too. */
+    /** The pages of 0.6, 0.6.5, 0.6.Christmas and 0.7. Who hasn't seen them yet gets their news too. */
     const val V06 = 1
     const val V065 = 2
     const val CHRISTMAS = 4
+    const val V07 = 5
 }
 
 /** Comes up once after an update, as soon as the setup is done. */
@@ -87,44 +88,13 @@ fun WhatsNewSheet(metrics: IslandMetrics, motion: IslandMotion) {
 /** [seen] = the page that was read last. Everything after it is on this one. */
 @Composable
 fun WhatsNewContent(metrics: IslandMetrics, motion: IslandMotion, seen: Int, onDone: () -> Unit) {
-    val s by SettingsStore.state.collectAsState()
-    val now = remember { newScenes() }
-    val before = remember { (if (seen < WhatsNew.V065) fixScenes() else emptyList()) + (if (seen < WhatsNew.V06) featureScenes() else emptyList()) }
+    val features = seen < WhatsNew.V07 // 0.7.1 itself only fixes something.
     // The button stays in reach, however long the page gets.
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
         FadingColumn(Modifier.weight(1f, fill = false)) {
-            SheetTitle(stringResource(R.string.news_title, BuildConfig.VERSION_NAME), stringResource(R.string.news_intro))
-            // Who changes something here wants to see their own island, not the show.
-            var own by remember { mutableStateOf(false) }
-            val mine = remember { listOf(Triple<IslandScene, Long, RestLook>(IslandScene.Idle, 60_000L, RestLook.Own)) }
-            val show = remember { now + before.map { Triple(it.first, it.second, RestLook.Own) } }
-            PlayedPreview(if (own) mine else show, metrics, motion, height = 440.dp) // The flashlight is the tallest of them all.
-            SectionLabel(stringResource(R.string.rest_section))
-            SettingsGroup {
-                row { RestSizeRow(s, metrics) { own = true } }
-                row { RestInfoRow(s, left = true) { own = true } }
-                row { RestInfoRow(s, left = false) { own = true } }
-            }
-            Spacer(Modifier.height(12.dp))
-            SettingsGroup {
-                row { AppsButtonRow(s, stringResource(R.string.news_apps_text)) }
-                row { ActionRow(stringResource(R.string.news_pages), stringResource(R.string.news_pages_text), Icons.Rounded.Tune, Color(0xFFFF9500)) }
-                row { MediaAwayRow(s, SettingsStore::update, enabled = s.media) }
-                row { ActionRow(stringResource(R.string.news_torch), stringResource(R.string.news_torch_text), Icons.Rounded.FlashlightOn, Color(0xFF8E8E93)) }
-                row { ActionRow(stringResource(R.string.news_close), stringResource(R.string.news_close_text), Icons.Rounded.CenterFocusStrong, Color(0xFF34C759)) }
-                if (seen < WhatsNew.CHRISTMAS) {
-                    row { AutoUpdateRow() }
-                    row { ActionRow(stringResource(R.string.news_french), stringResource(R.string.news_french_text), Icons.Rounded.Translate, Color(0xFF5856D6)) }
-                }
-                if (seen < WhatsNew.V06) {
-                    row { SongPopupRow(s, SettingsStore::update) }
-                    row { ChargingIslandRow(s, SettingsStore::update) }
-                    row { OpenTimeRow(s, SettingsStore::update) }
-                    row { ActionRow(stringResource(R.string.update_title), stringResource(R.string.news_updates_text), Icons.Rounded.Update, Color(0xFF34C759)) }
-                }
-            }
-            Text(stringResource(R.string.news_footer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp))
-            val fixes = FixesNow + (if (seen < WhatsNew.CHRISTMAS) FixesInChristmas else emptyList()) + (if (seen < WhatsNew.V065) FixesIn065 else emptyList()) + (if (seen < WhatsNew.V06) FixesIn06 else emptyList())
+            SheetTitle(stringResource(R.string.news_title, BuildConfig.VERSION_NAME), stringResource(if (features) R.string.news_intro else R.string.news_intro_fix))
+            if (features) Features(metrics, motion, seen)
+            val fixes = FixesNow + (if (features) FixesIn07 else emptyList()) + (if (seen < WhatsNew.CHRISTMAS) FixesInChristmas else emptyList()) + (if (seen < WhatsNew.V065) FixesIn065 else emptyList()) + (if (seen < WhatsNew.V06) FixesIn06 else emptyList())
             SectionLabel(stringResource(R.string.news_fixed))
             SettingsGroup { row { NoteList(fixes.map { stringResource(it) }, Icons.Rounded.CheckCircle, MaterialTheme.colorScheme.tertiary) } }
             Spacer(Modifier.height(14.dp))
@@ -134,7 +104,46 @@ fun WhatsNewContent(metrics: IslandMetrics, motion: IslandMotion, seen: Int, onD
     }
 }
 
-private val FixesNow = listOf(R.string.fix_long_timer, R.string.fix_missed, R.string.fix_downloads, R.string.fix_bold, R.string.fix_3d, R.string.fix_wide)
+/** What is new since 0.7, and in the versions before it for those who haven't seen them. */
+@Composable
+private fun Features(metrics: IslandMetrics, motion: IslandMotion, seen: Int) {
+    val s by SettingsStore.state.collectAsState()
+    val now = remember { newScenes() }
+    val before = remember { (if (seen < WhatsNew.V065) fixScenes() else emptyList()) + (if (seen < WhatsNew.V06) featureScenes() else emptyList()) }
+    // Who changes something here wants to see their own island, not the show.
+    var own by remember { mutableStateOf(false) }
+    val mine = remember { listOf(Triple<IslandScene, Long, RestLook>(IslandScene.Idle, 60_000L, RestLook.Own)) }
+    val show = remember { now + before.map { Triple(it.first, it.second, RestLook.Own) } }
+    PlayedPreview(if (own) mine else show, metrics, motion, height = 440.dp) // The flashlight is the tallest of them all.
+    SectionLabel(stringResource(R.string.rest_section))
+    SettingsGroup {
+        row { RestSizeRow(s, metrics) { own = true } }
+        row { RestInfoRow(s, left = true) { own = true } }
+        row { RestInfoRow(s, left = false) { own = true } }
+    }
+    Spacer(Modifier.height(12.dp))
+    SettingsGroup {
+        row { AppsButtonRow(s, stringResource(R.string.news_apps_text)) }
+        row { ActionRow(stringResource(R.string.news_pages), stringResource(R.string.news_pages_text), Icons.Rounded.Tune, Color(0xFFFF9500)) }
+        row { MediaAwayRow(s, SettingsStore::update, enabled = s.media) }
+        row { ActionRow(stringResource(R.string.news_torch), stringResource(R.string.news_torch_text), Icons.Rounded.FlashlightOn, Color(0xFF8E8E93)) }
+        row { ActionRow(stringResource(R.string.news_close), stringResource(R.string.news_close_text), Icons.Rounded.CenterFocusStrong, Color(0xFF34C759)) }
+        if (seen < WhatsNew.CHRISTMAS) {
+            row { AutoUpdateRow() }
+            row { ActionRow(stringResource(R.string.news_french), stringResource(R.string.news_french_text), Icons.Rounded.Translate, Color(0xFF5856D6)) }
+        }
+        if (seen < WhatsNew.V06) {
+            row { SongPopupRow(s, SettingsStore::update) }
+            row { ChargingIslandRow(s, SettingsStore::update) }
+            row { OpenTimeRow(s, SettingsStore::update) }
+            row { ActionRow(stringResource(R.string.update_title), stringResource(R.string.news_updates_text), Icons.Rounded.Update, Color(0xFF34C759)) }
+        }
+    }
+    Text(stringResource(R.string.news_footer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp))
+}
+
+private val FixesNow = listOf(R.string.fix_letters)
+private val FixesIn07 = listOf(R.string.fix_long_timer, R.string.fix_missed, R.string.fix_downloads, R.string.fix_bold, R.string.fix_3d, R.string.fix_wide)
 private val FixesInChristmas = listOf(R.string.fix_sleep, R.string.fix_double, R.string.fix_timer, R.string.fix_clocks, R.string.fix_stopwatch, R.string.fix_arrival, R.string.fix_online)
 private val FixesIn065 = listOf(R.string.fix_gemini, R.string.fix_play, R.string.fix_hangup, R.string.fix_call_tap, R.string.fix_corner, R.string.fix_twelve, R.string.fix_call_over)
 private val FixesIn06 = listOf(R.string.fix_skip, R.string.fix_messages, R.string.fix_songs, R.string.fix_alerts, R.string.fix_font, R.string.fix_time, R.string.fix_status, R.string.fix_rtl)
