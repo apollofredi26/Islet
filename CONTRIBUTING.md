@@ -17,6 +17,6 @@ Open an issue and pick a template. Reports about [devices](docs/devices.md) that
 - **The camera is never visible.** Whatever the island does, the cutout stays covered.
 - **Text never collides with the camera** and never gets cut off, in any language.
 - **Calm where it matters.** Walking navigation doesn't jump out. Every effect can be switched off.
-- **No internet permission.** Features that need one don't fit.
+- **No internet.** Only the search for updates uses it, and only if the user turned it on. Other features that need it don't fit.
 - **No artwork from others.** Objects, light and icons are drawn here or come under a free license.
 - **No text in code.** Everything visible belongs in `res/values*/strings.xml`.
