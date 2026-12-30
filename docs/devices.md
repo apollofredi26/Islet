@@ -29,6 +29,7 @@ Everything below the first section is an estimate, based on the camera, the Andr
 | **Tecno Pova Neo<sup>1</sup>** | 15 | |
 | **vivo V70 Elite<sup>1</sup>** | – | The island is gone for about a second when the screen turns off or on |
 | **Pixel 8a<sup>1</sup>** | – | |
+| **Samsung Galaxy S24+<sup>1</sup>** | 16 | Needs 0.7.1 or newer if bold font is turned on |
 
 <sup>0</sup> Initial build · <sup>1</sup> Tested by a user · <sup>2</sup> Tested on an emulated device
 
