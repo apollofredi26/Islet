@@ -5,16 +5,27 @@
 **A living island around the front camera – for Android.**
 Built and tuned for the Pixel 10, in Material 3 Expressive.
 
-![Islet 0.7, your island, your rules: the island as small as the camera, with the time and battery, as a small notification and as a large call](docs/images/v0.7/banner.png)
+![Islet 0.7.5, more room for your island: an incoming call springs out of the island, with a message above it](docs/images/v0.7.5/banner.png)
 
-[Download v0.7.1](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
+[Download v0.7.5](../../releases) · [Devices](docs/devices.md) · [Gallery](docs/gallery.md) · [Examples](docs/examples.md) · [Languages](docs/languages.md) · [Privacy](PRIVACY.md) · [**Feedback**](#-feedback)
 
 </div>
 
 > [!IMPORTANT]
-> **This is a preview (v0.7.1), not the finished app.** Expect rough edges.
+> **This is a preview (v0.7.5), not the finished app.** Expect rough edges.
 >
 > 📱 **Tested on a Pixel 10.** It can't be promised that Islet works on other devices – see the [device list](#devices).
+
+## ✨ New in 0.7.5
+
+You reported it, here it is: a calmer status bar, quicker calls and one tap for all apps.
+
+<p align="center">
+<img src="docs/images/v0.7.5/room.png" width="49%" alt="Room for the island: the status bar before, with icons that slide under the island, and after, without them">
+<img src="docs/images/v0.7.5/apps.png" width="49%" alt="All apps at once: two buttons above the list, turn all on and turn all off">
+<img src="docs/images/v0.7.5/calls.png" width="49%" alt="Calls open right away: the picture of the caller springs out of the open island">
+<img src="docs/images/v0.7.5/colors.png" width="49%" alt="Colors you know: three notifications whose app icons have their real colors">
+</p>
 
 ## ✨ New in 0.7
 
@@ -27,7 +38,7 @@ Built from your wishes on Reddit and GitHub. This time you decide what the islan
 <img src="docs/images/v0.7/flashlight.png" width="49%" alt="Flashlight with an off button">
 </p>
 
-You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too, 0.7.1 fixes broken letters on some phones, and 0.7.5 makes room around the camera. Everything in detail: [changelog](CHANGELOG.md).
+You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too, and 0.7.1 fixes broken letters on some phones. Everything in detail: [changelog](CHANGELOG.md).
 
 🎄 Santa's sleigh, snow and lights stay until January 3, then everything looks as usual. Two switches under *Design* turn them off earlier.
 
