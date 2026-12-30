@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /** Calm, neutral "grouped" palette with a blue tint and green switches. */
-private val Light = lightColorScheme(
+internal val Light = lightColorScheme(
     primary = Color(0xFF007AFF),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFD9E9FF),
@@ -45,13 +45,14 @@ private val Light = lightColorScheme(
     error = Color(0xFFFF3B30),
 )
 
-private val Dark = darkColorScheme(
+internal val Dark = darkColorScheme(
     primary = Color(0xFF0A84FF),
     onPrimary = Color.White,
     primaryContainer = Color(0xFF0B3A70),
     onPrimaryContainer = Color(0xFFD9E9FF),
-    secondary = Color(0xFF5E5CE6),
-    onSecondary = Color.White,
+    // Also the name of the open tab, so it has to be light enough to read.
+    secondary = Color(0xFF9B99FF),
+    onSecondary = Color(0xFF1C1C1E),
     secondaryContainer = Color(0xFF2C2C2E),
     onSecondaryContainer = Color.White,
     tertiary = Color(0xFF30D158),

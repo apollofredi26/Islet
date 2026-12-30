@@ -195,7 +195,10 @@ private fun IslandDrawing(
         is IslandScene.Expanded -> scene.contentKey().takeIf { metrics.bigAlerts && (scene.primary is AlarmActivity || (scene.primary as? CallActivity)?.incoming == true) }
         else -> null
     }.takeIf { Build.VERSION.SDK_INT >= 33 }
-    var waiting by remember(heroKey) { mutableStateOf(heroKey != null) }
+    // The phone shows its own panel for a call in the same place. So for a call the island opens right away
+    // and is there before anybody can read what is below it.
+    val ringing = (scene as? IslandScene.Expanded)?.primary is CallActivity
+    var waiting by remember(heroKey) { mutableStateOf(heroKey != null && !ringing) }
     var thrown by remember(heroKey) { mutableStateOf(heroKey == null) }
     LaunchedEffect(heroKey) {
         if (heroKey != null) {
@@ -532,8 +535,8 @@ private fun IslandDrawing(
                 },
                 onLaunch = {
                     thrown = true
-                    // Recoil: the pill is pulled along for a moment and snaps back.
-                    scope.launch {
+                    // Recoil: the pill is pulled along for a moment and snaps back. An open island is too large for that.
+                    if (!ringing) scope.launch {
                         pull.animateTo(Offset(0f, HERO_RECOIL), spring(0.9f, motion.k(1500f)))
                         pull.animateTo(Offset.Zero, spring(0.30f, motion.k(320f), Offset(0.05f, 0.05f)))
                     }

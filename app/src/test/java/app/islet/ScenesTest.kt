@@ -103,6 +103,15 @@ class ScenesTest {
     }
 
     @Test
+    fun theLockedCameraCanBeLeftAlone() {
+        val s = IslandSettings(restLocked = false)
+        assertEquals("room for the ring of face unlock", IslandScene.Hidden, scene(s, UiFlags(locked = true)))
+        assertEquals("back as soon as it is unlocked", IslandScene.Idle, scene(s))
+        assertTrue("music still shows", scene(s, UiFlags(locked = true), activities = arrayOf(music)) is IslandScene.Compact)
+        assertEquals("nothing changes for those who don't ask for it", IslandScene.Idle, scene(IslandSettings(), UiFlags(locked = true)))
+    }
+
+    @Test
     fun privateThingsStayPrivate() {
         val s = without(Detail.NoteText, Detail.NotePicture, Detail.NoteButtons, Detail.PayAmount, Detail.NoteLocked)
         val note = (scene(s, alert = AlertEntry(Demo.message(), 1)) as IslandScene.Alert).entry.alert as app.islet.core.NotificationAlert

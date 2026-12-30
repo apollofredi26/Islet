@@ -22,8 +22,8 @@ android {
         applicationId = "app.islet"
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.1"
+        versionCode = 8
+        versionName = "0.7.5"
     }
 
     androidResources {

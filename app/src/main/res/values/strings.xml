@@ -509,6 +509,26 @@
     <string name="news_pages_text">Tap calls, music or charging under Activities and choose what you want to see, and how calm it should be</string>
     <string name="fix_3d">Fixed a bug where 3D objects still showed up in the open island although they were turned off</string>
     <string name="fix_wide">Fixed a bug where slim alerts covered almost the whole status bar</string>
-    <string name="news_intro_fix">A small update in between that only fixes a bug.</string>
+    <string name="news_intro_small">A small update in between, about things that were reported on GitHub.</string>
     <string name="fix_letters">Fixed a bug where letters were missing or had white lines on some phones, for example on Samsung phones</string>
+
+    <!-- 0.7.5 -->
+    <string name="apps_all_on">Turn all on</string>
+    <string name="apps_all_off">Turn all off</string>
+    <string name="room">Room for the island</string>
+    <string name="room_text">What your phone itself shows around the camera</string>
+    <string name="room_intro">No app is allowed to turn these things off. From here you get straight to the right switch.</string>
+    <string name="room_symbols">Notification icons</string>
+    <string name="room_symbols_text">Many of them slide under the island. Show only the important ones, or none.</string>
+    <string name="room_live">Live updates next to the time</string>
+    <string name="room_live_footer">Turn off live updates there, and the small field next to the time is gone. The island still shows calls and timers.</string>
+    <string name="room_face">Face unlock</string>
+    <string name="rest_locked">Empty island while locked</string>
+    <string name="rest_locked_text">Off: it waits in the camera until you unlock</string>
+    <string name="room_face_footer">Android draws a ring around the camera while it looks for your face. If both are off, the ring has the room to itself.</string>
+    <string name="room_calls">Your phone always shows its own panel for a call. The large island covers it, the small card without 3D doesn’t.</string>
+    <string name="news_apps_all_text">New: turn all of them on or off at once</string>
+    <string name="fix_call_panel">Fixed a bug where your phone’s own call panel could be seen behind the island for a moment</string>
+    <string name="fix_bright">Fixed a bug where app icons and 3D objects in the island were too bright</string>
+    <string name="fix_tab">Fixed a bug where the name of the open tab was hard to read in the dark design</string>
 </resources>

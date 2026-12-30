@@ -19,6 +19,7 @@ uniform float3 uTint;
 uniform float  uGlow;     // 0..1 aura
 
 const float PI = 3.14159265;
+const float EXPOSURE = 0.68;
 
 struct Surf { float3 albedo; float rough; float metal; float3 emit; };
 
@@ -131,7 +132,8 @@ half4 main(float2 coord) {
     float3 c = s.albedo * (1.0 - s.metal) * light * occ;
     c += refl * (f0 + (1.0 - f0) * fres * (1.0 - 0.7 * s.rough)) * mix(1.0, occ, 0.6);
     c += s.albedo * s.metal * 0.10 * light;
-    c += s.emit;
+    // On the black of the island everything looks brighter than it is, so the studio is a little darker.
+    c = c * EXPOSURE + s.emit;
     c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
     c = pow(clamp(c, 0.0, 1.0), float3(1.0 / 1.9));
     return half4(half3(c * cover + aura * (1.0 - cover)), half(max(cover, auraA)));
@@ -981,12 +983,36 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
 """)
 
     /**
+     * A picture on a solid piece. It has to look like the picture itself, not like a lamp: this turns the light of the
+     * studio and its film around, so that every colour comes out the way it went in when the piece faces the viewer.
+     */
+    internal const val PICTURE = """
+uniform shader uFace;
+uniform float2 uFaceSize;
+void picture(float2 uv, inout Surf s) {
+    float2 q = clamp(float2(0.5 + 0.5 * uv.x, 0.5 - 0.5 * uv.y), 0.004, 0.996) * uFaceSize;
+    float4 c = float4(uFace.eval(q));
+    float3 base = c.a > 0.01 ? c.rgb / c.a : float3(1.0);
+    base = mix(mix(uTint, float3(1.0), 0.85), base, c.a);
+    // White next to black would still dazzle.
+    float3 want = pow(clamp(base * (1.0 - 0.07 * base), 0.0, 0.94), float3(1.9));
+    float3 a = 2.43 * want - 2.51;
+    float3 b = 0.59 * want - 0.03;
+    float3 x = (-b - sqrt(max(b * b - 0.56 * a * want, 0.0))) / (2.0 * a);
+    // Most of it is lit, so it gets darker when it turns away. The rest keeps it readable.
+    s.albedo = sqrt(x * 0.65 / (EXPOSURE * (float3(1.106, 1.130, 1.255) + 0.09 * uTint)));
+    float3 e = x * 0.35;
+    float m = max(max(e.r, max(e.g, e.b)), 0.0001);
+    s.emit = m * (sqrt(0.3025 + 1.8 * e / m) - 0.55) / 0.9;
+    s.rough = 0.10;
+}
+"""
+
+    /**
      * The icon of an app or the picture of a person on a solid piece: a tile, or a coin.
      * uP: x = 0 tile … 1 coin
      */
-    val TILE = model("""
-uniform shader uFace;
-uniform float2 uFaceSize;
+    val TILE = model(PICTURE + """
 float2 map(float3 p) {
     float corner = mix(0.330, 0.800, uP.x);
     float d = length(max(abs(p.xy) - 0.800 + corner, 0.0)) - corner;
@@ -998,13 +1024,7 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
     float2 uv = p.xy / 0.815;
     if (abs(n.z) > 0.75) {
         uv.x *= sign(p.z);
-        float2 q = clamp(float2(0.5 + 0.5 * uv.x, 0.5 - 0.5 * uv.y), 0.004, 0.996) * uFaceSize;
-        float4 c = float4(uFace.eval(q));
-        float3 base = c.a > 0.01 ? c.rgb / c.a : float3(1.0);
-        s.albedo = mix(mix(uTint, float3(1.0), 0.85), base, c.a);
-        s.rough = 0.10;
-        // The picture has to stay readable, so it also glows a little by itself.
-        s.emit = s.albedo * s.albedo * 0.34;
+        picture(uv, s);
     } else {
         s.albedo = mix(uTint, float3(0.92, 0.94, 1.0), 0.45);
         s.metal = 0.9;

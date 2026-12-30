@@ -2,6 +2,19 @@
 
 [What the version numbers mean](docs/versions.md)
 
+## 0.7.5
+
+A small update in between, about things you reported on GitHub.
+
+### New
+- **Room for the island:** your phone shows things of its own around the camera, and Android lets no app turn them off. A new page on the start screen opens the right settings: notification icons that slide under the island (if your phone has that setting), and live updates next to the time for calls, the clock and Maps (Android 16 and newer). The empty island can also wait in the camera while the phone is locked, so that the ring of face unlock has room
+- **All apps at once:** turn every app in the list on or off with one tap. With a search it only counts for what was found
+
+### Fixed
+- Fixed a bug where your phone's own call panel could be seen behind the island for almost a second. Android doesn't allow turning it off, so the island now opens over it right away, and the buttons are there sooner. The small card without 3D is lower than the panel, so you still see it there
+- Fixed a bug where app icons, pictures and 3D objects in the island were too bright. Icons now have the colours you know
+- Fixed a bug where the name of the open tab was hard to read in the dark design
+
 ## 0.7.1
 
 A small update in between.

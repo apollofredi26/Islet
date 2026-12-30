@@ -638,9 +638,7 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
 """)
 
     /** Picture on a tile or coin that wears a hat. uP like [ModelShader.TILE]. */
-    val TILE = ModelShader.model(PARTS + HAT + """
-uniform shader uFace;
-uniform float2 uFaceSize;
+    val TILE = ModelShader.model(ModelShader.PICTURE + PARTS + HAT + """
 float3 onTile(float3 p) {
     float2 at = mix(float2(0.50, 0.70), float2(0.40, 0.66), uP.x);
     float3 q = p - float3(at, 0.02);
@@ -662,12 +660,7 @@ void surface(float id, float3 p, float3 n, inout Surf s) {
     float2 uv = p.xy / 0.815;
     if (abs(n.z) > 0.75) {
         uv.x *= sign(p.z);
-        float2 q = clamp(float2(0.5 + 0.5 * uv.x, 0.5 - 0.5 * uv.y), 0.004, 0.996) * uFaceSize;
-        float4 c = float4(uFace.eval(q));
-        float3 base = c.a > 0.01 ? c.rgb / c.a : float3(1.0);
-        s.albedo = mix(mix(uTint, float3(1.0), 0.85), base, c.a);
-        s.rough = 0.10;
-        s.emit = s.albedo * s.albedo * 0.34;
+        picture(uv, s);
     } else {
         s.albedo = mix(uTint, float3(0.92, 0.94, 1.0), 0.45);
         s.metal = 0.9;

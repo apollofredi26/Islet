@@ -501,6 +501,26 @@
     <string name="news_pages_text">在“活动”中点按通话、音乐或充电，选择显示内容和安静程度</string>
     <string name="fix_3d">修复了关闭 3D 后展开的小岛仍显示 3D 物体的问题</string>
     <string name="fix_wide">修复了细长提示几乎遮住整个状态栏的问题</string>
-    <string name="news_intro_fix">这是一次小更新，仅修复了一个问题。</string>
+    <string name="news_intro_small">这是一次小更新，处理了大家在 GitHub 上反馈的内容。</string>
     <string name="fix_letters">修复了在部分手机（例如三星手机）上文字缺失或出现白色线条的问题</string>
+
+    <!-- 0.7.5 -->
+    <string name="apps_all_on">全部开启</string>
+    <string name="apps_all_off">全部关闭</string>
+    <string name="room">为小岛留出空间</string>
+    <string name="room_text">手机自身在摄像头周围显示的内容</string>
+    <string name="room_intro">任何应用都无权关闭这些内容。您可以从这里直接前往对应的开关。</string>
+    <string name="room_symbols">通知图标</string>
+    <string name="room_symbols_text">图标过多时会滑到小岛下方。可以只显示重要的，或全部不显示。</string>
+    <string name="room_live">时间旁的实时更新</string>
+    <string name="room_live_footer">在那里关闭实时更新后，时间旁的小标签就会消失。小岛仍会显示通话和计时器。</string>
+    <string name="room_face">人脸解锁</string>
+    <string name="rest_locked">锁定时显示空小岛</string>
+    <string name="rest_locked_text">关闭后：解锁前它会藏在摄像头里</string>
+    <string name="room_face_footer">Android 在识别面孔时会在摄像头周围画一个圆环。两项都关闭后，圆环就有足够的空间。</string>
+    <string name="room_calls">来电时手机总会显示自己的窗口。大号小岛会将其遮住，不带 3D 的小卡片则不会。</string>
+    <string name="news_apps_all_text">新功能：一次全部开启或关闭</string>
+    <string name="fix_call_panel">修复了小岛后方会短暂露出手机自带来电窗口的问题</string>
+    <string name="fix_bright">修复了小岛中的应用图标和 3D 物体过亮的问题</string>
+    <string name="fix_tab">修复了深色模式下当前标签名称难以辨认的问题</string>
 </resources>

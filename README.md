@@ -27,7 +27,7 @@ Built from your wishes on Reddit and GitHub. This time you decide what the islan
 <img src="docs/images/v0.7/flashlight.png" width="49%" alt="Flashlight with an off button">
 </p>
 
-You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too, and 0.7.1 fixes broken letters on some phones. Everything in detail: [changelog](CHANGELOG.md).
+You can also turn off single apps, let notifications wait until you swipe them away, and give your music app the screen for itself. 6 bugs are gone too, 0.7.1 fixes broken letters on some phones, and 0.7.5 makes room around the camera. Everything in detail: [changelog](CHANGELOG.md).
 
 🎄 Santa's sleigh, snow and lights stay until January 3, then everything looks as usual. Two switches under *Design* turn them off earlier.
 

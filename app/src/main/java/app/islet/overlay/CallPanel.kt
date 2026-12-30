@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -191,11 +192,14 @@ private fun IncomingCall(a: CallActivity) {
             p0 = 1f
             glow = 0.35f + 0.45f * hit
         }
-        if (decline != null) GlassButton(Icons.Rounded.CallEnd, stringResource(R.string.decline), Red, 66.dp, Modifier.align(Alignment.TopStart).offset(x = 26.dp, y = (centerY - 33f).dp).rise(2)) { decline.run(); cb.onInteraction() }
-        if (answer != null) GlassButton(
-            Icons.Rounded.Call, stringResource(R.string.answer), Green, 66.dp,
-            Modifier.align(Alignment.TopEnd).offset(x = (-26).dp, y = (centerY - 33f).dp).rise(3), pulse = { t.floatValue % RING_SECONDS },
-        ) { answer.run(); cb.onInteraction() }
+        // The island is open long before the picture lands, and nobody should have to wait for the buttons.
+        CompositionLocalProvider(LocalEntranceDelay provides LocalEntranceDelay.current.coerceAtMost(BUTTONS_AFTER)) {
+            if (decline != null) GlassButton(Icons.Rounded.CallEnd, stringResource(R.string.decline), Red, 66.dp, Modifier.align(Alignment.TopStart).offset(x = 26.dp, y = (centerY - 33f).dp).rise(2)) { decline.run(); cb.onInteraction() }
+            if (answer != null) GlassButton(
+                Icons.Rounded.Call, stringResource(R.string.answer), Green, 66.dp,
+                Modifier.align(Alignment.TopEnd).offset(x = (-26).dp, y = (centerY - 33f).dp).rise(3), pulse = { t.floatValue % RING_SECONDS },
+            ) { answer.run(); cb.onInteraction() }
+        }
         Column(Modifier.align(Alignment.TopCenter).padding(top = (centerY + FACE_RADIUS + 15f).dp).fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 a.caller, color = Color.White, fontSize = if (a.caller.length > 18) 21.sp else 26.sp, fontWeight = FontWeight.Bold, fontFamily = Fonts.Stretched, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -207,6 +211,7 @@ private fun IncomingCall(a: CallActivity) {
 }
 
 private const val FACE_RADIUS = 41f
+private const val BUTTONS_AFTER = 220
 
 /** Running: the light moves like a voice, the time counts in large digits. */
 @Composable

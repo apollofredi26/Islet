@@ -501,6 +501,26 @@
     <string name="news_pages_text">Touchez les appels, la musique ou la recharge dans Activités et choisissez ce que vous voulez voir, et avec quel calme</string>
     <string name="fix_3d">Correction d’un bug où des objets 3D apparaissaient encore dans l’île ouverte alors qu’ils étaient désactivés</string>
     <string name="fix_wide">Correction d’un bug où les alertes fines couvraient presque toute la barre d’état</string>
-    <string name="news_intro_fix">Une petite mise à jour qui corrige seulement un bug.</string>
+    <string name="news_intro_small">Une petite mise à jour, avec ce qui a été signalé sur GitHub.</string>
     <string name="fix_letters">Correction d’un bug où des lettres manquaient ou laissaient des traits blancs sur certains téléphones, par exemple les Samsung</string>
+
+    <!-- 0.7.5 -->
+    <string name="apps_all_on">Tout activer</string>
+    <string name="apps_all_off">Tout désactiver</string>
+    <string name="room">De la place pour l’île</string>
+    <string name="room_text">Ce que votre téléphone affiche lui-même autour de la caméra</string>
+    <string name="room_intro">Aucune appli n’a le droit de désactiver ces éléments. D’ici, vous arrivez directement au bon réglage.</string>
+    <string name="room_symbols">Icônes de notification</string>
+    <string name="room_symbols_text">Quand il y en a beaucoup, elles glissent sous l’île. Affichez seulement les plus importantes, ou aucune.</string>
+    <string name="room_live">Mises à jour en direct à côté de l’heure</string>
+    <string name="room_live_footer">Désactivez-y les mises à jour en direct, et le petit champ à côté de l’heure disparaît. L’île affiche toujours les appels et les minuteurs.</string>
+    <string name="room_face">Déverrouillage par reconnaissance faciale</string>
+    <string name="rest_locked">Île vide quand le téléphone est verrouillé</string>
+    <string name="rest_locked_text">Désactivé : elle attend dans la caméra jusqu’au déverrouillage</string>
+    <string name="room_face_footer">Android dessine un anneau autour de la caméra pendant qu’il cherche votre visage. Si les deux sont désactivés, l’anneau a toute la place.</string>
+    <string name="room_calls">Votre téléphone affiche toujours sa propre fenêtre d’appel. La grande île la recouvre, la petite carte sans 3D non.</string>
+    <string name="news_apps_all_text">Nouveau : toutes les activer ou les désactiver en une fois</string>
+    <string name="fix_call_panel">Correction d’un bug où la fenêtre d’appel du téléphone apparaissait un instant derrière l’île</string>
+    <string name="fix_bright">Correction d’un bug où les icônes d’applis et les objets 3D étaient trop lumineux dans l’île</string>
+    <string name="fix_tab">Correction d’un bug où le nom de l’onglet ouvert était difficile à lire en mode sombre</string>
 </resources>

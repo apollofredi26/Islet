@@ -95,7 +95,7 @@ object SceneBuilder {
             .distinctBy { if (it is ScreenRecordingActivity) "screenrec" else it.key }
             .map { it.trimmed(s) }
         val gemini = flags.gemini?.let { IslandScene.Gemini(it.listening) }
-        if (list.isEmpty()) return gemini ?: if (s.showIdle) IslandScene.Idle else IslandScene.Hidden
+        if (list.isEmpty()) return gemini ?: if (s.showIdle && (s.restLocked || !flags.locked)) IslandScene.Idle else IslandScene.Hidden
 
         flags.expandedKey?.let { k -> list.firstOrNull { it.key == k }?.let { return IslandScene.Expanded(it) } }
         val top = list.first()

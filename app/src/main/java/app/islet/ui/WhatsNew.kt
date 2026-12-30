@@ -60,16 +60,17 @@ import kotlinx.coroutines.launch
 
 object WhatsNew {
     /** Goes up with every version. The number that was read last is kept in the settings. */
-    const val PAGE = 6
+    const val PAGE = 7
 
     /** The version the page is about. A test makes sure that no version comes out without its page. */
-    const val VERSION = "0.7.1"
+    const val VERSION = "0.7.5"
 
-    /** The pages of 0.6, 0.6.5, 0.6.Christmas and 0.7. Who hasn't seen them yet gets their news too. */
+    /** The pages of 0.6, 0.6.5, 0.6.Christmas, 0.7 and 0.7.1. Who hasn't seen them yet gets their news too. */
     const val V06 = 1
     const val V065 = 2
     const val CHRISTMAS = 4
     const val V07 = 5
+    const val V071 = 6
 }
 
 /** Comes up once after an update, as soon as the setup is done. */
@@ -88,13 +89,16 @@ fun WhatsNewSheet(metrics: IslandMetrics, motion: IslandMotion) {
 /** [seen] = the page that was read last. Everything after it is on this one. */
 @Composable
 fun WhatsNewContent(metrics: IslandMetrics, motion: IslandMotion, seen: Int, onDone: () -> Unit) {
-    val features = seen < WhatsNew.V07 // 0.7.1 itself only fixes something.
+    val features = seen < WhatsNew.V07
     // The button stays in reach, however long the page gets.
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
         FadingColumn(Modifier.weight(1f, fill = false)) {
-            SheetTitle(stringResource(R.string.news_title, BuildConfig.VERSION_NAME), stringResource(if (features) R.string.news_intro else R.string.news_intro_fix))
-            if (features) Features(metrics, motion, seen)
-            val fixes = FixesNow + (if (features) FixesIn07 else emptyList()) + (if (seen < WhatsNew.CHRISTMAS) FixesInChristmas else emptyList()) + (if (seen < WhatsNew.V065) FixesIn065 else emptyList()) + (if (seen < WhatsNew.V06) FixesIn06 else emptyList())
+            SheetTitle(stringResource(R.string.news_title, BuildConfig.VERSION_NAME), stringResource(if (features) R.string.news_intro else R.string.news_intro_small))
+            if (features) Features(metrics, motion, seen) else SettingsGroup {
+                row { RoomRow() }
+                row { AppsButtonRow(SettingsStore.state.collectAsState().value, stringResource(R.string.news_apps_all_text)) }
+            }
+            val fixes = FixesNow + (if (seen < WhatsNew.V071) FixesIn071 else emptyList()) + (if (features) FixesIn07 else emptyList()) + (if (seen < WhatsNew.CHRISTMAS) FixesInChristmas else emptyList()) + (if (seen < WhatsNew.V065) FixesIn065 else emptyList()) + (if (seen < WhatsNew.V06) FixesIn06 else emptyList())
             SectionLabel(stringResource(R.string.news_fixed))
             SettingsGroup { row { NoteList(fixes.map { stringResource(it) }, Icons.Rounded.CheckCircle, MaterialTheme.colorScheme.tertiary) } }
             Spacer(Modifier.height(14.dp))
@@ -123,6 +127,7 @@ private fun Features(metrics: IslandMetrics, motion: IslandMotion, seen: Int) {
     }
     Spacer(Modifier.height(12.dp))
     SettingsGroup {
+        row { RoomRow() }
         row { AppsButtonRow(s, stringResource(R.string.news_apps_text)) }
         row { ActionRow(stringResource(R.string.news_pages), stringResource(R.string.news_pages_text), Icons.Rounded.Tune, Color(0xFFFF9500)) }
         row { MediaAwayRow(s, SettingsStore::update, enabled = s.media) }
@@ -142,7 +147,8 @@ private fun Features(metrics: IslandMetrics, motion: IslandMotion, seen: Int) {
     Text(stringResource(R.string.news_footer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp))
 }
 
-private val FixesNow = listOf(R.string.fix_letters)
+private val FixesNow = listOf(R.string.fix_call_panel, R.string.fix_bright, R.string.fix_tab)
+private val FixesIn071 = listOf(R.string.fix_letters)
 private val FixesIn07 = listOf(R.string.fix_long_timer, R.string.fix_missed, R.string.fix_downloads, R.string.fix_bold, R.string.fix_3d, R.string.fix_wide)
 private val FixesInChristmas = listOf(R.string.fix_sleep, R.string.fix_double, R.string.fix_timer, R.string.fix_clocks, R.string.fix_stopwatch, R.string.fix_arrival, R.string.fix_online)
 private val FixesIn065 = listOf(R.string.fix_gemini, R.string.fix_play, R.string.fix_hangup, R.string.fix_call_tap, R.string.fix_corner, R.string.fix_twelve, R.string.fix_call_over)

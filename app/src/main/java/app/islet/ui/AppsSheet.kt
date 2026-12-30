@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,7 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -113,6 +116,7 @@ fun AppsContent(apps: List<InstalledApp>?, seen: List<String>, s: IslandSettings
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
         )
+        AllAtOnce(found, s)
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
             for ((title, list) in listOf(R.string.apps_seen to known, R.string.apps_all to others)) {
                 if (list.isEmpty()) continue
@@ -125,6 +129,17 @@ fun AppsContent(apps: List<InstalledApp>?, seen: List<String>, s: IslandSettings
                 Text(stringResource(R.string.apps_nothing), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 40.dp))
             }
         }
+    }
+}
+
+/** For everything in the list, or for what the search has found. */
+@Composable
+private fun AllAtOnce(found: List<InstalledApp>, s: IslandSettings) {
+    val names = remember(found) { found.map { it.packageName }.toSet() }
+    val off = remember(names, s.offApps) { names.count { it in s.offApps } }
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalButton({ SettingsStore.update { it.copy(offApps = it.offApps - names) } }, modifier = Modifier.weight(1f), enabled = off > 0, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.apps_all_on), maxLines = 1) }
+        FilledTonalButton({ SettingsStore.update { it.copy(offApps = it.offApps + names) } }, modifier = Modifier.weight(1f), enabled = off < names.size, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.apps_all_off), maxLines = 1) }
     }
 }
 

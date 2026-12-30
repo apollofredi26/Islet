@@ -93,6 +93,7 @@ import app.islet.demo.Demo
 import app.islet.overlay.IslandMotion
 import app.islet.ui.Setup
 import app.islet.ui.AutoUpdateRow
+import app.islet.ui.RoomRow
 import app.islet.ui.SetupStatus
 import app.islet.update.Look
 import app.islet.update.UpdateCenter
@@ -175,6 +176,7 @@ fun HomeScreen(
                         SwitchRow(stringResource(R.string.show_island), settings.enabled, { v -> SettingsStore.update { it.copy(enabled = v) } },
                             subtitle = stringResource(R.string.show_island_text))
                     }
+                    row { RoomRow() }
                     if (!status.bluetooth || !status.battery) {
                         row {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {

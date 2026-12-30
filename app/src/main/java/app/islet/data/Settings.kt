@@ -75,6 +75,8 @@ data class IslandSettings(
     val hideInLandscape: Boolean = true,
     val hideInFullscreen: Boolean = true,
     val showOnLockscreen: Boolean = true,
+    /** The empty island is there while the phone is locked. Off: it waits in the camera, where face unlock draws its ring. */
+    val restLocked: Boolean = true,
     // Live activities
     val media: Boolean = true,
     /** The music makes room while its own app is on screen. */
@@ -214,6 +216,7 @@ object SettingsStore {
             hideInLandscape = b("hideInLandscape", d.hideInLandscape),
             hideInFullscreen = b("hideInFullscreen", d.hideInFullscreen),
             showOnLockscreen = b("showOnLockscreen", d.showOnLockscreen),
+            restLocked = b("restLocked", d.restLocked),
             media = b("media", d.media),
             mediaAway = b("mediaAway", d.mediaAway),
             timers = b("timers", d.timers),
@@ -288,6 +291,7 @@ object SettingsStore {
         e.putBoolean("hideInLandscape", s.hideInLandscape)
         e.putBoolean("hideInFullscreen", s.hideInFullscreen)
         e.putBoolean("showOnLockscreen", s.showOnLockscreen)
+        e.putBoolean("restLocked", s.restLocked)
         e.putBoolean("media", s.media)
         e.putBoolean("mediaAway", s.mediaAway)
         e.putBoolean("timers", s.timers)

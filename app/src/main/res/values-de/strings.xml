@@ -501,6 +501,26 @@
     <string name="news_pages_text">Tippe unter Aktivitäten auf Anrufe, Musik oder Laden und wähle, was du sehen willst und wie ruhig es sein soll</string>
     <string name="fix_3d">Fehler behoben, bei dem in der offenen Insel trotzdem 3D-Objekte zu sehen waren, obwohl sie ausgeschaltet sind</string>
     <string name="fix_wide">Fehler behoben, bei dem schmale Hinweise fast die ganze Statusleiste verdeckt haben</string>
-    <string name="news_intro_fix">Ein kleines Update zwischendurch, das nur einen Fehler behebt.</string>
+    <string name="news_intro_small">Ein kleines Update zwischendurch, mit dem, was auf GitHub gemeldet wurde.</string>
     <string name="fix_letters">Fehler behoben, bei dem auf manchen Handys Buchstaben gefehlt oder weiße Striche gezogen haben, zum Beispiel auf Samsung-Handys</string>
+
+    <!-- 0.7.5 -->
+    <string name="apps_all_on">Alle an</string>
+    <string name="apps_all_off">Alle aus</string>
+    <string name="room">Platz für die Insel</string>
+    <string name="room_text">Was dein Handy selbst rund um die Kamera zeigt</string>
+    <string name="room_intro">Keine App darf diese Dinge selbst ausschalten. Von hier kommst du direkt zum richtigen Schalter.</string>
+    <string name="room_symbols">Symbole oben links</string>
+    <string name="room_symbols_text">Sind es viele Benachrichtigungen, rutschen sie unter die Insel. Zeig nur wichtige oder gar keine.</string>
+    <string name="room_live">Live-Updates neben der Uhrzeit</string>
+    <string name="room_live_footer">Schalte dort Live-Updates aus, dann ist das kleine Feld neben der Uhrzeit weg. Anrufe und Timer zeigt die Insel trotzdem.</string>
+    <string name="room_face">Entsperren mit dem Gesicht</string>
+    <string name="rest_locked">Leere Insel, wenn gesperrt</string>
+    <string name="rest_locked_text">Aus: sie wartet in der Kamera, bis du entsperrst</string>
+    <string name="room_face_footer">Android zeichnet einen Ring um die Kamera, während es dein Gesicht sucht. Ist beides aus, hat der Ring den Platz für sich.</string>
+    <string name="room_calls">Dein Handy zeigt bei Anrufen immer sein eigenes Fenster. Die große Insel verdeckt es, die kleine Karte ohne 3D nicht.</string>
+    <string name="news_apps_all_text">Neu: alle auf einmal an- oder ausschalten</string>
+    <string name="fix_call_panel">Fehler behoben, bei dem hinter der Insel kurz das Anruffenster des Handys zu sehen war</string>
+    <string name="fix_bright">Fehler behoben, bei dem App-Symbole und 3D-Objekte in der Insel zu hell waren</string>
+    <string name="fix_tab">Fehler behoben, bei dem der Name des offenen Tabs im dunklen Design schwer zu lesen war</string>
 </resources>
